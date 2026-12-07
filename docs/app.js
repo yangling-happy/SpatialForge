@@ -2,20 +2,23 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 /**
- * SpatialForge Web / Tauri Desktop 3D Engine
+ * SpatialForge AAA WebGL2 PBR Engine (Unreal-style Post-FX + Adaptive 3-Tier LOD)
  *
- * Mirrors the exact KMP shared core contracts:
- * - AdaptiveLodPolicy (HIGH / MID / LOW tier selection & savings telemetry)
- * - LruAssetCache (in-memory ArrayBuffer LRU cache with hit/miss tracking)
+ * Implements the exact KMP shared core contracts:
+ * - AdaptiveLodPolicy (HIGH / MID / LOW tier selection & live bandwidth savings)
+ * - LruBufferCache (byte-budgeted LRU cache with real hit/miss telemetry)
  * - SpatialFocusEngine (zero-latency bilingual NL camera fly-to)
  * - Resilient Worker Client (Colab A100 SSE streaming + Offline Pre-baked Fallback)
  */
 
 class LruBufferCache {
-  constructor(maxBytes = 48 * 1024 * 1024) {
+  constructor(maxBytes = 96 * 1024 * 1024) {
     this.maxBytes = maxBytes;
     this.map = new Map();
     this.usedBytes = 0;
@@ -81,69 +84,242 @@ function focusObjectLocal(manifest, query) {
   const p = best.transform.position;
   const centerY = p.y + best.bbox.height * 0.52;
   const radius = Math.max(best.bbox.width, best.bbox.height, best.bbox.depth);
-  const dist = Math.max(0.85, radius * 2.2);
+  const dist = Math.max(0.75, radius * 2.15);
   return {
     object: best,
     score: Math.max(0, bestScore),
     target: new THREE.Vector3(p.x, centerY, p.z),
-    cameraPos: new THREE.Vector3(p.x + dist * 0.55, centerY + dist * 0.42, p.z + dist * 0.85),
+    cameraPos: new THREE.Vector3(p.x + dist * 0.55, centerY + dist * 0.32, p.z + dist * 0.92),
   };
 }
 
-// --- Three.js Scene Setup ---
+/**
+ * Procedural High-Contrast Studio HDRI Softbox Dome for crisp AAA PBR reflections.
+ */
+function buildCinematicEnvironment(renderer, accentA = 0x38bdf8, accentB = 0xf472b6, keyWarmth = 0xfff5e6) {
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x05070e);
+
+  const addPanel = (color, intensity, w, h, pos, rot) => {
+    const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity) });
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+    mesh.position.set(...pos);
+    mesh.rotation.set(...rot);
+    envScene.add(mesh);
+  };
+
+  // Overhead cinema softbox
+  addPanel(keyWarmth, 3.8, 10, 4, [0, 6.5, 0], [Math.PI / 2, 0, 0]);
+  // Front-right key fill strip
+  addPanel(keyWarmth, 2.8, 5, 4, [6, 3.5, 5], [0, -Math.PI * 0.72, 0]);
+  // Cool rim strip left
+  addPanel(accentA, 4.2, 6, 3, [-7, 2.8, -3], [0, Math.PI * 0.35, 0]);
+  // Warm/neon rim strip right-back
+  addPanel(accentB, 3.6, 5, 2.5, [6, 2.2, -6], [0, -Math.PI * 0.25, 0]);
+  // Subtle bounce floor
+  addPanel(0x1e293b, 0.8, 16, 16, [0, -3, 0], [-Math.PI / 2, 0, 0]);
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+  const envRT = pmrem.fromScene(envScene, 0.03);
+  pmrem.dispose();
+  return envRT.texture;
+}
+
+/**
+ * Procedural 1024x1024 Brushed Dark Concrete / Slate PBR Maps (Albedo + Roughness + Bump).
+ */
+function createProceduralFloorPBR() {
+  const size = 512;
+  const colorCanvas = document.createElement('canvas');
+  const roughCanvas = document.createElement('canvas');
+  colorCanvas.width = roughCanvas.width = size;
+  colorCanvas.height = roughCanvas.height = size;
+
+  const cCtx = colorCanvas.getContext('2d');
+  const rCtx = roughCanvas.getContext('2d');
+
+  // Dark architectural concrete base
+  cCtx.fillStyle = '#141821';
+  cCtx.fillRect(0, 0, size, size);
+  rCtx.fillStyle = '#666666';
+  rCtx.fillRect(0, 0, size, size);
+
+  // Micro surface grain & wet specular puddles
+  for (let i = 0; i < 4200; i++) {
+    const x = Math.random() * size;
+    const y = Math.random() * size;
+    const r = 1 + Math.random() * 4.5;
+    const shade = 16 + Math.floor(Math.random() * 22);
+    cCtx.fillStyle = `rgba(${shade},${shade + 4},${shade + 10},0.22)`;
+    cCtx.fillRect(x, y, r, r);
+
+    const rShade = 45 + Math.floor(Math.random() * 145);
+    rCtx.fillStyle = `rgba(${rShade},${rShade},${rShade},0.18)`;
+    rCtx.beginPath();
+    rCtx.arc(x, y, r * 2.2, 0, Math.PI * 2);
+    rCtx.fill();
+  }
+
+  // Subtle architectural panel seams
+  cCtx.strokeStyle = 'rgba(0,0,0,0.48)';
+  cCtx.lineWidth = 2;
+  rCtx.strokeStyle = 'rgba(220,220,220,0.6)';
+  rCtx.lineWidth = 2;
+  for (let step = 0; step <= size; step += 128) {
+    cCtx.beginPath(); cCtx.moveTo(step, 0); cCtx.lineTo(step, size); cCtx.stroke();
+    cCtx.beginPath(); cCtx.moveTo(0, step); cCtx.lineTo(size, step); cCtx.stroke();
+    rCtx.beginPath(); rCtx.moveTo(step, 0); rCtx.lineTo(step, size); rCtx.stroke();
+    rCtx.beginPath(); rCtx.moveTo(0, step); rCtx.lineTo(size, step); rCtx.stroke();
+  }
+
+  const map = new THREE.CanvasTexture(colorCanvas);
+  const roughnessMap = new THREE.CanvasTexture(roughCanvas);
+  for (const tex of [map, roughnessMap]) {
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(9, 9);
+    tex.anisotropy = 8;
+  }
+  map.colorSpace = THREE.SRGBColorSpace;
+  return { map, roughnessMap };
+}
+
+// --- Three.js AAA Renderer + Post-Processing Composer ---
 const container = document.getElementById('viewport');
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: 'high-performance',
+});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.15;
+renderer.toneMappingExposure = 1.14;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 container.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.05, 60);
-camera.position.set(2.35, 1.85, 2.75);
+const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 65);
+camera.position.set(1.85, 1.38, 2.35);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.dampingFactor = 0.06;
-controls.target.set(0, 0.75, 0);
+controls.dampingFactor = 0.055;
+controls.target.set(0, 0.72, 0);
 controls.maxPolarAngle = Math.PI * 0.49;
+controls.minDistance = 0.55;
+controls.maxDistance = 8.0;
 
-// Lights
-const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.55);
-const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
-keyLight.position.set(3.5, 5.2, 3.2);
+// Post-processing: RenderPass -> UnrealBloomPass -> OutputPass
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const bloomPass = new UnrealBloomPass(
+  new THREE.Vector2(window.innerWidth, window.innerHeight),
+  0.34, // subtle cinematic bloom strength
+  0.55, // radius
+  0.76, // threshold (only highlights & emissive textures glow)
+);
+composer.addPass(bloomPass);
+composer.addPass(new OutputPass());
+
+// Dramatic 3-Point + Volumetric Studio Lighting
+const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x0f172a, 0.35);
+const keyLight = new THREE.SpotLight(0xfff5e6, 26, 16, Math.PI * 0.28, 0.65, 1.6);
+keyLight.position.set(2.6, 4.4, 2.8);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(2048, 2048);
+keyLight.shadow.bias = -0.0004;
+keyLight.shadow.normalBias = 0.02;
 
-const rimLightA = new THREE.PointLight(0x22d3ee, 4.5, 10);
-rimLightA.position.set(-2.2, 1.9, -1.6);
-const rimLightB = new THREE.PointLight(0xf472b6, 3.5, 10);
-rimLightB.position.set(2.4, 1.7, 1.6);
-scene.add(ambientLight, keyLight, rimLightA, rimLightB);
+const rimLightA = new THREE.SpotLight(0x22d3ee, 18, 12, Math.PI * 0.32, 0.8, 1.4);
+rimLightA.position.set(-2.8, 2.4, -1.8);
 
-// Studio floor + subtle tech grid
-const floorGeo = new THREE.PlaneGeometry(24, 24);
+const rimLightB = new THREE.PointLight(0xf472b6, 7.5, 9, 1.8);
+rimLightB.position.set(2.6, 1.6, -1.5);
+
+scene.add(hemiLight, keyLight, keyLight.target, rimLightA, rimLightA.target, rimLightB);
+
+// AAA Wet-Concrete PBR Studio Floor
+const floorMaps = createProceduralFloorPBR();
 const floorMat = new THREE.MeshStandardMaterial({
-  color: 0x0b1120,
-  roughness: 0.72,
-  metalness: 0.25,
+  map: floorMaps.map,
+  roughnessMap: floorMaps.roughnessMap,
+  bumpMap: floorMaps.roughnessMap,
+  bumpScale: 0.015,
+  roughness: 0.52,
+  metalness: 0.38,
 });
-const floor = new THREE.Mesh(floorGeo, floorMat);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(28, 28), floorMat);
 floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
 scene.add(floor);
 
-const gridHelper = new THREE.GridHelper(12, 24, 0x22d3ee, 0x1e293b);
-gridHelper.position.y = 0.002;
-gridHelper.material.opacity = 0.35;
-gridHelper.material.transparent = true;
-scene.add(gridHelper);
+// Architectural Studio Back Wall + Vertical Accent Light Bars
+const backdropGroup = new THREE.Group();
+const backWallMat = new THREE.MeshStandardMaterial({
+  color: 0x0b0f19,
+  roughness: 0.78,
+  metalness: 0.35,
+  bumpMap: floorMaps.roughnessMap,
+  bumpScale: 0.01,
+});
+const backWall = new THREE.Mesh(new THREE.BoxGeometry(10.0, 4.2, 0.16), backWallMat);
+backWall.position.set(0, 2.1, -2.35);
+backWall.receiveShadow = true;
+backdropGroup.add(backWall);
+
+const pillarMat = new THREE.MeshStandardMaterial({ color: 0x161c2a, roughness: 0.45, metalness: 0.75 });
+const stripMatL = new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x22d3ee, emissiveIntensity: 2.2 });
+const stripMatR = new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xf472b6, emissiveIntensity: 2.0 });
+
+for (const sx of [-2.4, 2.4]) {
+  const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 4.2, 0.32), pillarMat);
+  pillar.position.set(sx, 2.1, -2.22);
+  pillar.castShadow = true;
+  pillar.receiveShadow = true;
+  backdropGroup.add(pillar);
+
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.035, 3.2, 0.035), sx < 0 ? stripMatL : stripMatR);
+  strip.position.set(sx + (sx < 0 ? 0.15 : -0.15), 1.9, -2.06);
+  backdropGroup.add(strip);
+}
+scene.add(backdropGroup);
+
+// Subtle Volumetric Overhead Spotlight Cone
+const coneGeo = new THREE.ConeGeometry(2.3, 4.4, 48, 1, true);
+const coneMat = new THREE.MeshBasicMaterial({
+  color: 0x38bdf8,
+  transparent: true,
+  opacity: 0.032,
+  side: THREE.DoubleSide,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+});
+const volumetricCone = new THREE.Mesh(coneGeo, coneMat);
+volumetricCone.position.set(0, 2.25, -0.05);
+scene.add(volumetricCone);
+
+// Atmospheric Drifting Dust Particles
+const dustCount = 160;
+const dustPos = new Float32Array(dustCount * 3);
+for (let i = 0; i < dustCount; i++) {
+  dustPos[i * 3] = (Math.random() - 0.5) * 5.2;
+  dustPos[i * 3 + 1] = 0.25 + Math.random() * 2.6;
+  dustPos[i * 3 + 2] = (Math.random() - 0.5) * 4.4;
+}
+const dustGeo = new THREE.BufferGeometry();
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+const dustMat = new THREE.PointsMaterial({
+  color: 0xcbd5e1,
+  size: 0.018,
+  transparent: true,
+  opacity: 0.42,
+  depthWrite: false,
+  blending: THREE.AdditiveBlending,
+});
+const dustField = new THREE.Points(dustGeo, dustMat);
+scene.add(dustField);
 
 const sceneGroup = new THREE.Group();
 scene.add(sceneGroup);
@@ -171,23 +347,72 @@ const state = {
   cameraAnim: null,
 };
 
-// --- Lighting Presets ---
+// --- AAA Lighting Presets ---
 const LIGHTING = {
-  cyberpunk: { bg: 0x060913, fog: 0x060913, key: 0xdbeafe, keyInt: 1.8, rimA: 0x22d3ee, rimB: 0xf472b6, floor: 0x0b1120 },
-  studio: { bg: 0x111827, fog: 0x111827, key: 0xffffff, keyInt: 2.5, rimA: 0x93c5fd, rimB: 0xe2e8f0, floor: 0x1e293b },
-  zen_daylight: { bg: 0x1c1917, fog: 0x1c1917, key: 0xfff7ed, keyInt: 2.6, rimA: 0xfdba74, rimB: 0x86efac, floor: 0x292524 },
-  mars_orbit: { bg: 0x130908, fog: 0x130908, key: 0xffedd5, keyInt: 2.3, rimA: 0xf97316, rimB: 0x38bdf8, floor: 0x22100d },
+  cyberpunk: {
+    bg: 0x050811,
+    fog: 0x050811,
+    key: 0xe0f2fe,
+    keyInt: 28,
+    rimA: 0x06b6d4,
+    rimB: 0xec4899,
+    cone: 0x22d3ee,
+    bloom: 0.38,
+    exposure: 1.15,
+  },
+  studio: {
+    bg: 0x0d1017,
+    fog: 0x0d1017,
+    key: 0xffffff,
+    keyInt: 32,
+    rimA: 0x93c5fd,
+    rimB: 0xfde68a,
+    cone: 0xe2e8f0,
+    bloom: 0.22,
+    exposure: 1.18,
+  },
+  zen_daylight: {
+    bg: 0x120f0c,
+    fog: 0x120f0c,
+    key: 0xffedd5,
+    keyInt: 34,
+    rimA: 0xf59e0b,
+    rimB: 0x6ee7b7,
+    cone: 0xfdba74,
+    bloom: 0.26,
+    exposure: 1.22,
+  },
+  mars_orbit: {
+    bg: 0x120706,
+    fog: 0x120706,
+    key: 0xffd8b8,
+    keyInt: 30,
+    rimA: 0xf97316,
+    rimB: 0x38bdf8,
+    cone: 0xfb923c,
+    bloom: 0.34,
+    exposure: 1.14,
+  },
 };
 
 function applyLighting(presetName) {
   const cfg = LIGHTING[presetName] || LIGHTING.cyberpunk;
   scene.background = new THREE.Color(cfg.bg);
-  scene.fog = new THREE.FogExp2(cfg.fog, 0.065);
+  scene.fog = new THREE.FogExp2(cfg.fog, 0.085);
+  scene.environment = buildCinematicEnvironment(renderer, cfg.rimA, cfg.rimB, cfg.key);
+  scene.environmentIntensity = 1.25;
+
   keyLight.color.setHex(cfg.key);
   keyLight.intensity = cfg.keyInt;
   rimLightA.color.setHex(cfg.rimA);
   rimLightB.color.setHex(cfg.rimB);
-  floorMat.color.setHex(cfg.floor);
+  stripMatL.color.setHex(cfg.rimA);
+  stripMatL.emissive.setHex(cfg.rimA);
+  stripMatR.color.setHex(cfg.rimB);
+  stripMatR.emissive.setHex(cfg.rimB);
+  coneMat.color.setHex(cfg.cone);
+  bloomPass.strength = cfg.bloom;
+  renderer.toneMappingExposure = cfg.exposure;
 
   document.querySelectorAll('#lighting-buttons .seg-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.lighting === presetName);
@@ -280,7 +505,12 @@ async function renderManifest(manifest, lodTier = state.activeLod) {
           n.castShadow = true;
           n.receiveShadow = true;
           n.userData.objectId = obj.id;
-          if (n.material) n.material.wireframe = state.wireframe;
+          if (n.material) {
+            n.material.wireframe = state.wireframe;
+            if ('envMapIntensity' in n.material) {
+              n.material.envMapIntensity = 1.35;
+            }
+          }
         }
       });
 
@@ -300,9 +530,9 @@ async function renderManifest(manifest, lodTier = state.activeLod) {
   document.getElementById('m-collisions').textContent = `${manifest.benchmark?.collisions_after_solver ?? 0}`;
 
   const policyNotes = {
-    high: 'PC / Desktop GPU budget — full PBR geometry fidelity.',
-    mid: 'Flagship iOS / Android AR budget — balanced 60fps geometry.',
-    low: 'Cellular / Thermal-throttled budget — ultra-lightweight streaming.',
+    high: 'PC / Desktop AAA PBR budget — full geometry + 2K textures.',
+    mid: 'Mobile AR 60fps budget — Meshopt simplified + 1K textures + Draco.',
+    low: 'Cellular / Thermal budget — ultra-lightweight mesh + 512px textures.',
   };
   document.getElementById('lod-policy-note').textContent = policyNotes[lodTier];
 
@@ -355,9 +585,9 @@ function selectAndFocusObject(obj) {
   const p = obj.transform.position;
   const centerY = p.y + obj.bbox.height * 0.52;
   const radius = Math.max(obj.bbox.width, obj.bbox.height, obj.bbox.depth);
-  const dist = Math.max(0.85, radius * 2.2);
+  const dist = Math.max(0.75, radius * 2.15);
   animateCameraTo(
-    new THREE.Vector3(p.x + dist * 0.55, centerY + dist * 0.42, p.z + dist * 0.85),
+    new THREE.Vector3(p.x + dist * 0.55, centerY + dist * 0.32, p.z + dist * 0.92),
     new THREE.Vector3(p.x, centerY, p.z),
   );
 
@@ -365,7 +595,7 @@ function selectAndFocusObject(obj) {
   document.getElementById('inspector-body').innerHTML = `
     <strong>${obj.name}</strong><br/>
     Support: <code>${obj.support_surface}</code> · Size: ${obj.bbox.width.toFixed(2)}×${obj.bbox.height.toFixed(2)}×${obj.bbox.depth.toFixed(2)}m<br/>
-    LOD (${state.activeLod.toUpperCase()}): ${lod.triangles.toLocaleString()} tris · ${(lod.size_bytes / 1024).toFixed(1)} KB<br/>
+    LOD (${state.activeLod.toUpperCase()}): ${lod.triangles.toLocaleString()} tris · ${(lod.size_bytes / 1024).toFixed(1)} KB${lod.draco_compressed ? ' · Draco' : ''}<br/>
     SHA-256: <code>${lod.sha256.slice(0, 14)}…</code>
   `;
   const dlBtn = document.getElementById('btn-download-glb');
@@ -398,6 +628,12 @@ function showToast(msg) {
 }
 
 async function loadSceneById(sceneId) {
+  state.selectedObjectId = null;
+  document.getElementById('inspector-body').innerHTML =
+    'Click any 3D object or use the Spatial Focus bar below.';
+  document.getElementById('btn-download-glb').disabled = true;
+  animateCameraTo(new THREE.Vector3(1.85, 1.38, 2.35), new THREE.Vector3(0, 0.72, 0), 520);
+
   const entry = state.catalog.find((s) => s.scene_id === sceneId);
   let url = entry?.manifest_url ? `./${entry.manifest_url}` : `./scenes/${sceneId}/scene.json`;
   if (state.workerLive && state.workerUrl) {
@@ -539,7 +775,7 @@ document.querySelectorAll('#lighting-buttons .seg-btn').forEach((btn) => {
 });
 
 document.getElementById('btn-reset-cam').onclick = () => {
-  animateCameraTo(new THREE.Vector3(2.35, 1.85, 2.75), new THREE.Vector3(0, 0.75, 0));
+  animateCameraTo(new THREE.Vector3(1.85, 1.38, 2.35), new THREE.Vector3(0, 0.72, 0));
 };
 
 document.getElementById('btn-toggle-wireframe').onclick = () => {
@@ -552,7 +788,7 @@ document.getElementById('btn-toggle-wireframe').onclick = () => {
 document.getElementById('btn-toggle-rotate').onclick = () => {
   state.autoSpin = !state.autoSpin;
   controls.autoRotate = state.autoSpin;
-  controls.autoRotateSpeed = 1.6;
+  controls.autoRotateSpeed = 1.1;
 };
 
 document.getElementById('btn-focus').onclick = () => {
@@ -598,9 +834,10 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setSize(window.innerWidth, window.innerHeight);
 });
 
-// --- Render Loop + FPS Telemetry ---
+// --- Render Loop + Subtle Atmospheric Motion + FPS Telemetry ---
 let frames = 0;
 let lastFpsTime = performance.now();
 
@@ -615,15 +852,11 @@ function animate(now) {
     if (t >= 1) state.cameraAnim = null;
   }
 
-  // Subtle ambient rotation for hologram objects
-  for (const [id, node] of state.objectNodes.entries()) {
-    if (id.includes('holo') || id.includes('globe')) {
-      node.rotation.y += 0.008;
-    }
-  }
+  // Gentle atmospheric dust drift
+  dustField.rotation.y = now * 0.00004;
 
   controls.update();
-  renderer.render(scene, camera);
+  composer.render();
 
   frames++;
   if (now - lastFpsTime >= 600) {
