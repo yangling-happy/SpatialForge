@@ -1,135 +1,218 @@
-# SpatialForge · End-to-Cloud AI 3D Spatial Creation & Adaptive LOD Engine
+<div align="center">
 
-[![Open In Colab — 01 Spatial-LLM Fine-Tune](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yangling-happy/SpatialForge/blob/main/colab/01_finetune_spatial_llm.ipynb)
-[![Open In Colab — 02 Neural 3D LOD Baking](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yangling-happy/SpatialForge/blob/main/colab/02_neural_3d_lod_pipeline.ipynb)
-[![Open In Colab — 03 Live A100 Worker](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yangling-happy/SpatialForge/blob/main/colab/03_realtime_gpu_worker.ipynb)
-[![Open In Colab — 04 3DGS Room Scan](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yangling-happy/SpatialForge/blob/main/colab/04_3dgs_hybrid_fusion.ipynb)
+<img src="docs/media/hero-banner.svg" alt="SpatialForge Hero Banner" width="100%" />
 
-> **Natural Language → Fine-Tuned Spatial-LLM (`Qwen2.5-3B` QLoRA) → AABB Physics Solver → Neural 3D PBR Generation (`FLUX.1` + `Hunyuan3D-2`) → 3-Tier Adaptive LOD Pyramid → Kotlin Multiplatform Core → Native Android (Filament), iOS (RealityKit/ARKit), PC (Tauri) & Web (Three.js)**
->
-> **100% Open-Source Weights ($0 Extra API Cost)** — Designed to extract maximum value from **Google Colab Pro+ (A100 / L4)** while staying **out-of-the-box playable offline** via pre-baked multi-LOD scenes on GitHub Pages.
+<br />
+
+[![CI Status](https://img.shields.io/github/actions/workflow/status/yangling-happy/SpatialForge/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI)](https://github.com/yangling-happy/SpatialForge/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22d3ee?style=for-the-badge)](LICENSE)
+[![Kotlin Multiplatform](https://img.shields.io/badge/KMP-Android%20%7C%20iOS%20%7C%20JS%20%7C%20JVM-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](shared/)
+[![Three.js WebGL2](https://img.shields.io/badge/WebGL2-Three.js%20%2B%20UnrealBloom-000000?style=for-the-badge&logo=threedotjs&logoColor=white)](docs/)
+[![Tauri v2](https://img.shields.io/badge/PC%20Desktop-Tauri%20v2-FFC131?style=for-the-badge&logo=tauri&logoColor=black)](desktop/)
+[![Colab A100](https://img.shields.io/badge/Colab%20Pro%2B-A100%20%240%20API%20Cost-F9AB00?style=for-the-badge&logo=googlecolab&logoColor=white)](colab/)
+
+<h3>
+  <a href="#-live-showcase--aaa-visual-gallery">Showcase</a>
+  <span> · </span>
+  <a href="#-colab-pro-a100-workflows-0-extra-api-cost">Colab A100</a>
+  <span> · </span>
+  <a href="#-measured-benchmarks">Benchmarks</a>
+  <span> · </span>
+  <a href="#-architecture">Architecture</a>
+  <span> · </span>
+  <a href="#-quick-start-out-of-the-box">Quick Start</a>
+  <span> · </span>
+  <a href="#-engineering-governance">Quality Gates</a>
+</h3>
+
+<p>
+  <b>SpatialForge</b> is an end-to-cloud AI 3D spatial creation &amp; adaptive LOD rendering engine.<br />
+  Fine-tunes a physics-aware <b>Spatial-LLM (Qwen2.5-3B QLoRA)</b> on <b>Colab Pro+ A100</b>, synthesizes PBR 3D assets with <b>FLUX.1 + Hunyuan3D-2</b>, bakes <b>3-tier Meshoptimizer + Draco + WebP LOD pyramids</b> (up to <b>-89.5%</b> payload reduction), and streams them through a unified <b>Kotlin Multiplatform (KMP)</b> core to native <b>Android (Filament)</b>, <b>iOS (RealityKit / ARKit)</b>, <b>PC (Tauri v2)</b>, and <b>Web (Three.js)</b> clients.
+</p>
+
+<br />
+
+<img src="docs/media/demo-walkthrough.gif" alt="SpatialForge AAA Interactive 3D Walkthrough" width="94%" />
+
+<p><sub><i>Live capture from SpatialForge WebGL2 AAA PBR Engine (UnrealBloom + Studio HDRI IBL + Wet Concrete PBR + Adaptive 3-Tier LOD @ 120 FPS).</i></sub></p>
+
+</div>
 
 ---
 
-## System Architecture
+## ✨ Live Showcase & AAA Visual Gallery
+
+> **Zero-GPU Out-of-the-Box Experience**: Run `./scripts/launch_showcase.sh` locally (or enable **GitHub Pages → `/docs`**) to explore all pre-baked AAA PBR scenes at **120 FPS**, toggle **HIGH / MID / LOW LODs** live, inspect real SHA-256 checksums, download `.glb` assets, or trigger bilingual natural-language **Spatial Focus**.
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/media/scene-cyberpunk-armory.png" alt="Cyberpunk Tactical Workbench" width="100%" />
+      <br />
+      <b>Cyberpunk Tactical Workbench (HIGH LOD)</b>
+      <br />
+      <sub>31,512 tris · 1,219.8 KB · 120 FPS · UnrealBloom + Volumetric Rim</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/media/scene-spatial-focus-mid-lod.png" alt="Spatial Focus Close-Up at MID LOD" width="100%" />
+      <br />
+      <b>Spatial Focus ("放大看看头盔") @ MID LOD</b>
+      <br />
+      <sub>13,402 tris · 332.5 KB (<b>-72.7%</b>) · <b>21 ms load</b> · Draco + WebP PBR</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center">
+      <img src="docs/media/scene-noir-atelier.png" alt="Noir Collector's Atelier" width="100%" />
+      <br />
+      <b>Noir Collector's Atelier (HIGH LOD)</b>
+      <br />
+      <sub>70,026 tris · 1,925.4 KB · Brass/Leather PBR + Velvet <code>KHR_materials_sheen</code></sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="docs/media/scene-orbital-recon.png" alt="Orbital Recon Command Bay" width="100%" />
+      <br />
+      <b>Orbital Recon Command Bay (HIGH LOD)</b>
+      <br />
+      <sub>81,610 tris · 2,223.9 KB · <b>65 ms load</b> @ 120 FPS · Mars Atmosphere</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## ⚡ Colab Pro+ A100 Workflows ($0 Extra API Cost)
+
+Every AI model in SpatialForge uses **100% open-source weights** managed by [`VramBudgetManager`](cloud/spatial_forge/vram_manager.py) to prevent OOM on a single 40 GB A100 / 24 GB L4 runtime. See the full compute-unit allocation guide in [`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md).
+
+| # | Notebook | Purpose | Open-Source Stack | Launch |
+| :-: | :--- | :--- | :--- | :---: |
+| **01** | [`01_finetune_spatial_llm.ipynb`](colab/01_finetune_spatial_llm.ipynb) | Fine-tune Spatial-LLM + GGUF Edge Export | `Unsloth QLoRA (r=32)` · `Qwen2.5-3B-Instruct` · `Q4_K_M GGUF` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yangling-happy/SpatialForge/blob/main/colab/01_finetune_spatial_llm.ipynb) |
+| **02** | [`02_neural_3d_lod_pipeline.ipynb`](colab/02_neural_3d_lod_pipeline.ipynb) | Batch Neural 3D PBR & 3-Tier LOD Baking | `FLUX.1-schnell` · `Hunyuan3D-2` · `Meshoptimizer + Draco + WebP` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yangling-happy/SpatialForge/blob/main/colab/02_neural_3d_lod_pipeline.ipynb) |
+| **03** | [`03_realtime_gpu_worker.ipynb`](colab/03_realtime_gpu_worker.ipynb) | Live HTTPS/SSE Worker for All Clients | `FastAPI SSE` · Free `cloudflared` Tunnel · Terminal QR Pairing | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yangling-happy/SpatialForge/blob/main/colab/03_realtime_gpu_worker.ipynb) |
+| **04** | [`04_3dgs_hybrid_fusion.ipynb`](colab/04_3dgs_hybrid_fusion.ipynb) | Real-Room 3D Gaussian Splatting Scan | `COLMAP SfM` · `Nerfstudio splatfacto` · `.ply/.splat` Export | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/yangling-happy/SpatialForge/blob/main/colab/04_3dgs_hybrid_fusion.ipynb) |
+
+---
+
+## 📊 Measured Benchmarks
+
+All metrics below are reproduced directly from [`benchmarks/lod_benchmark.json`](benchmarks/lod_benchmark.json) and [`benchmarks/collision_benchmark.json`](benchmarks/collision_benchmark.json).
+
+<div align="center">
+  <img src="docs/media/benchmark-lod.svg" alt="Adaptive 3-Tier LOD Pyramid Benchmark" width="96%" />
+  <br /><br />
+  <img src="docs/media/benchmark-collision.svg" alt="3D AABB Physics & Grounding Solver Benchmark" width="96%" />
+</div>
+
+---
+
+## 🏗️ Architecture
 
 ```mermaid
 flowchart LR
     subgraph Cloud["Colab Pro+ A100 GPU Worker ($0 API Cost)"]
         direction TB
         LLM["Spatial-LLM<br/>Qwen2.5-3B QLoRA + GGUF"] --> SOLVER["3D AABB Collision &<br/>Grounding Solver"]
-        SOLVER --> GEN["Neural 3D Pipeline<br/>FLUX.1-schnell -> Hunyuan3D-2"]
-        GEN --> LOD["3-Tier LOD Optimizer<br/>High / Mid / Low + Draco + Chamfer"]
-        LOD --> API["FastAPI + SSE Stream<br/>+ VRAM Budget Manager"]
+        SOLVER --> GEN["Neural 3D PBR Synthesis<br/>FLUX.1-schnell -> Hunyuan3D-2"]
+        GEN --> LOD["glTF-Transform 3-Tier LOD<br/>Meshopt + Draco + WebP"]
+        LOD --> API["FastAPI SSE Stream<br/>+ VramBudgetManager"]
     end
 
     API -- "HTTPS / SSE (cloudflared)<br/>or Offline Pre-baked Fallback" --> KMP
 
-    subgraph KMP["KMP Shared Core (:shared — Android / iOS / JS / JVM)"]
+    subgraph KMP["Kotlin Multiplatform Core (:shared — Android / iOS / JS / JVM)"]
         direction TB
-        NET["Ktor SSE Client &<br/>Offline Fallback"]
-        POL["AdaptiveLodPolicy<br/>RAM / Thermal / Network"]
-        CACHE["LruAssetCache +<br/>Pure-Kotlin SHA-256"]
+        NET["Ktor SSE Client &<br/>Offline Showcase Fallback"]
+        POL["AdaptiveLodPolicy +<br/>FrameProfiler Thermal Guard"]
+        CACHE["LruAssetCache +<br/>Pure-Kotlin FIPS SHA-256"]
+        MATH["Math3D + BVH Raycast +<br/>Undo/Redo Command Stack"]
         FOCUS["SpatialFocusEngine<br/>Bilingual NL -> 3D Orbit"]
     end
 
     KMP --> AND["Android App<br/>Compose + Google Filament"]
     KMP --> IOS["iOS App<br/>SwiftUI + RealityKit / ARKit"]
-    KMP --> PC["PC Desktop & GitHub Pages<br/>Tauri v2 + Three.js WebGL2"]
+    KMP --> PC["PC Desktop & GitHub Pages<br/>Tauri v2 + Three.js UnrealBloom"]
 ```
 
----
+### All-Platform Capability Matrix
 
-## Measured Quantitative Benchmarks
-
-### 1. 3D AABB Physics & Grounding Solver (`benchmarks/collision_benchmark.json`)
-Simulated across **60 noisy un-tuned LLM layouts** (with overlapping XZ coordinates & floating/sinking Y offsets):
-
-| Metric | Un-tuned Raw LLM Layout | After SpatialForge AABB Solver | Improvement |
-| :--- | :---: | :---: | :---: |
-| Total AABB Collisions (60 scenes) | `407` (`6.78 / scene`) | **`0`** (`0.0 / scene`) | **-100%** |
-| Floating / Sinking Objects | `400` | **`0`** | **-100%** |
-| Zero-Defect Physical Validity Rate | `0.0%` | **`100.0%`** | **+100 pp** |
-
-### 2. Multi-Platform Adaptive 3-Tier LOD Pyramid (`benchmarks/lod_benchmark.json`)
-Real measured binary `.glb` payloads shipped in `docs/scenes/`:
-
-| Flagship Scene | Objects | HIGH LOD (PC) | MID LOD (Mobile AR) | LOW LOD (Cellular) | Mid Savings | Low Savings | Mid Chamfer Error |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Cyberpunk Developer Workstation** | 8 | `29,968` tris · `467.1 KB` | `10,960` tris · `210.2 KB` | `4,574` tris · `116.2 KB` | **-55.0%** | **-75.1%** | `20.77 mm` |
-| **Minimalist Zen Tea Room** | 8 | `29,808` tris · `496.7 KB` | `10,386` tris · `197.4 KB` | `4,091` tris · `83.9 KB` | **-60.3%** | **-83.1%** | `16.63 mm` |
-| **Mars Orbital Command Console** | 7 | `34,144` tris · `554.6 KB` | `12,243` tris · `246.8 KB` | `5,118` tris · `125.3 KB` | **-55.5%** | **-77.4%** | `23.51 mm` |
+| Surface | Tech Stack | KMP Shared Core | Rendering & Key Capabilities |
+| :--- | :--- | :---: | :--- |
+| **Web (GitHub Pages)** | Three.js WebGL2 · ESM (Zero-Build) | JS / TS Contract | `UnrealBloomPass`, Procedural Studio HDRI, Wet Concrete PBR, Live LOD & SSE Pairing |
+| **PC Desktop** | Tauri v2 (Rust) + Three.js | JS / Rust Profile | Native macOS/Windows app wrapping `docs/`, Rust hardware profiler (`get_desktop_hardware_profile`) |
+| **Android** | Kotlin · Jetpack Compose · SceneView | Direct `:shared` | Native **Google Filament** PBR `.glb` rendering, LRU byte cache, ARCore-ready manifest |
+| **iOS** | Swift · SwiftUI · RealityKit / ARKit | `SpatialForgeShared` XCFramework | Studio 3D viewport + one-tap **ARKit Horizontal Tabletop Placement** |
+| **Cloud / Colab** | Python · FastAPI · PyTorch · glTF-Transform | Shared JSON Schema | QLoRA fine-tuning, AABB solver, VRAM residency manager, Meshopt+Draco+WebP baker |
 
 ---
 
-## Key Engineering Highlights
+## 🚀 Quick Start (Out-of-the-Box)
 
-1. **Colab Pro+ A100 Compute Maximizer (`colab/` & `cloud/`)**
-   - **QLoRA Fine-Tuning + Edge GGUF (`01_finetune_spatial_llm.ipynb`)**: Trains `Qwen2.5-3B-Instruct` via Unsloth QLoRA (`r=32`) on a 2,000-sample physics-verified 3D layout dataset, evaluates Schema Validity & Collision Rate, and exports `Q4_K_M` GGUF for on-device offline inference.
-   - **VRAM Budget Manager (`cloud/spatial_forge/vram_manager.py`)**: Exclusively schedules `Spatial-LLM` → `FLUX.1-schnell` → `Hunyuan3D-2` inside a single 40GB A100/24GB L4 without OOM.
-   - **Live GPU Worker (`03_realtime_gpu_worker.ipynb`)**: FastAPI + SSE progress streaming + free `cloudflared` Quick Tunnel with terminal QR code for instant mobile/PC pairing.
-   - **3DGS Real-Scene Scanning (`04_3dgs_hybrid_fusion.ipynb`)**: Video → COLMAP → Nerfstudio `splatfacto` `.ply`/`.splat` reconstruction on A100. Full compute budget & VRAM playbook in [`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md).
-
-2. **True Multiplatform KMP Core (`shared/`)**
-   - Targets **`androidTarget`**, **`iosArm64 / iosSimulatorArm64 / iosX64` (XCFramework)**, **`jvm`**, and **`js(IR)`** (with generated TypeScript definitions).
-   - **`AdaptiveLodPolicy`**: Automatically chooses `HIGH / MID / LOW` based on platform, physical RAM, thermal throttling, metered cellular network, and AR 60fps budgets.
-   - **`LruAssetCache` + Pure-Kotlin `Sha256`**: Byte-budgeted LRU cache rejecting corrupted `.glb` downloads across every platform without native crypto glue.
-   - **`SpatialFocusEngine`**: Zero-latency bilingual (CN/EN) natural-language 3D camera targeting (e.g., *"放大看看机械键盘"* / *"zoom to mars globe"*).
-   - **Graceful Offline Fallback**: Automatically falls back to pre-baked showcase scenes whenever the Colab GPU runtime sleeps.
-
-3. **All-Platform Native Rendering**
-   - **Web & GitHub Pages (`docs/`)**: Zero-build Three.js WebGL2 PBR showcase with real-time LOD switcher, FPS & cache telemetry HUD, raycast inspector, `.glb` export, and live SSE Colab pairing.
-   - **PC Desktop (`desktop/`)**: Tauri v2 native desktop shell wrapping `docs/` with native Rust hardware profile detection (`get_desktop_hardware_profile`).
-   - **Android (`androidApp/`)**: Jetpack Compose + Material 3 + **Google Filament (`SceneView`)** native `.glb` rendering wired directly to `:shared`.
-   - **iOS (`iosApp/`)**: SwiftUI + **RealityKit / ARKit** Studio & one-tap **AR Tabletop Placement** mode.
-
----
-
-## Quick Start (Out-of-the-Box)
-
-### 1. Instant Web 3D Showcase (0 GPU Required)
+### 1. Launch the Browsable 3D Showcase in 1 Command (No GPU Needed)
 ```bash
-cd docs && python3 -m http.server 8080
-# Open http://localhost:8080 — switch scenes, toggle HIGH/MID/LOW LODs, or run Spatial Focus!
+git clone https://github.com/yangling-happy/SpatialForge.git
+cd SpatialForge
+./scripts/launch_showcase.sh
+# Opens http://localhost:8080 automatically — switch AAA scenes, toggle HIGH/MID/LOW LODs, or run Spatial Focus!
 ```
-*(Or enable **GitHub Pages → Deploy from `main` branch `/docs` folder** for a permanent public Live Demo URL.)*
 
-### 2. Cloud AI Pipeline & Tests (Local CPU or Colab A100)
+### 2. Build Portable Deliverable Packages (`dist/`)
+```bash
+./gradlew :shared:jvmJar --no-daemon
+./scripts/package_deliverables.sh
+# Outputs: dist/SpatialForge-Web-Showcase-v0.1.0.zip & dist/SpatialForge-Shared-Core-v0.1.0.jar
+```
+
+<details>
+<summary><b>3. Run Cloud Pipeline, KMP Multi-Target Tests, Desktop, Android &amp; iOS</b></summary>
+
+#### Cloud AI Pipeline & Tests
 ```bash
 cd cloud
 python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements.txt ruff
+ruff check .
 PYTHONPATH=. pytest -v tests/test_pipeline.py
 PYTHONPATH=. uvicorn spatial_forge.server:app --reload --port 8000
 ```
 
-### 3. Kotlin Multiplatform Shared Core Tests & Targets
+#### Kotlin Multiplatform Core & Android Build
 ```bash
-./gradlew :shared:jvmTest
-# Build iOS XCFramework (on macOS):
-./gradlew :shared:assembleSpatialForgeSharedXCFramework
-# Build JS/TS library for Web/PC:
-./gradlew :shared:jsBrowserProductionLibraryDistribution
+./gradlew :shared:jvmTest :shared:compileKotlinJs :shared:compileKotlinIosSimulatorArm64 :androidApp:compileDebugKotlin --no-daemon
 ```
 
-### 4. PC Desktop (Tauri v2), Android & iOS
-- **PC Desktop**: `cd desktop && npm install && npm run tauri dev`
-- **Android**: Open root project in Android Studio and run `:androidApp`
-- **iOS**: Open `iosApp/` in Xcode (iOS 17+, physical iPhone recommended for ARKit tabletop mode)
+#### PC Desktop (Tauri v2) & iOS (Xcode)
+```bash
+# PC Desktop
+cd desktop && npm install && npm run tauri dev
+
+# iOS Swift syntax verification (macOS)
+swiftc -parse iosApp/SpatialForgeApp/*.swift
+```
+</details>
 
 ---
 
-## Repository Layout
+## 🛡️ Engineering Governance & Code Quality Gates
 
-```text
-SpatialForge/
-├── colab/                  # 3 one-click Colab Pro+ A100 notebooks (QLoRA, 3D Baking, Live Worker)
-├── cloud/                  # Python Spatial-LLM, AABB solver, VRAM manager, LOD optimizer, FastAPI SSE
-├── shared/                 # Kotlin Multiplatform core (Android, iOS XCFramework, JVM, JS/TS)
-├── androidApp/             # Android Jetpack Compose + Google Filament (SceneView) 3D client
-├── iosApp/                 # iOS SwiftUI + RealityKit / ARKit tabletop AR client
-├── desktop/                # PC Desktop Tauri v2 (Rust) shell
-├── docs/                   # GitHub Pages Three.js showcase + 3 pre-baked multi-LOD scenes
-├── benchmarks/             # Reproducible JSON benchmarks (collision solver & 3-tier LOD metrics)
-└── .github/workflows/      # CI verifying Python pytest, KMP tests, and binary .glb integrity
-```
+SpatialForge enforces automated quality constraints across every language in the monorepo (see [`CONTRIBUTING.md`](CONTRIBUTING.md)):
+
+- **Commit Hygiene**: Enforced via [`.githooks/commit-msg`](.githooks/commit-msg) and CI `commit-lint` job (`Conventional Commits` regex + atomic granularity).
+- **Python Quality Gate**: [`cloud/pyproject.toml`](cloud/pyproject.toml) enforces `ruff check` (`E, F, I, B, UP, SIM`) with 0 warnings + `pytest` SSE & physics integration suite.
+- **Kotlin Multiplatform Gate**: `:shared` compiles with `allWarningsAsErrors = true` across JVM, JS(IR), iOS Native (`iosSimulatorArm64`), and Android targets + unit tests covering `Math3D`, `BvhSpatialIndex`, `SceneCommandStack`, `FrameProfiler`, `Sha256`, `LruAssetCache`, `AdaptiveLodPolicy`, and `SpatialFocusEngine`.
+- **Binary Asset Gate**: CI validates `docs/scenes/catalog.json` and verifies `glTF` binary headers for every HIGH/MID/LOW `.glb` asset on every push.
+
+---
+
+## 🗺️ Roadmap
+
+- [x] **v0.1 · AAA End-to-Cloud Foundation**: Colab Pro+ A100 notebooks (QLoRA + FLUX/Hunyuan3D-2 + Live SSE Worker + 3DGS), glTF-Transform Meshopt+Draco+WebP 3-tier LOD pipeline, KMP core (`Math3D`, `BVH`, `Undo/Redo`, `FrameProfiler`, `SHA-256 LRU`, `AdaptiveLOD`), Three.js AAA UnrealBloom showcase, Tauri PC, Android Filament & iOS RealityKit apps.
+- [ ] **v0.2 · Multi-Module KMP SDK & Edge Inference**: Split `:shared` into modular artifacts (`:core-math`, `:core-physics`, `:core-scene`, `:core-cache`, `:core-edge-llm`) + `llama.cpp` / `GGUF` on-device Spatial-LLM runner.
+- [ ] **v0.3 · Full Web/PC Studio Editor**: Interactive Transform Gizmos, PBR Material Graph Inspector, Split-Screen LOD Diff Viewer, and Timeline WebM Camera Recorder.
+- [ ] **v1.0 · Collaborative Real-Time Multi-Device AR**: WebSocket CRDT scene sync so edits on PC Studio reflect instantaneously in iOS ARKit & Android Filament.
+
+---
+
+<div align="center">
+  <sub>Built with ❤️ for cross-platform 3D graphics &amp; AI systems engineering · Licensed under <a href="LICENSE">MIT</a></sub>
+</div>
