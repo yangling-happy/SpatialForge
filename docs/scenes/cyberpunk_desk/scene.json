@@ -1,0 +1,550 @@
+{
+  "scene_id": "cyberpunk_desk",
+  "title": "Cyberpunk Developer Workstation",
+  "prompt": "赛博朋克风格的极客工作台，配有带鱼屏显示器、机械键盘、霓虹台灯、全息投影核心与AI计算主机",
+  "lighting": "cyberpunk",
+  "created_at": "2026-12-07T12:47:23.124972+00:00",
+  "generator": "procedural-pbr",
+  "room_bounds": {
+    "width": 4.4,
+    "height": 3.0,
+    "depth": 3.6
+  },
+  "objects": [
+    {
+      "id": "cyber_desk",
+      "name": "Cyberpunk Steel Desk",
+      "category": "desk",
+      "prompt": "High-detail PBR 3D model of Cyberpunk Steel Desk",
+      "description": "Primary workstation surface: Cyberpunk Steel Desk",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.05
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 2.1,
+        "height": 0.76,
+        "depth": 0.95
+      },
+      "tags": [
+        "desk",
+        "table",
+        "surface",
+        "桌子",
+        "工作台"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/cyberpunk_desk/cyber_desk_high.glb",
+          "triangles": 480,
+          "vertices": 254,
+          "size_bytes": 9820,
+          "sha256": "d10d1f2345ff64fb6223cf5d199ffde03f496c7f64306d571baef89bbe0f427b",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/cyberpunk_desk/cyber_desk_mid.glb",
+          "triangles": 288,
+          "vertices": 158,
+          "size_bytes": 8036,
+          "sha256": "6d2422b93ae30fdf0ebbad7db5ceaa9ac491bd1577d2e752ba911065f44d4120",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/cyberpunk_desk/cyber_desk_low.glb",
+          "triangles": 288,
+          "vertices": 158,
+          "size_bytes": 8036,
+          "sha256": "6d2422b93ae30fdf0ebbad7db5ceaa9ac491bd1577d2e752ba911065f44d4120",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "ultrawide_monitor",
+      "name": "Curved Ultrawide Monitor",
+      "category": "monitor",
+      "prompt": "High-detail PBR 3D model of Curved Ultrawide Monitor",
+      "description": "Curved Ultrawide Monitor arranged on Cyberpunk Steel Desk",
+      "support_surface": "cyber_desk",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.76,
+          "z": -0.22
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.86,
+        "height": 0.42,
+        "depth": 0.22
+      },
+      "tags": [
+        "monitor",
+        "screen",
+        "display",
+        "显示器",
+        "屏幕"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/cyberpunk_desk/ultrawide_monitor_high.glb",
+          "triangles": 976,
+          "vertices": 504,
+          "size_bytes": 18664,
+          "sha256": "edba0698af86bb5445b54931484cc96be478cf7e71aa83cdf3ae4cc1f24a5e66",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/cyberpunk_desk/ultrawide_monitor_mid.glb",
+          "triangles": 476,
+          "vertices": 248,
+          "size_bytes": 11576,
+          "sha256": "e15914b25e15203ea6545b5bc6c0b1d5498f4cdaa3a2e6db0a9e6de398120040",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/cyberpunk_desk/ultrawide_monitor_low.glb",
+          "triangles": 348,
+          "vertices": 186,
+          "size_bytes": 9292,
+          "sha256": "ae422a2ae412b81bd2c371745a2ff779b9cb198d7506801e5ff3c3fc92f3d019",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "mech_keyboard",
+      "name": "RGB Mechanical Keyboard",
+      "category": "keyboard",
+      "prompt": "High-detail PBR 3D model of RGB Mechanical Keyboard",
+      "description": "RGB Mechanical Keyboard arranged on Cyberpunk Steel Desk",
+      "support_surface": "cyber_desk",
+      "transform": {
+        "position": {
+          "x": -0.05,
+          "y": 0.76,
+          "z": 0.18
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.42,
+        "height": 0.05,
+        "depth": 0.16
+      },
+      "tags": [
+        "keyboard",
+        "mechanical",
+        "键盘",
+        "机械键盘"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/cyberpunk_desk/mech_keyboard_high.glb",
+          "triangles": 576,
+          "vertices": 372,
+          "size_bytes": 26792,
+          "sha256": "f672effc63a9d56f07bec06de25fd71afc18dc709c3cddcc907e8c3cd8f00836",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/cyberpunk_desk/mech_keyboard_mid.glb",
+          "triangles": 560,
+          "vertices": 364,
+          "size_bytes": 27232,
+          "sha256": "04098ad900b234d4ae2960a6586091d1f88229c7c1af2a7eeb1bc859d7214e32",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/cyberpunk_desk/mech_keyboard_low.glb",
+          "triangles": 560,
+          "vertices": 364,
+          "size_bytes": 27232,
+          "sha256": "04098ad900b234d4ae2960a6586091d1f88229c7c1af2a7eeb1bc859d7214e32",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "holo_projector",
+      "name": "Holographic Core Projector",
+      "category": "hologram",
+      "prompt": "High-detail PBR 3D model of Holographic Core Projector",
+      "description": "Holographic Core Projector arranged on Cyberpunk Steel Desk",
+      "support_surface": "cyber_desk",
+      "transform": {
+        "position": {
+          "x": -0.68,
+          "y": 0.76,
+          "z": -0.05
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.28,
+        "height": 0.34,
+        "depth": 0.28
+      },
+      "tags": [
+        "hologram",
+        "projector",
+        "全息",
+        "投影"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/cyberpunk_desk/holo_projector_high.glb",
+          "triangles": 10496,
+          "vertices": 5254,
+          "size_bytes": 160528,
+          "sha256": "8a2ba679cf1acd5f5bdb5bd70d07c739176e8bd4fde12926601022b2a2845357",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/cyberpunk_desk/holo_projector_mid.glb",
+          "triangles": 3550,
+          "vertices": 1763,
+          "size_bytes": 64212,
+          "sha256": "548831721e14345830bd2f4890f54f1db5e986016dca490a6bb7db17f8556eae",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/cyberpunk_desk/holo_projector_low.glb",
+          "triangles": 1260,
+          "vertices": 653,
+          "size_bytes": 26860,
+          "sha256": "f7832f58de984c94f851d790532c8048bf233f9407bbec21758d187172db5ef2",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "neon_lamp",
+      "name": "Articulated Neon Desk Lamp",
+      "category": "lamp",
+      "prompt": "High-detail PBR 3D model of Articulated Neon Desk Lamp",
+      "description": "Articulated Neon Desk Lamp arranged on Cyberpunk Steel Desk",
+      "support_surface": "cyber_desk",
+      "transform": {
+        "position": {
+          "x": 0.72,
+          "y": 0.76,
+          "z": -0.15
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.24,
+        "height": 0.52,
+        "depth": 0.24
+      },
+      "tags": [
+        "lamp",
+        "light",
+        "台灯",
+        "灯"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/cyberpunk_desk/neon_lamp_high.glb",
+          "triangles": 2048,
+          "vertices": 1030,
+          "size_bytes": 31600,
+          "sha256": "6cc221618cc5dabf3a09aa485c4831ada3cd0d0391e8ae6c623691cf3f4407f8",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/cyberpunk_desk/neon_lamp_mid.glb",
+          "triangles": 732,
+          "vertices": 362,
+          "size_bytes": 15652,
+          "sha256": "cc997b21061d6897f08c21a0908acd3d02ea4949326ad045018b4bfed9074638",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/cyberpunk_desk/neon_lamp_low.glb",
+          "triangles": 256,
+          "vertices": 132,
+          "size_bytes": 7184,
+          "sha256": "d956c826e3a307ada409cfdade5587beaef4bdcebb1503df2a9d136c9c3fd0db",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "cyber_mug",
+      "name": "Thermal Coffee Mug",
+      "category": "mug",
+      "prompt": "High-detail PBR 3D model of Thermal Coffee Mug",
+      "description": "Thermal Coffee Mug arranged on Cyberpunk Steel Desk",
+      "support_surface": "cyber_desk",
+      "transform": {
+        "position": {
+          "x": 0.48,
+          "y": 0.76,
+          "z": 0.22
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.11,
+        "height": 0.13,
+        "depth": 0.11
+      },
+      "tags": [
+        "mug",
+        "coffee",
+        "杯子",
+        "咖啡"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/cyberpunk_desk/cyber_mug_high.glb",
+          "triangles": 7680,
+          "vertices": 3844,
+          "size_bytes": 140876,
+          "sha256": "2d61abc7f1318473c18e4fde19066828b6faed8507a38503c9b86c2c6fa1cdae",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/cyberpunk_desk/cyber_mug_mid.glb",
+          "triangles": 2570,
+          "vertices": 1285,
+          "size_bytes": 48768,
+          "sha256": "238533807af2690f94f85d6db74c5b3e6fa578b54a3eb19d65ea19da29b1aba8",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/cyberpunk_desk/cyber_mug_low.glb",
+          "triangles": 926,
+          "vertices": 461,
+          "size_bytes": 19160,
+          "sha256": "579ab3483f23694369ec4068d2a4ef061884e9fea14828aed75e83ebe7798fa6",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "ergo_chair",
+      "name": "Ergonomic Gaming Chair",
+      "category": "chair",
+      "prompt": "High-detail PBR 3D model of Ergonomic Gaming Chair",
+      "description": "Ergonomic Gaming Chair positioned around Cyberpunk Steel Desk",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.98
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 180.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.66,
+        "height": 1.18,
+        "depth": 0.66
+      },
+      "tags": [
+        "chair",
+        "seat",
+        "椅子",
+        "电竞椅"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/cyberpunk_desk/ergo_chair_high.glb",
+          "triangles": 1712,
+          "vertices": 866,
+          "size_bytes": 24432,
+          "sha256": "349832bc2fdbc99e3b4c7b85624aa7be1afedfa3250a476abf9d97e174b96ec4",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/cyberpunk_desk/ergo_chair_mid.glb",
+          "triangles": 580,
+          "vertices": 294,
+          "size_bytes": 14312,
+          "sha256": "966be9ac10b1621b84db737aeaff792ef58081fdce62130081ba76b420fece6e",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/cyberpunk_desk/ergo_chair_low.glb",
+          "triangles": 292,
+          "vertices": 154,
+          "size_bytes": 9188,
+          "sha256": "05a799b0919fc4b330762c89e8801766ab14076f887c4faf097db9c67bd5ee9d",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "server_tower",
+      "name": "Mini AI Compute Tower",
+      "category": "pc_tower",
+      "prompt": "High-detail PBR 3D model of Mini AI Compute Tower",
+      "description": "Mini AI Compute Tower positioned around Cyberpunk Steel Desk",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 1.35,
+          "y": 0.0,
+          "z": -0.15
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.28,
+        "height": 0.56,
+        "depth": 0.48
+      },
+      "tags": [
+        "tower",
+        "gpu",
+        "pc",
+        "主机",
+        "显卡"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/cyberpunk_desk/server_tower_high.glb",
+          "triangles": 6000,
+          "vertices": 3004,
+          "size_bytes": 65588,
+          "sha256": "838098da82f037ea735bae27b31298787bb6aff9ff85d3f5668f06b7cafe97e6",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/cyberpunk_desk/server_tower_mid.glb",
+          "triangles": 2204,
+          "vertices": 1046,
+          "size_bytes": 25432,
+          "sha256": "98c31f2f902cc51f68a6dfba7dfc4ee688aa2c34e30cb26ca067a6a049546c8f",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/cyberpunk_desk/server_tower_low.glb",
+          "triangles": 644,
+          "vertices": 254,
+          "size_bytes": 12068,
+          "sha256": "85c32ed29de650fb5d82f48e3b4c936f58e5b19870cf6dcd479dc4f96b68b90c",
+          "draco_compressed": false
+        }
+      }
+    }
+  ],
+  "benchmark": {
+    "high_total_triangles": 29968,
+    "mid_total_triangles": 10960,
+    "low_total_triangles": 4574,
+    "high_total_bytes": 478300,
+    "mid_total_bytes": 215220,
+    "low_total_bytes": 119020,
+    "mid_size_reduction_pct": 55.0,
+    "low_size_reduction_pct": 75.1,
+    "collisions_before_solver": 0,
+    "collisions_after_solver": 0
+  }
+}

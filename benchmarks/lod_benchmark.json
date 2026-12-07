@@ -1,0 +1,52 @@
+{
+  "scenes": [
+    {
+      "scene_id": "cyberpunk_desk",
+      "title": "Cyberpunk Developer Workstation",
+      "objects": 8,
+      "bake_time_ms": 261.2,
+      "high_triangles": 29968,
+      "mid_triangles": 10960,
+      "low_triangles": 4574,
+      "high_kb": 467.1,
+      "mid_kb": 210.2,
+      "low_kb": 116.2,
+      "mid_size_reduction_pct": 55.0,
+      "low_size_reduction_pct": 75.1,
+      "avg_mid_chamfer_mm": 20.77,
+      "avg_low_chamfer_mm": 20.79
+    },
+    {
+      "scene_id": "zen_tea_room",
+      "title": "Minimalist Zen Tea Room",
+      "objects": 8,
+      "bake_time_ms": 239.1,
+      "high_triangles": 29808,
+      "mid_triangles": 10386,
+      "low_triangles": 4091,
+      "high_kb": 496.7,
+      "mid_kb": 197.4,
+      "low_kb": 83.9,
+      "mid_size_reduction_pct": 60.3,
+      "low_size_reduction_pct": 83.1,
+      "avg_mid_chamfer_mm": 16.63,
+      "avg_low_chamfer_mm": 17.22
+    },
+    {
+      "scene_id": "mars_console",
+      "title": "Mars Orbital Command Console",
+      "objects": 7,
+      "bake_time_ms": 239.1,
+      "high_triangles": 34144,
+      "mid_triangles": 12243,
+      "low_triangles": 5118,
+      "high_kb": 554.6,
+      "mid_kb": 246.8,
+      "low_kb": 125.3,
+      "mid_size_reduction_pct": 55.5,
+      "low_size_reduction_pct": 77.4,
+      "avg_mid_chamfer_mm": 23.51,
+      "avg_low_chamfer_mm": 23.49
+    }
+  ]
+}

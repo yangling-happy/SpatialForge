@@ -1,0 +1,15 @@
+{
+  "trials": 60,
+  "raw_llm_simulated": {
+    "total_collisions": 407,
+    "avg_collisions_per_scene": 6.78,
+    "total_floating_objects": 400,
+    "zero_defect_rate_pct": 0.0
+  },
+  "after_spatial_solver": {
+    "total_collisions": 0,
+    "avg_collisions_per_scene": 0.0,
+    "total_floating_objects": 0,
+    "zero_defect_rate_pct": 100.0
+  }
+}

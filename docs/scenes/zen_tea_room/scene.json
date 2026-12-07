@@ -1,0 +1,548 @@
+{
+  "scene_id": "zen_tea_room",
+  "title": "Minimalist Zen Tea Room",
+  "prompt": "极简日式禅意茶室，配胡桃木矮桌、铸铁茶壶、抹茶杯、纸艺台灯与松柏盆景",
+  "lighting": "zen_daylight",
+  "created_at": "2026-12-07T12:47:23.366643+00:00",
+  "generator": "procedural-pbr",
+  "room_bounds": {
+    "width": 4.6,
+    "height": 2.9,
+    "depth": 4.0
+  },
+  "objects": [
+    {
+      "id": "tea_table",
+      "name": "Low Walnut Tea Table",
+      "category": "desk",
+      "prompt": "High-detail PBR 3D model of Low Walnut Tea Table",
+      "description": "Primary workstation surface: Low Walnut Tea Table",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.05
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 1.65,
+        "height": 0.42,
+        "depth": 0.95
+      },
+      "tags": [
+        "desk",
+        "table",
+        "surface",
+        "桌子",
+        "工作台"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/zen_tea_room/tea_table_high.glb",
+          "triangles": 432,
+          "vertices": 228,
+          "size_bytes": 8680,
+          "sha256": "9ca62f9e6853edb4796f722c6ec1425522774b33584545f0752efa6644536589",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/zen_tea_room/tea_table_mid.glb",
+          "triangles": 288,
+          "vertices": 156,
+          "size_bytes": 6100,
+          "sha256": "34ee2843f64fb3713c3fc7d29e77070c09faaa73b564ef5eeecd0182adc9deb6",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/zen_tea_room/tea_table_low.glb",
+          "triangles": 288,
+          "vertices": 156,
+          "size_bytes": 6100,
+          "sha256": "34ee2843f64fb3713c3fc7d29e77070c09faaa73b564ef5eeecd0182adc9deb6",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "iron_teapot",
+      "name": "Cast-Iron Tetsubin Teapot",
+      "category": "teapot",
+      "prompt": "High-detail PBR 3D model of Cast-Iron Tetsubin Teapot",
+      "description": "Cast-Iron Tetsubin Teapot arranged on Low Walnut Tea Table",
+      "support_surface": "tea_table",
+      "transform": {
+        "position": {
+          "x": -0.08,
+          "y": 0.42,
+          "z": -0.04
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.24,
+        "height": 0.2,
+        "depth": 0.24
+      },
+      "tags": [
+        "teapot",
+        "tea",
+        "茶壶",
+        "铁壶"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/zen_tea_room/iron_teapot_high.glb",
+          "triangles": 7680,
+          "vertices": 3844,
+          "size_bytes": 140860,
+          "sha256": "b426d1f6701d4c3289a4a5ede43f7d0abc384218d810026f7ad0839a69ffa41f",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/zen_tea_room/iron_teapot_mid.glb",
+          "triangles": 2574,
+          "vertices": 1247,
+          "size_bytes": 48356,
+          "sha256": "4629776c6578ccd774fb936a4937d1b81331415c6e0161f26ee93b3a40c12975",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/zen_tea_room/iron_teapot_low.glb",
+          "triangles": 943,
+          "vertices": 443,
+          "size_bytes": 19148,
+          "sha256": "961ed5a135964d63671b6673ce16c7e56496adef44b3d1a2756bd42c38aa212c",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "bonsai_tree",
+      "name": "Sculpted Pine Bonsai",
+      "category": "bonsai",
+      "prompt": "High-detail PBR 3D model of Sculpted Pine Bonsai",
+      "description": "Sculpted Pine Bonsai arranged on Low Walnut Tea Table",
+      "support_surface": "tea_table",
+      "transform": {
+        "position": {
+          "x": -0.54,
+          "y": 0.42,
+          "z": -0.12
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.36,
+        "height": 0.44,
+        "depth": 0.32
+      },
+      "tags": [
+        "bonsai",
+        "plant",
+        "tree",
+        "盆景",
+        "绿植"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/zen_tea_room/bonsai_tree_high.glb",
+          "triangles": 4544,
+          "vertices": 2282,
+          "size_bytes": 54568,
+          "sha256": "fc6181b2da7f67bb22e27f593d9c37c846311680b91ca9b4de83fe4de84dbb51",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/zen_tea_room/bonsai_tree_mid.glb",
+          "triangles": 1598,
+          "vertices": 809,
+          "size_bytes": 32496,
+          "sha256": "27a5ae9f2b0f085f6f4d652b834a29888b36dcba346f81097cfc85cdffea5970",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/zen_tea_room/bonsai_tree_low.glb",
+          "triangles": 633,
+          "vertices": 326,
+          "size_bytes": 10612,
+          "sha256": "37540c273ea88fe1aa8dcff3bbe118609c01b269559e66f7f079f421581518da",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "paper_lantern",
+      "name": "Washi Paper Table Lamp",
+      "category": "lantern",
+      "prompt": "High-detail PBR 3D model of Washi Paper Table Lamp",
+      "description": "Washi Paper Table Lamp arranged on Low Walnut Tea Table",
+      "support_surface": "tea_table",
+      "transform": {
+        "position": {
+          "x": 0.56,
+          "y": 0.42,
+          "z": -0.14
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.24,
+        "height": 0.36,
+        "depth": 0.24
+      },
+      "tags": [
+        "lantern",
+        "lamp",
+        "灯",
+        "纸灯"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/zen_tea_room/paper_lantern_high.glb",
+          "triangles": 2048,
+          "vertices": 1030,
+          "size_bytes": 31616,
+          "sha256": "44a946bf42f552ba068e76a2d17c1bdbb13c75bd8e463285b34160812e9280fb",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/zen_tea_room/paper_lantern_mid.glb",
+          "triangles": 728,
+          "vertices": 360,
+          "size_bytes": 15600,
+          "sha256": "78275ec43cecbdc70d50e5b3a4e279f2b72f3799610031c3b99cd913c2e9ee2a",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/zen_tea_room/paper_lantern_low.glb",
+          "triangles": 265,
+          "vertices": 136,
+          "size_bytes": 7360,
+          "sha256": "b3af97389fd76bad31abde90668c066a58412f42879a6a4b64de1f2d919a0deb",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "tea_cup_set",
+      "name": "Handcrafted Matcha Bowl",
+      "category": "cup",
+      "prompt": "High-detail PBR 3D model of Handcrafted Matcha Bowl",
+      "description": "Handcrafted Matcha Bowl arranged on Low Walnut Tea Table",
+      "support_surface": "tea_table",
+      "transform": {
+        "position": {
+          "x": 0.26,
+          "y": 0.42,
+          "z": 0.18
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.14,
+        "height": 0.1,
+        "depth": 0.14
+      },
+      "tags": [
+        "cup",
+        "bowl",
+        "matcha",
+        "茶杯",
+        "抹茶"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/zen_tea_room/tea_cup_set_high.glb",
+          "triangles": 7680,
+          "vertices": 3844,
+          "size_bytes": 140880,
+          "sha256": "23910fda469c3cc6970d805bc0ef831cc5bec7ed1517e1c14c322a76d3398b35",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/zen_tea_room/tea_cup_set_mid.glb",
+          "triangles": 2564,
+          "vertices": 1278,
+          "size_bytes": 48596,
+          "sha256": "cb8d676bf323904ca8354028f4db53075217fccfe37d934a0e1ea7a39afe34ff",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/zen_tea_room/tea_cup_set_low.glb",
+          "triangles": 944,
+          "vertices": 459,
+          "size_bytes": 19340,
+          "sha256": "ff8e43937fbd448c9c85a4a9aa5f5c06ca2eea4aecada5ab48e10435341d9af5",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "floor_cushion_l",
+      "name": "Tatami Zabuton Cushion Left",
+      "category": "cushion",
+      "prompt": "High-detail PBR 3D model of Tatami Zabuton Cushion Left",
+      "description": "Tatami Zabuton Cushion Left positioned around Low Walnut Tea Table",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": -0.42,
+          "y": 0.0,
+          "z": 0.92
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.58,
+        "height": 0.1,
+        "depth": 0.58
+      },
+      "tags": [
+        "cushion",
+        "tatami",
+        "坐垫",
+        "蒲团"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/zen_tea_room/floor_cushion_l_high.glb",
+          "triangles": 2688,
+          "vertices": 1346,
+          "size_bytes": 50204,
+          "sha256": "281a48aed5b3fcf56321ca392707f0f4e5aabd69133be436c6e576fc9e37ead7",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/zen_tea_room/floor_cushion_l_mid.glb",
+          "triangles": 957,
+          "vertices": 379,
+          "size_bytes": 17764,
+          "sha256": "4b44f2a8e732eb11481db2c7046289be473f1788b101ee281cf3f46b453732f2",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/zen_tea_room/floor_cushion_l_low.glb",
+          "triangles": 384,
+          "vertices": 150,
+          "size_bytes": 8132,
+          "sha256": "b37f09056ddb81b493ffae46ded2b9ed8cd07b17c4fcced4ae40b167ab9e6221",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "floor_cushion_r",
+      "name": "Tatami Zabuton Cushion Right",
+      "category": "cushion",
+      "prompt": "High-detail PBR 3D model of Tatami Zabuton Cushion Right",
+      "description": "Tatami Zabuton Cushion Right positioned around Low Walnut Tea Table",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.42,
+          "y": 0.0,
+          "z": 0.92
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.58,
+        "height": 0.1,
+        "depth": 0.58
+      },
+      "tags": [
+        "cushion",
+        "tatami",
+        "坐垫"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/zen_tea_room/floor_cushion_r_high.glb",
+          "triangles": 2688,
+          "vertices": 1346,
+          "size_bytes": 50204,
+          "sha256": "281a48aed5b3fcf56321ca392707f0f4e5aabd69133be436c6e576fc9e37ead7",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/zen_tea_room/floor_cushion_r_mid.glb",
+          "triangles": 957,
+          "vertices": 379,
+          "size_bytes": 17764,
+          "sha256": "4b44f2a8e732eb11481db2c7046289be473f1788b101ee281cf3f46b453732f2",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/zen_tea_room/floor_cushion_r_low.glb",
+          "triangles": 384,
+          "vertices": 150,
+          "size_bytes": 8132,
+          "sha256": "b37f09056ddb81b493ffae46ded2b9ed8cd07b17c4fcced4ae40b167ab9e6221",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "shoji_screen",
+      "name": "Minimalist Bamboo Floor Lamp",
+      "category": "floor_lamp",
+      "prompt": "High-detail PBR 3D model of Minimalist Bamboo Floor Lamp",
+      "description": "Minimalist Bamboo Floor Lamp positioned around Low Walnut Tea Table",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": -1.35,
+          "y": 0.0,
+          "z": -0.45
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.34,
+        "height": 1.38,
+        "depth": 0.34
+      },
+      "tags": [
+        "screen",
+        "lamp",
+        "落地灯"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/zen_tea_room/shoji_screen_high.glb",
+          "triangles": 2048,
+          "vertices": 1030,
+          "size_bytes": 31616,
+          "sha256": "181e478e03cfc745162b4e3c84c4c6df18ccd3f0bd29e11e8f25d1bd2108c66c",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/zen_tea_room/shoji_screen_mid.glb",
+          "triangles": 720,
+          "vertices": 357,
+          "size_bytes": 15456,
+          "sha256": "47cb78dc651f2981cae85bfcde92648d888565eb432011511d8ddb022161fd4e",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/zen_tea_room/shoji_screen_low.glb",
+          "triangles": 250,
+          "vertices": 129,
+          "size_bytes": 7096,
+          "sha256": "10edbe5b10a7541271f03a318779df52fb46ccc9ae7370bfbe43dc82b5bddf83",
+          "draco_compressed": false
+        }
+      }
+    }
+  ],
+  "benchmark": {
+    "high_total_triangles": 29808,
+    "mid_total_triangles": 10386,
+    "low_total_triangles": 4091,
+    "high_total_bytes": 508628,
+    "mid_total_bytes": 202132,
+    "low_total_bytes": 85920,
+    "mid_size_reduction_pct": 60.3,
+    "low_size_reduction_pct": 83.1,
+    "collisions_before_solver": 0,
+    "collisions_after_solver": 0
+  }
+}
