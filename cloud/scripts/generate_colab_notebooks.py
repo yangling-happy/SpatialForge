@@ -422,12 +422,76 @@ tunnel.wait()""",
     )
 
 
+def build_notebook_04() -> dict:
+    return _make_nb(
+        [
+            (
+                "markdown",
+                """# 04 — 3D Gaussian Splatting (3DGS) Real-Room Reconstruction (Colab Pro+ A100)
+
+Captures a 30–60 second smartphone video of your real desk or room and reconstructs a photorealistic **3D Gaussian Splatting (`.ply` / `.splat`)** scene on your A100 GPU using open-source **Nerfstudio (`splatfacto`) + COLMAP**.
+
+- Enables **Real + Synthetic Hybrid Spatial Scenes**: combine your real reconstructed room with AI-generated `.glb` objects from Notebook 02!
+- Zero extra API cost — runs 100% on Colab Pro+ A100 with Background Execution & Google Drive persistence.""",
+            ),
+            (
+                "code",
+                """# @title 1. Mount Google Drive & Verify A100 GPU
+import os, torch
+from google.colab import drive
+
+drive.mount('/content/drive')
+GS_WORK_DIR = '/content/drive/MyDrive/SpatialForge/3dgs_scenes'
+os.makedirs(GS_WORK_DIR, exist_ok=True)
+assert torch.cuda.is_available(), "Please switch Runtime -> A100 GPU!"
+print(torch.cuda.get_device_name(0))""",
+            ),
+            (
+                "code",
+                """# @title 2. Install COLMAP, ffmpeg, and Nerfstudio (splatfacto)
+!apt-get -qq update && apt-get -qq install -y colmap ffmpeg
+!pip install -q --upgrade pip
+!pip install -q nerfstudio gsplat""",
+            ),
+            (
+                "code",
+                """# @title 3. Extract Frames & Run COLMAP SfM Pose Estimation
+VIDEO_PATH = "/content/drive/MyDrive/SpatialForge/input_room.mp4"  # Upload a 30-60s orbit video here
+SCENE_NAME = "my_desk_3dgs"
+DATA_DIR = f"{GS_WORK_DIR}/{SCENE_NAME}_processed"
+
+if os.path.exists(VIDEO_PATH):
+    !ns-process-data video --data "{VIDEO_PATH}" --output-dir "{DATA_DIR}" --num-frames-target 180
+else:
+    print(f"Upload your smartphone orbit video to {VIDEO_PATH} and re-run this cell.")""",
+            ),
+            (
+                "code",
+                """# @title 4. Train 3DGS (splatfacto) on A100 (15,000 steps ~ 6-8 min) & Export .ply
+if os.path.exists(DATA_DIR):
+    !ns-train splatfacto \\
+        --data "{DATA_DIR}" \\
+        --output-dir "{GS_WORK_DIR}/outputs" \\
+        --experiment-name "{SCENE_NAME}" \\
+        --max-num-iterations 15000 \\
+        --viewer.quit-on-train-completion True
+
+    import glob
+    cfg = sorted(glob.glob(f"{GS_WORK_DIR}/outputs/{SCENE_NAME}/splatfacto/*/config.yml"))[-1]
+    !ns-export gaussian-splat --load-config "{cfg}" --output-dir "{GS_WORK_DIR}/exports/{SCENE_NAME}"
+    print(f"Exported 3DGS .ply to {GS_WORK_DIR}/exports/{SCENE_NAME}")""",
+            ),
+        ]
+    )
+
+
 def main() -> None:
     COLAB_DIR.mkdir(parents=True, exist_ok=True)
     notebooks = {
         "01_finetune_spatial_llm.ipynb": build_notebook_01(),
         "02_neural_3d_lod_pipeline.ipynb": build_notebook_02(),
         "03_realtime_gpu_worker.ipynb": build_notebook_03(),
+        "04_3dgs_hybrid_fusion.ipynb": build_notebook_04(),
     }
     for filename, nb in notebooks.items():
         path = COLAB_DIR / filename
