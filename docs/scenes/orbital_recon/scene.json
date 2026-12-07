@@ -1,0 +1,357 @@
+{
+  "scene_id": "orbital_recon",
+  "title": "Orbital Recon Command Bay",
+  "prompt": "火星轨道侦察指挥舱，配备战损轨道头盔、光学侦察仪、深空通讯电台与指挥操作椅",
+  "lighting": "mars_orbit",
+  "created_at": "2026-12-07T13:13:05.218933+00:00",
+  "generator": "gltf-transform(meshopt+draco+webp)+SpatialForge-AABB",
+  "room_bounds": {
+    "width": 4.8,
+    "height": 3.2,
+    "depth": 4.0
+  },
+  "objects": [
+    {
+      "id": "recon_plinth",
+      "name": "Orbital Alloy Command Console",
+      "category": "workbench",
+      "prompt": "AAA PBR Orbital Alloy Command Console",
+      "description": "Architectural supporting surface: Orbital Alloy Command Console",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.05
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 1.96,
+        "height": 0.78,
+        "depth": 0.92
+      },
+      "tags": [
+        "desk",
+        "table",
+        "workbench",
+        "桌子",
+        "工作台"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/orbital_recon/recon_plinth_high.glb",
+          "triangles": 120,
+          "vertices": 80,
+          "size_bytes": 6504,
+          "sha256": "8769249a0e7fa4e5ac2a65dc7d55f8c36e45e62efd45219e62ffce0f35ad39ab",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/orbital_recon/recon_plinth_mid.glb",
+          "triangles": 120,
+          "vertices": 80,
+          "size_bytes": 6504,
+          "sha256": "8769249a0e7fa4e5ac2a65dc7d55f8c36e45e62efd45219e62ffce0f35ad39ab",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/orbital_recon/recon_plinth_low.glb",
+          "triangles": 120,
+          "vertices": 80,
+          "size_bytes": 6504,
+          "sha256": "8769249a0e7fa4e5ac2a65dc7d55f8c36e45e62efd45219e62ffce0f35ad39ab",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "mk4_helmet",
+      "name": "Orbital Recon Helmet Mk.IV",
+      "category": "helmet",
+      "prompt": "AAA 2K PBR Orbital Recon Helmet Mk.IV",
+      "description": "Photorealistic PBR asset: Orbital Recon Helmet Mk.IV",
+      "support_surface": "recon_plinth",
+      "transform": {
+        "position": {
+          "x": -0.42,
+          "y": 0.78,
+          "z": -0.06
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.46,
+        "height": 0.46,
+        "depth": 0.46
+      },
+      "tags": [
+        "helmet",
+        "orbital",
+        "recon",
+        "头盔",
+        "宇航头盔"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/orbital_recon/mk4_helmet_high.glb",
+          "triangles": 15452,
+          "vertices": 14356,
+          "size_bytes": 564596,
+          "sha256": "77c476274aa91e2347fb87ea1250bb035f121124997741968aae5c485f1c3a1e",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/orbital_recon/mk4_helmet_mid.glb",
+          "triangles": 6488,
+          "vertices": 7539,
+          "size_bytes": 154932,
+          "sha256": "32047d990040d9b6ef3eb521e5676bc0e5aea08a7c051ca3b2ab8a9e54885b80",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/orbital_recon/mk4_helmet_low.glb",
+          "triangles": 3849,
+          "vertices": 5369,
+          "size_bytes": 67152,
+          "sha256": "91868fd38037bec4cddf34db4e557963b320a579687dd88efbfc576658ad8715",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "optical_scanner",
+      "name": "Long-Range Optical Recon Unit",
+      "category": "camera",
+      "prompt": "AAA 2K PBR Long-Range Optical Recon Unit",
+      "description": "Photorealistic PBR asset: Long-Range Optical Recon Unit",
+      "support_surface": "recon_plinth",
+      "transform": {
+        "position": {
+          "x": 0.36,
+          "y": 0.78,
+          "z": -0.06
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.46,
+        "height": 0.44,
+        "depth": 0.42
+      },
+      "tags": [
+        "optical",
+        "scanner",
+        "camera",
+        "侦察仪",
+        "相机"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/orbital_recon/optical_scanner_high.glb",
+          "triangles": 20066,
+          "vertices": 21170,
+          "size_bytes": 790292,
+          "sha256": "cb52bb2a2601d3090d84a41540114bfd7bd18b27722dbbbb247692538a25d763",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/orbital_recon/optical_scanner_mid.glb",
+          "triangles": 8426,
+          "vertices": 11019,
+          "size_bytes": 163740,
+          "sha256": "ed0c28dd9bd8cc283c86a98584ca408e85a6c6c5b9f69167b24ed837410128ef",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/orbital_recon/optical_scanner_low.glb",
+          "triangles": 5282,
+          "vertices": 7948,
+          "size_bytes": 68668,
+          "sha256": "4dce020582083e6a6ebc381b21f7dafd17d0bfb82a20a49c113d52bcf1ae2fcf",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "subspace_transceiver",
+      "name": "Subspace Audio Transceiver",
+      "category": "audio_deck",
+      "prompt": "AAA 2K PBR Subspace Audio Transceiver",
+      "description": "Photorealistic PBR asset: Subspace Audio Transceiver",
+      "support_surface": "recon_plinth",
+      "transform": {
+        "position": {
+          "x": 0.02,
+          "y": 0.78,
+          "z": 0.26
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.38,
+        "height": 0.26,
+        "depth": 0.22
+      },
+      "tags": [
+        "transceiver",
+        "comms",
+        "radio",
+        "电台",
+        "通讯"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/orbital_recon/subspace_transceiver_high.glb",
+          "triangles": 6036,
+          "vertices": 3575,
+          "size_bytes": 209508,
+          "sha256": "680b000dc4cacfd806285131fb29a28dca457442516bf55493def5e9ff76b1cc",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/orbital_recon/subspace_transceiver_mid.glb",
+          "triangles": 2534,
+          "vertices": 1572,
+          "size_bytes": 59844,
+          "sha256": "5f0141e9818f3efc9b02557738353418a145fc62e73d8281f86724daa4220242",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/orbital_recon/subspace_transceiver_low.glb",
+          "triangles": 965,
+          "vertices": 678,
+          "size_bytes": 18988,
+          "sha256": "6b0d8cbf9c48685f1723369da8e027a34de039eec9acb7aefcb232805e0dece1",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "operator_chair",
+      "name": "Flight Director Velvet Chair",
+      "category": "chair",
+      "prompt": "AAA 2K PBR Flight Director Velvet Chair",
+      "description": "Photorealistic PBR asset: Flight Director Velvet Chair",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.98
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.76,
+        "height": 0.84,
+        "depth": 0.76
+      },
+      "tags": [
+        "chair",
+        "operator",
+        "seat",
+        "椅子",
+        "指挥椅"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/orbital_recon/operator_chair_high.glb",
+          "triangles": 39936,
+          "vertices": 22379,
+          "size_bytes": 706344,
+          "sha256": "3100000caaaf45d4c7ed565007fd441e394f8f928d22938c40d71a6bbcb8e426",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/orbital_recon/operator_chair_mid.glb",
+          "triangles": 16769,
+          "vertices": 10036,
+          "size_bytes": 265388,
+          "sha256": "2788561c362d98a2fe3cd209eec0210ef0c2b6ddd2c8266ce18e88ebab85d747",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/orbital_recon/operator_chair_low.glb",
+          "triangles": 6386,
+          "vertices": 4329,
+          "size_bytes": 83516,
+          "sha256": "df113cb41a8fb2d61b5417995365d2cfbb81ea5a6c43cb1c52c3f724f3076823",
+          "draco_compressed": true
+        }
+      }
+    }
+  ],
+  "benchmark": {
+    "high_total_triangles": 81610,
+    "mid_total_triangles": 34337,
+    "low_total_triangles": 16602,
+    "high_total_bytes": 2277244,
+    "mid_total_bytes": 650408,
+    "low_total_bytes": 244828,
+    "mid_size_reduction_pct": 71.4,
+    "low_size_reduction_pct": 89.2,
+    "collisions_before_solver": 0,
+    "collisions_after_solver": 0
+  }
+}

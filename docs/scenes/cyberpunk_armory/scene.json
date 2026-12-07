@@ -1,0 +1,358 @@
+{
+  "scene_id": "cyberpunk_armory",
+  "title": "Cyberpunk Tactical Workbench",
+  "prompt": "赛博朋克战术装备台，陈列战损全息战术头盔、复古赛博音频终端、金属水壶与工业信标灯",
+  "lighting": "cyberpunk",
+  "created_at": "2026-12-07T13:13:00.537091+00:00",
+  "generator": "gltf-transform(meshopt+draco+webp)+SpatialForge-AABB",
+  "room_bounds": {
+    "width": 4.8,
+    "height": 3.2,
+    "depth": 4.0
+  },
+  "objects": [
+    {
+      "id": "tactical_bench",
+      "name": "Obsidian Carbon Workbench",
+      "category": "workbench",
+      "prompt": "AAA PBR Obsidian Carbon Workbench",
+      "description": "Architectural supporting surface: Obsidian Carbon Workbench",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.05
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 1.9,
+        "height": 0.76,
+        "depth": 0.9
+      },
+      "tags": [
+        "desk",
+        "table",
+        "workbench",
+        "桌子",
+        "工作台"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/cyberpunk_armory/tactical_bench_high.glb",
+          "triangles": 120,
+          "vertices": 80,
+          "size_bytes": 6464,
+          "sha256": "bc0bf325cc6eb825510ca76204e5453838464096cd62612a770455f51b22ce15",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/cyberpunk_armory/tactical_bench_mid.glb",
+          "triangles": 120,
+          "vertices": 80,
+          "size_bytes": 6464,
+          "sha256": "bc0bf325cc6eb825510ca76204e5453838464096cd62612a770455f51b22ce15",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/cyberpunk_armory/tactical_bench_low.glb",
+          "triangles": 120,
+          "vertices": 80,
+          "size_bytes": 6464,
+          "sha256": "bc0bf325cc6eb825510ca76204e5453838464096cd62612a770455f51b22ce15",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "recon_helmet",
+      "name": "MK-IV Battle-Worn Recon Helmet",
+      "category": "helmet",
+      "prompt": "AAA 2K PBR MK-IV Battle-Worn Recon Helmet",
+      "description": "Photorealistic PBR asset: MK-IV Battle-Worn Recon Helmet",
+      "support_surface": "tactical_bench",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.76,
+          "z": -0.04
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.44,
+        "height": 0.44,
+        "depth": 0.44
+      },
+      "tags": [
+        "helmet",
+        "visor",
+        "cyberpunk",
+        "头盔",
+        "战术头盔",
+        "面罩"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/cyberpunk_armory/recon_helmet_high.glb",
+          "triangles": 15452,
+          "vertices": 14356,
+          "size_bytes": 564596,
+          "sha256": "ce70887dd427575951a45835d21468af124abfcaba7899cc9069d75ed882f142",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/cyberpunk_armory/recon_helmet_mid.glb",
+          "triangles": 6488,
+          "vertices": 7539,
+          "size_bytes": 154932,
+          "sha256": "2668bad7008156c44089366daa83d37f335557048d58f6c8a6f7494b6f7b08ff",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/cyberpunk_armory/recon_helmet_low.glb",
+          "triangles": 3849,
+          "vertices": 5369,
+          "size_bytes": 67156,
+          "sha256": "241770b6a098d36cfeaaaeb862c8cf6cf026ea1dcc107c21599a4efd063e9ba4",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "cyber_deck",
+      "name": "Weathered Cyber Audio Deck",
+      "category": "audio_deck",
+      "prompt": "AAA 2K PBR Weathered Cyber Audio Deck",
+      "description": "Photorealistic PBR asset: Weathered Cyber Audio Deck",
+      "support_surface": "tactical_bench",
+      "transform": {
+        "position": {
+          "x": -0.58,
+          "y": 0.76,
+          "z": -0.06
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.42,
+        "height": 0.3,
+        "depth": 0.24
+      },
+      "tags": [
+        "boombox",
+        "audio",
+        "deck",
+        "cyber",
+        "音响",
+        "音频终端"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/cyberpunk_armory/cyber_deck_high.glb",
+          "triangles": 6036,
+          "vertices": 3575,
+          "size_bytes": 209568,
+          "sha256": "8a618200133702b2173ebf5ee4e33a542ffe4ecfe684e9ac52a1b2e11295be34",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/cyberpunk_armory/cyber_deck_mid.glb",
+          "triangles": 2534,
+          "vertices": 1572,
+          "size_bytes": 59904,
+          "sha256": "8eb983a79d28c373c4f87d538786f7d4a41d3eab75ff215646b857f2c3f5ef50",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/cyberpunk_armory/cyber_deck_low.glb",
+          "triangles": 965,
+          "vertices": 678,
+          "size_bytes": 19048,
+          "sha256": "cbe514a66c45edd6acc7a028c9e9b6231cab1aed0a18fa10941b48eb89a0c745",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "beacon_lantern",
+      "name": "Cast-Iron Beacon Lantern",
+      "category": "lantern",
+      "prompt": "AAA 2K PBR Cast-Iron Beacon Lantern",
+      "description": "Photorealistic PBR asset: Cast-Iron Beacon Lantern",
+      "support_surface": "tactical_bench",
+      "transform": {
+        "position": {
+          "x": 0.64,
+          "y": 0.76,
+          "z": -0.1
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.28,
+        "height": 0.56,
+        "depth": 0.28
+      },
+      "tags": [
+        "lantern",
+        "lamp",
+        "light",
+        "灯",
+        "信标灯"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/cyberpunk_armory/beacon_lantern_high.glb",
+          "triangles": 5394,
+          "vertices": 4145,
+          "size_bytes": 361940,
+          "sha256": "c9b4955a8c42b3d70b7b78e62ed96165be21e69783520f438367af900ab7ef72",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/cyberpunk_armory/beacon_lantern_mid.glb",
+          "triangles": 2366,
+          "vertices": 2201,
+          "size_bytes": 88276,
+          "sha256": "490fb4f9c6776c5e25e6b84428ef65961c527700f3f33d741a22183ee647f41b",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/cyberpunk_armory/beacon_lantern_low.glb",
+          "triangles": 978,
+          "vertices": 1228,
+          "size_bytes": 34792,
+          "sha256": "61262cbc0199d622b72ab5323443decf976625ee8a456743467592a320523001",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "tactical_canteen",
+      "name": "Brushed Titanium Canteen",
+      "category": "canteen",
+      "prompt": "AAA 2K PBR Brushed Titanium Canteen",
+      "description": "Photorealistic PBR asset: Brushed Titanium Canteen",
+      "support_surface": "tactical_bench",
+      "transform": {
+        "position": {
+          "x": 0.36,
+          "y": 0.76,
+          "z": 0.22
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.14,
+        "height": 0.3,
+        "depth": 0.14
+      },
+      "tags": [
+        "bottle",
+        "canteen",
+        "水壶",
+        "金属杯"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/cyberpunk_armory/tactical_canteen_high.glb",
+          "triangles": 4510,
+          "vertices": 2549,
+          "size_bytes": 106540,
+          "sha256": "f1a7a4acdb618677cff7d26125f136a48fe824a0e7ae362e3170a30782a21e8a",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/cyberpunk_armory/tactical_canteen_mid.glb",
+          "triangles": 1894,
+          "vertices": 1187,
+          "size_bytes": 30948,
+          "sha256": "256c73519b048db46e0f872310e885681602ddf43ecf1307201ce062a8b870bf",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/cyberpunk_armory/tactical_canteen_low.glb",
+          "triangles": 721,
+          "vertices": 484,
+          "size_bytes": 13896,
+          "sha256": "aa08c31ca2bc2943f7f2db62feb87ac897536f0d7c58035a6f1404ec500b9ac2",
+          "draco_compressed": true
+        }
+      }
+    }
+  ],
+  "benchmark": {
+    "high_total_triangles": 31512,
+    "mid_total_triangles": 13402,
+    "low_total_triangles": 6633,
+    "high_total_bytes": 1249108,
+    "mid_total_bytes": 340524,
+    "low_total_bytes": 141356,
+    "mid_size_reduction_pct": 72.7,
+    "low_size_reduction_pct": 88.7,
+    "collisions_before_solver": 0,
+    "collisions_after_solver": 0
+  }
+}

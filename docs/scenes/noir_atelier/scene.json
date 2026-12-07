@@ -1,0 +1,357 @@
+{
+  "scene_id": "noir_atelier",
+  "title": "Noir Collector's Atelier",
+  "prompt": "暗调写实收藏家工作室，配有古董黄铜皮革相机、锻铁复古油灯、丝绒扶手椅与胡桃木陈列桌",
+  "lighting": "zen_daylight",
+  "created_at": "2026-12-07T13:13:03.022546+00:00",
+  "generator": "gltf-transform(meshopt+draco+webp)+SpatialForge-AABB",
+  "room_bounds": {
+    "width": 4.8,
+    "height": 3.2,
+    "depth": 4.0
+  },
+  "objects": [
+    {
+      "id": "atelier_table",
+      "name": "Dark Walnut Collector Table",
+      "category": "workbench",
+      "prompt": "AAA PBR Dark Walnut Collector Table",
+      "description": "Architectural supporting surface: Dark Walnut Collector Table",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.05
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 1.8,
+        "height": 0.74,
+        "depth": 0.88
+      },
+      "tags": [
+        "desk",
+        "table",
+        "workbench",
+        "桌子",
+        "工作台"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/noir_atelier/atelier_table_high.glb",
+          "triangles": 120,
+          "vertices": 80,
+          "size_bytes": 6460,
+          "sha256": "c3fe123f5f92dfc7db0795c08c6f72359e23855e4c29764eeba1eec02eb4a0ef",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/noir_atelier/atelier_table_mid.glb",
+          "triangles": 120,
+          "vertices": 80,
+          "size_bytes": 6460,
+          "sha256": "c3fe123f5f92dfc7db0795c08c6f72359e23855e4c29764eeba1eec02eb4a0ef",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/noir_atelier/atelier_table_low.glb",
+          "triangles": 120,
+          "vertices": 80,
+          "size_bytes": 6460,
+          "sha256": "c3fe123f5f92dfc7db0795c08c6f72359e23855e4c29764eeba1eec02eb4a0ef",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "antique_camera",
+      "name": "Brass & Leather Field Camera",
+      "category": "camera",
+      "prompt": "AAA 2K PBR Brass & Leather Field Camera",
+      "description": "Photorealistic PBR asset: Brass & Leather Field Camera",
+      "support_surface": "atelier_table",
+      "transform": {
+        "position": {
+          "x": -0.12,
+          "y": 0.74,
+          "z": -0.04
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.48,
+        "height": 0.46,
+        "depth": 0.44
+      },
+      "tags": [
+        "camera",
+        "brass",
+        "lens",
+        "相机",
+        "古董相机",
+        "镜头"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/noir_atelier/antique_camera_high.glb",
+          "triangles": 20066,
+          "vertices": 21170,
+          "size_bytes": 790284,
+          "sha256": "05eeeea01092a1554f8c121f932624e123296171df49d221fdbdcaa81b1297ea",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/noir_atelier/antique_camera_mid.glb",
+          "triangles": 8426,
+          "vertices": 11019,
+          "size_bytes": 163736,
+          "sha256": "eedeb3b7ce58dd2814b708f1de9ec7d718db82a78caa0add655702898db7def8",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/noir_atelier/antique_camera_low.glb",
+          "triangles": 5282,
+          "vertices": 7948,
+          "size_bytes": 68664,
+          "sha256": "a212bafcc3c1e0f57478a07faa88542393864a453265743c22cee9bc2727aa98",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "workshop_lantern",
+      "name": "Weathered Iron Lantern",
+      "category": "lantern",
+      "prompt": "AAA 2K PBR Weathered Iron Lantern",
+      "description": "Photorealistic PBR asset: Weathered Iron Lantern",
+      "support_surface": "atelier_table",
+      "transform": {
+        "position": {
+          "x": 0.52,
+          "y": 0.74,
+          "z": -0.08
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.28,
+        "height": 0.56,
+        "depth": 0.28
+      },
+      "tags": [
+        "lantern",
+        "lamp",
+        "light",
+        "油灯",
+        "台灯"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/noir_atelier/workshop_lantern_high.glb",
+          "triangles": 5394,
+          "vertices": 4145,
+          "size_bytes": 361940,
+          "sha256": "0504009426a7e9b5e8b1e03fa385761e10233028df023966e0491dad71ec8ee6",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/noir_atelier/workshop_lantern_mid.glb",
+          "triangles": 2366,
+          "vertices": 2201,
+          "size_bytes": 88276,
+          "sha256": "6e42a418ccf9404671b9e1c4cd943ee339d5956b38259978b17163a27754af9c",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/noir_atelier/workshop_lantern_low.glb",
+          "triangles": 978,
+          "vertices": 1228,
+          "size_bytes": 34792,
+          "sha256": "a20a9fcc58a33e4ff36e95bf436c5eb4141d77ab1b8eac768dd7477c2218fffa",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "artisan_flask",
+      "name": "Matte Metallic Flask",
+      "category": "canteen",
+      "prompt": "AAA 2K PBR Matte Metallic Flask",
+      "description": "Photorealistic PBR asset: Matte Metallic Flask",
+      "support_surface": "atelier_table",
+      "transform": {
+        "position": {
+          "x": -0.62,
+          "y": 0.74,
+          "z": 0.18
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.13,
+        "height": 0.28,
+        "depth": 0.13
+      },
+      "tags": [
+        "flask",
+        "bottle",
+        "水壶"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/noir_atelier/artisan_flask_high.glb",
+          "triangles": 4510,
+          "vertices": 2549,
+          "size_bytes": 106540,
+          "sha256": "fa977d17aed168f798f2f762edb2e13f67f92a43f602c98edb40165641dc098b",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/noir_atelier/artisan_flask_mid.glb",
+          "triangles": 1894,
+          "vertices": 1187,
+          "size_bytes": 30952,
+          "sha256": "5999b8061380c6a0b516fc28da9738d030d6da3f145af977f291feb589c65531",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/noir_atelier/artisan_flask_low.glb",
+          "triangles": 721,
+          "vertices": 484,
+          "size_bytes": 13896,
+          "sha256": "188a3b1a0873e7f66fc598e324bb95ee4101e290d469a183eb6afe28a1b68179",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "velvet_chair",
+      "name": "Sheen Velvet Studio Armchair",
+      "category": "chair",
+      "prompt": "AAA 2K PBR Sheen Velvet Studio Armchair",
+      "description": "Photorealistic PBR asset: Sheen Velvet Studio Armchair",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.05,
+          "y": 0.0,
+          "z": 0.94
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.76,
+        "height": 0.84,
+        "depth": 0.76
+      },
+      "tags": [
+        "chair",
+        "velvet",
+        "seat",
+        "椅子",
+        "丝绒椅",
+        "沙发"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/noir_atelier/velvet_chair_high.glb",
+          "triangles": 39936,
+          "vertices": 22379,
+          "size_bytes": 706356,
+          "sha256": "1e67182c9cd0e275f9e8eab2c3be36c3c720c3f035dc11d222f3b9cd84213c5f",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/noir_atelier/velvet_chair_mid.glb",
+          "triangles": 16769,
+          "vertices": 10036,
+          "size_bytes": 265400,
+          "sha256": "dd4c477ec01514d4cf4df2d88ea2bc53e35fec8bd26bf69e12b50b6682ba9aeb",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/noir_atelier/velvet_chair_low.glb",
+          "triangles": 6386,
+          "vertices": 4329,
+          "size_bytes": 83528,
+          "sha256": "2a653fe859d495b6f89d1759c3b2d0a7e21717f2d3daaf2cde97a4e336791014",
+          "draco_compressed": true
+        }
+      }
+    }
+  ],
+  "benchmark": {
+    "high_total_triangles": 70026,
+    "mid_total_triangles": 29575,
+    "low_total_triangles": 13487,
+    "high_total_bytes": 1971580,
+    "mid_total_bytes": 554824,
+    "low_total_bytes": 207340,
+    "mid_size_reduction_pct": 71.9,
+    "low_size_reduction_pct": 89.5,
+    "collisions_before_solver": 0,
+    "collisions_after_solver": 0
+  }
+}
