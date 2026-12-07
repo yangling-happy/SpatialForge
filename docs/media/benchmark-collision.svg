@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 260" width="920" height="260">
+  <rect width="920" height="260" rx="16" fill="#0b1120" stroke="#1e293b" stroke-width="1.5"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, Inter, Segoe UI, sans-serif">
+    <text x="36" y="40" font-size="20" font-weight="700" fill="#ffffff">3D AABB Physics &amp; Grounding Solver Benchmark (60 Scenes)</text>
+    <text x="36" y="62" font-size="12" fill="#94a3b8">Source: benchmarks/collision_benchmark.json · Eliminates interpenetration &amp; floating objects from un-tuned LLM layouts</text>
+
+    <!-- Card 1 -->
+    <rect x="36" y="88" width="265" height="136" rx="12" fill="#111827" stroke="#334155"/>
+    <text x="56" y="114" font-size="12" fill="#94a3b8">TOTAL AABB COLLISIONS</text>
+    <text x="56" y="156" font-size="34" font-weight="800" fill="#f472b6">407 → <tspan fill="#34d399">0</tspan></text>
+    <text x="56" y="198" font-size="12" fill="#cbd5e1">Avg 6.78 / scene → 0.0 / scene</text>
+
+    <!-- Card 2 -->
+    <rect x="326" y="88" width="265" height="136" rx="12" fill="#111827" stroke="#334155"/>
+    <text x="346" y="114" font-size="12" fill="#94a3b8">FLOATING / SINKING OBJECTS</text>
+    <text x="346" y="156" font-size="34" font-weight="800" fill="#fb923c">400 → <tspan fill="#34d399">0</tspan></text>
+    <text x="346" y="198" font-size="12" fill="#cbd5e1">Support-surface grounding enforced</text>
+
+    <!-- Card 3 -->
+    <rect x="616" y="88" width="268" height="136" rx="12" fill="#111827" stroke="#334155"/>
+    <text x="636" y="114" font-size="12" fill="#94a3b8">ZERO-DEFECT VALIDITY RATE</text>
+    <text x="636" y="156" font-size="34" font-weight="800" fill="#94a3b8">0.0% → <tspan fill="#22d3ee">100.0%</tspan></text>
+    <text x="636" y="198" font-size="12" fill="#cbd5e1">100% physically grounded scenes</text>
+  </g>
+</svg>
