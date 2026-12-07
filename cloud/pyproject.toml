@@ -1,0 +1,20 @@
+[project]
+name = "spatialforge-cloud"
+version = "0.1.0"
+description = "Colab Pro+ A100 Spatial-LLM, AABB Physics Solver, Neural 3D & Adaptive LOD Pipeline"
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*.py" = ["E402"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v --strict-markers"
