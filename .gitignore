@@ -1,0 +1,42 @@
+# OS & Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.iml
+
+# Python / Colab local cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Gradle / KMP / Android
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+*.dex
+
+# iOS / Xcode
+DerivedData/
+*.xcuserstate
+Pods/
+
+# Node / Web / Tauri
+node_modules/
+dist/
+.turbo/
+target/
+
+# Large raw 3D models & model weights (keep only compressed LOD scenes in docs/scenes/)
+weights/
+checkpoints/
+raw_assets/
+*.ckpt
+*.safetensors
+*.pt
+*.pth
