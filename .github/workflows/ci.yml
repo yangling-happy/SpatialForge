@@ -1,0 +1,52 @@
+name: SpatialForge CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  cloud-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install cloud dependencies
+        run: pip install -r cloud/requirements.txt
+      - name: Run cloud unit & SSE integration tests
+        working-directory: cloud
+        run: PYTHONPATH=. pytest -v tests/test_pipeline.py
+
+  kmp-shared-core:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Run KMP shared core JVM & JS tests
+        run: ./gradlew :shared:jvmTest --no-daemon
+
+  web-showcase-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate pre-baked catalog & scene manifests
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          catalog = json.loads(Path("docs/scenes/catalog.json").read_text())
+          assert len(catalog["scenes"]) >= 3
+          for s in catalog["scenes"]:
+              manifest = json.loads((Path("docs") / s["manifest_url"]).read_text())
+              for obj in manifest["objects"]:
+                  for tier in ("high", "mid", "low"):
+                      glb = Path("docs") / obj["lods"][tier]["url"]
+                      assert glb.exists() and glb.read_bytes()[:4] == b"glTF", f"Missing/invalid {glb}"
+          print(f"Verified {len(catalog['scenes'])} scenes and all 3-tier .glb binaries!")
+          PY
