@@ -7,6 +7,23 @@ on:
     branches: [main]
 
 jobs:
+  commit-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 10
+      - name: Enforce Conventional Commits
+        run: |
+          PATTERN='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._-]+\))?: .{4,100}$'
+          while IFS= read -r msg; do
+            echo "Checking: $msg"
+            if ! [[ "$msg" =~ $PATTERN ]]; then
+              echo "FAIL: Non-conventional commit message: $msg"
+              exit 1
+            fi
+          done < <(git log -n 5 --pretty=format:%s)
+
   cloud-pipeline:
     runs-on: ubuntu-latest
     steps:
@@ -14,8 +31,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install cloud dependencies
-        run: pip install -r cloud/requirements.txt
+      - name: Install cloud & lint dependencies
+        run: pip install -r cloud/requirements.txt ruff
+      - name: Lint Python with Ruff
+        working-directory: cloud
+        run: ruff check .
       - name: Run cloud unit & SSE integration tests
         working-directory: cloud
         run: PYTHONPATH=. pytest -v tests/test_pipeline.py
@@ -28,15 +48,16 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-      - name: Run KMP shared core JVM & JS tests
-        run: ./gradlew :shared:jvmTest --no-daemon
+      - name: Run KMP shared core JVM tests & JS compilation
+        run: ./gradlew :shared:jvmTest :shared:compileKotlinJs --no-daemon
 
   web-showcase-check:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate pre-baked catalog & scene manifests
+      - name: Validate Three.js syntax & binary .glb assets
         run: |
+          node --check docs/app.js
           python3 - <<'PY'
           import json
           from pathlib import Path

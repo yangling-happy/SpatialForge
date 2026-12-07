@@ -1,0 +1,29 @@
+name: Build Out-of-the-Box Release Packages
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package-deliverables:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Build KMP Shared Core JVM JAR
+        run: ./gradlew :shared:jvmJar --no-daemon
+      - name: Package portable showcase & KMP core
+        run: bash scripts/package_deliverables.sh
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpatialForge-Deliverables
+          path: dist/*
