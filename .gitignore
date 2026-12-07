@@ -32,7 +32,8 @@ dist/
 .turbo/
 target/
 
-# Large raw 3D models & model weights (keep only compressed LOD scenes in docs/scenes/)
+# Large raw 3D models, generated datasets & model weights
+cloud/data/
 weights/
 checkpoints/
 raw_assets/
