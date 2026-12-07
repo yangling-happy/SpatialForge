@@ -1,0 +1,14 @@
+[package]
+name = "spatialforge-desktop"
+version = "0.1.0"
+description = "SpatialForge PC Desktop 3D Client powered by Tauri v2 + Three.js + KMP Core"
+authors = ["yangling-happy"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2.0", features = [] }
+
+[dependencies]
+tauri = { version = "2.1", features = [] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"

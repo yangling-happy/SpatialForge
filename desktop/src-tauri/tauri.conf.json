@@ -1,0 +1,29 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "SpatialForge",
+  "version": "0.1.0",
+  "identifier": "io.spatialforge.desktop",
+  "build": {
+    "frontendDist": "../../docs"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "SpatialForge · AI 3D Spatial Engine (PC Desktop)",
+        "width": 1380,
+        "height": 860,
+        "minWidth": 1024,
+        "minHeight": 680,
+        "resizable": true,
+        "center": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all"
+  }
+}
