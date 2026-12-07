@@ -16,7 +16,6 @@ import shutil
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
 
 import numpy as np
 import trimesh
@@ -32,7 +31,7 @@ class LodSpec:
     voxel_bins: int  # Used by deterministic vertex-clustering fallback
 
 
-LOD_SPECS: Dict[LodTier, LodSpec] = {
+LOD_SPECS: dict[LodTier, LodSpec] = {
     LodTier.HIGH: LodSpec(LodTier.HIGH, target_ratio=1.00, min_faces=48, voxel_bins=0),
     LodTier.MID: LodSpec(LodTier.MID, target_ratio=0.35, min_faces=24, voxel_bins=14),
     LodTier.LOW: LodSpec(LodTier.LOW, target_ratio=0.12, min_faces=12, voxel_bins=6),
@@ -170,7 +169,7 @@ def _vertex_cluster_decimate(mesh: trimesh.Trimesh, bins: int) -> trimesh.Trimes
     return simplified
 
 
-def _scene_geometry_stats(scene_or_mesh: trimesh.Scene | trimesh.Trimesh) -> Tuple[int, int]:
+def _scene_geometry_stats(scene_or_mesh: trimesh.Scene | trimesh.Trimesh) -> tuple[int, int]:
     if isinstance(scene_or_mesh, trimesh.Trimesh):
         return int(len(scene_or_mesh.vertices)), int(len(scene_or_mesh.faces))
     total_v = 0
@@ -242,11 +241,11 @@ def generate_lod_pyramid(
     object_id: str,
     url_prefix: str,
     enable_draco: bool = True,
-) -> Tuple[Dict[LodTier, LodAsset], Dict[str, float]]:
+) -> tuple[dict[LodTier, LodAsset], dict[str, float]]:
     """Export High / Mid / Low .glb files and return LodAssets + geometric fidelity metrics."""
     output_dir.mkdir(parents=True, exist_ok=True)
-    lods: Dict[LodTier, LodAsset] = {}
-    exported_scenes: Dict[LodTier, trimesh.Scene] = {}
+    lods: dict[LodTier, LodAsset] = {}
+    exported_scenes: dict[LodTier, trimesh.Scene] = {}
 
     for tier, spec in LOD_SPECS.items():
         if isinstance(source_scene, trimesh.Scene):

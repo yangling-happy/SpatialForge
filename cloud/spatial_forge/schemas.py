@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
@@ -71,7 +70,7 @@ class PlannedObject(BaseModel):
     )
     transform: Transform3D = Field(default_factory=Transform3D)
     bbox: BoundingBox3D
-    tags: List[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list)
 
 
 class PlannedScene(BaseModel):
@@ -82,7 +81,7 @@ class PlannedScene(BaseModel):
     room_bounds: BoundingBox3D = Field(
         default_factory=lambda: BoundingBox3D(width=5.0, height=3.2, depth=4.0)
     )
-    objects: List[PlannedObject]
+    objects: list[PlannedObject]
 
 
 class SceneObject(BaseModel):
@@ -94,8 +93,8 @@ class SceneObject(BaseModel):
     support_surface: str = "floor"
     transform: Transform3D
     bbox: BoundingBox3D
-    tags: List[str] = Field(default_factory=list)
-    lods: Dict[LodTier, LodAsset] = Field(default_factory=dict)
+    tags: list[str] = Field(default_factory=list)
+    lods: dict[LodTier, LodAsset] = Field(default_factory=dict)
 
 
 class LodBenchmarkSummary(BaseModel):
@@ -123,14 +122,14 @@ class SceneManifest(BaseModel):
     room_bounds: BoundingBox3D = Field(
         default_factory=lambda: BoundingBox3D(width=5.0, height=3.2, depth=4.0)
     )
-    objects: List[SceneObject] = Field(default_factory=list)
+    objects: list[SceneObject] = Field(default_factory=list)
     benchmark: LodBenchmarkSummary = Field(default_factory=LodBenchmarkSummary)
 
 
 class GenerateSceneRequest(BaseModel):
     prompt: str = Field(min_length=2, max_length=500)
-    scene_id: Optional[str] = None
-    lighting: Optional[LightingPreset] = None
+    scene_id: str | None = None
+    lighting: LightingPreset | None = None
     backend: str = Field(
         default="auto",
         description="auto | hunyuan3d | trellis | procedural",
@@ -141,10 +140,10 @@ class GenerationProgressEvent(BaseModel):
     phase: GenerationPhase
     progress: float = Field(ge=0.0, le=1.0)
     message: str
-    current_object: Optional[str] = None
+    current_object: str | None = None
     completed_objects: int = 0
     total_objects: int = 0
-    scene: Optional[SceneManifest] = None
+    scene: SceneManifest | None = None
 
 
 class FocusQueryRequest(BaseModel):

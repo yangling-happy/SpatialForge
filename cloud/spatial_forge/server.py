@@ -12,10 +12,9 @@ Exposes:
 from __future__ import annotations
 
 import asyncio
-import json
 import os
+from collections.abc import AsyncGenerator
 from pathlib import Path
-from typing import AsyncGenerator, Dict, List, Optional
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -49,7 +48,7 @@ def _default_assets_dir() -> Path:
     return repo_docs_scenes
 
 
-def create_app(assets_dir: Optional[Path] = None) -> FastAPI:
+def create_app(assets_dir: Path | None = None) -> FastAPI:
     root_dir = (assets_dir or _default_assets_dir()).resolve()
     root_dir.mkdir(parents=True, exist_ok=True)
 
@@ -78,7 +77,7 @@ def create_app(assets_dir: Optional[Path] = None) -> FastAPI:
         work_dir=root_dir / "_cache",
     )
 
-    scene_index: Dict[str, SceneManifest] = {}
+    scene_index: dict[str, SceneManifest] = {}
 
     def _reload_existing_scenes() -> None:
         for manifest_file in root_dir.glob("*/scene.json"):
@@ -94,7 +93,7 @@ def create_app(assets_dir: Optional[Path] = None) -> FastAPI:
     app.mount("/assets", StaticFiles(directory=str(root_dir)), name="assets")
 
     @app.get("/health")
-    async def health() -> Dict:
+    async def health() -> dict:
         hw = vram_manager.detect_hardware()
         return {
             "status": "ok",
@@ -106,7 +105,7 @@ def create_app(assets_dir: Optional[Path] = None) -> FastAPI:
         }
 
     @app.get("/api/v1/scenes")
-    async def list_scenes() -> Dict:
+    async def list_scenes() -> dict:
         _reload_existing_scenes()
         items = [
             {
@@ -173,7 +172,7 @@ def create_app(assets_dir: Optional[Path] = None) -> FastAPI:
 
                 scene_dir = root_dir / planned.scene_id
                 scene_dir.mkdir(parents=True, exist_ok=True)
-                scene_objects: List[SceneObject] = []
+                scene_objects: list[SceneObject] = []
                 used_backends = set()
 
                 total = max(1, len(planned.objects))
@@ -280,7 +279,7 @@ def create_app(assets_dir: Optional[Path] = None) -> FastAPI:
 
 
 def summarize_scene_benchmark(
-    objects: List[SceneObject],
+    objects: list[SceneObject],
     collisions_before: int = 0,
     collisions_after: int = 0,
 ) -> LodBenchmarkSummary:

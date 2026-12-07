@@ -6,10 +6,12 @@ so Spatial-LLM (Qwen2.5-3B), Flux.1, and Hunyuan3D-2 / TRELLIS never collide int
 
 from __future__ import annotations
 
+import contextlib
 import gc
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any
 
 
 @dataclass
@@ -21,7 +23,7 @@ class VramSnapshot:
     device_name: str
     timestamp: float = field(default_factory=time.time)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "stage": self.stage,
             "allocated_mb": round(self.allocated_mb, 1),
@@ -37,11 +39,11 @@ class VramBudgetManager:
 
     def __init__(self, max_vram_utilization: float = 0.88) -> None:
         self.max_vram_utilization = max_vram_utilization
-        self._active_slot: Optional[str] = None
-        self._unload_hooks: Dict[str, Callable[[], None]] = {}
-        self.history: List[VramSnapshot] = []
+        self._active_slot: str | None = None
+        self._unload_hooks: dict[str, Callable[[], None]] = {}
+        self.history: list[VramSnapshot] = []
 
-    def detect_hardware(self) -> Dict[str, Any]:
+    def detect_hardware(self) -> dict[str, Any]:
         try:
             import torch
 
@@ -95,10 +97,8 @@ class VramBudgetManager:
 
     def release_all(self) -> VramSnapshot:
         for unload_fn in self._unload_hooks.values():
-            try:
+            with contextlib.suppress(Exception):
                 unload_fn()
-            except Exception:
-                pass
         self._active_slot = None
         self.release_cuda_cache()
         return self.snapshot("release_all")

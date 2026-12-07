@@ -14,7 +14,6 @@ from spatial_forge.dataset_builder import (
     run_collision_solver_benchmark,
 )
 from spatial_forge.mesh_optimizer import generate_lod_pyramid
-from spatial_forge.planner_agent import SpatialPlannerAgent
 from spatial_forge.schemas import (
     BoundingBox3D,
     LightingPreset,

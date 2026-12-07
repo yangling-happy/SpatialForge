@@ -13,7 +13,6 @@ from __future__ import annotations
 import json
 import re
 import uuid
-from typing import Optional, Tuple
 
 from .collision import LayoutDiagnostics, resolve_layout_collisions
 from .dataset_builder import SYSTEM_PROMPT, _archetype_templates
@@ -30,8 +29,8 @@ from .schemas import (
 class SpatialPlannerAgent:
     def __init__(
         self,
-        model_id: Optional[str] = None,
-        lora_adapter_path: Optional[str] = None,
+        model_id: str | None = None,
+        lora_adapter_path: str | None = None,
     ) -> None:
         self.model_id = model_id
         self.lora_adapter_path = lora_adapter_path
@@ -70,11 +69,11 @@ class SpatialPlannerAgent:
     def plan_scene(
         self,
         prompt: str,
-        scene_id: Optional[str] = None,
-        lighting: Optional[LightingPreset] = None,
-    ) -> Tuple[PlannedScene, LayoutDiagnostics, LayoutDiagnostics]:
+        scene_id: str | None = None,
+        lighting: LightingPreset | None = None,
+    ) -> tuple[PlannedScene, LayoutDiagnostics, LayoutDiagnostics]:
         """Convert natural language prompt into a physically validated PlannedScene."""
-        raw_scene: Optional[PlannedScene] = None
+        raw_scene: PlannedScene | None = None
         if self._lazy_load_llm():
             raw_scene = self._plan_with_llm(prompt, scene_id=scene_id, lighting=lighting)
 
@@ -88,9 +87,9 @@ class SpatialPlannerAgent:
     def _plan_with_llm(
         self,
         prompt: str,
-        scene_id: Optional[str],
-        lighting: Optional[LightingPreset],
-    ) -> Optional[PlannedScene]:
+        scene_id: str | None,
+        lighting: LightingPreset | None,
+    ) -> PlannedScene | None:
         try:
             import torch
 
@@ -128,8 +127,8 @@ class SpatialPlannerAgent:
     def _plan_deterministic(
         self,
         prompt: str,
-        scene_id: Optional[str],
-        lighting: Optional[LightingPreset],
+        scene_id: str | None,
+        lighting: LightingPreset | None,
     ) -> PlannedScene:
         lower = prompt.lower()
         templates = {t["key"]: t for t in _archetype_templates()}

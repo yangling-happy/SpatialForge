@@ -9,9 +9,8 @@ from __future__ import annotations
 import json
 import random
 from pathlib import Path
-from typing import Dict, List, Tuple
 
-from .collision import diagnose_layout, resolve_layout_collisions
+from .collision import resolve_layout_collisions
 from .schemas import (
     BoundingBox3D,
     LightingPreset,
@@ -29,7 +28,7 @@ SYSTEM_PROMPT = (
 )
 
 
-def _archetype_templates() -> List[Dict]:
+def _archetype_templates() -> list[dict]:
     return [
         {
             "key": "cyberpunk_desk",
@@ -104,13 +103,13 @@ def build_training_dataset(
     num_train: int = 180,
     num_eval: int = 30,
     seed: int = 42,
-) -> Tuple[Path, Path]:
+) -> tuple[Path, Path]:
     """Generate ChatML JSONL train/eval splits with physically verified layouts."""
     rng = random.Random(seed)
     output_dir.mkdir(parents=True, exist_ok=True)
     templates = _archetype_templates()
 
-    def make_sample(idx: int) -> Dict:
+    def make_sample(idx: int) -> dict:
         tpl = templates[idx % len(templates)]
         prompt = rng.choice(tpl["prompts"])
         room_w, room_h, room_d = tpl["room"]
@@ -134,7 +133,7 @@ def build_training_dataset(
             tags=["desk", "table", "桌子", "控制台"],
         )
 
-        objects: List[PlannedObject] = [desk_obj]
+        objects: list[PlannedObject] = [desk_obj]
         for oid, name, cat, (w, h, d), (ox, oz), tags in tpl["items"]:
             objects.append(
                 PlannedObject(
@@ -214,7 +213,7 @@ def build_training_dataset(
     return train_path, eval_path
 
 
-def run_collision_solver_benchmark(num_trials: int = 50, seed: int = 7) -> Dict:
+def run_collision_solver_benchmark(num_trials: int = 50, seed: int = 7) -> dict:
     """Simulate noisy raw LLM coordinates and measure solver repair efficacy."""
     rng = random.Random(seed)
     templates = _archetype_templates()

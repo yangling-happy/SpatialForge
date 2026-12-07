@@ -27,7 +27,7 @@ from spatial_forge.dataset_builder import (
 )
 from spatial_forge.mesh_optimizer import generate_lod_pyramid
 from spatial_forge.planner_agent import SpatialPlannerAgent
-from spatial_forge.schemas import LightingPreset, LodTier, SceneManifest, SceneObject
+from spatial_forge.schemas import LightingPreset, SceneManifest, SceneObject
 from spatial_forge.server import summarize_scene_benchmark
 
 SHOWCASE_PROMPTS = [

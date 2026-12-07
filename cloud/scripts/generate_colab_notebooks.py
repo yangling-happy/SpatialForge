@@ -4,13 +4,12 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import List, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 COLAB_DIR = REPO_ROOT / "colab"
 
 
-def _make_nb(cells: List[Tuple[str, str]], accelerator: str = "GPU") -> dict:
+def _make_nb(cells: list[tuple[str, str]], accelerator: str = "GPU") -> dict:
     nb_cells = []
     for cell_type, source in cells:
         lines = [line + "\n" for line in source.strip().splitlines()]

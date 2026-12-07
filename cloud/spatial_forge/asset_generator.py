@@ -9,7 +9,6 @@ offline CI, local Mac dev, and pre-baked GitHub Pages demos render real multi-pa
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, Optional, Tuple
 
 import numpy as np
 import trimesh
@@ -20,10 +19,10 @@ from .vram_manager import VramBudgetManager
 
 def _pbr_material(
     name: str,
-    rgba: Tuple[int, int, int, int],
+    rgba: tuple[int, int, int, int],
     metallic: float = 0.2,
     roughness: float = 0.55,
-    emissive: Optional[Tuple[int, int, int]] = None,
+    emissive: tuple[int, int, int] | None = None,
 ) -> trimesh.visual.material.PBRMaterial:
     base = [c / 255.0 for c in rgba]
     kwargs = {
@@ -58,8 +57,8 @@ def _paint(
 
 
 def _box(
-    extents: Tuple[float, float, float],
-    center: Tuple[float, float, float],
+    extents: tuple[float, float, float],
+    center: tuple[float, float, float],
     mat: trimesh.visual.material.PBRMaterial,
     subdiv: int = 1,
 ) -> trimesh.Trimesh:
@@ -71,7 +70,7 @@ def _box(
 def _cyl(
     radius: float,
     height: float,
-    center: Tuple[float, float, float],
+    center: tuple[float, float, float],
     mat: trimesh.visual.material.PBRMaterial,
     sections: int = 40,
     subdiv: int = 1,
@@ -85,7 +84,7 @@ def _cyl(
 
 def _sphere(
     radius: float,
-    center: Tuple[float, float, float],
+    center: tuple[float, float, float],
     mat: trimesh.visual.material.PBRMaterial,
     subdivisions: int = 4,
 ) -> trimesh.Trimesh:
@@ -97,7 +96,7 @@ def _sphere(
 def _torus(
     major_r: float,
     minor_r: float,
-    center: Tuple[float, float, float],
+    center: tuple[float, float, float],
     mat: trimesh.visual.material.PBRMaterial,
     tilt_x_deg: float = 0.0,
 ) -> trimesh.Trimesh:
@@ -283,8 +282,8 @@ class Neural3DGenerator:
     def __init__(
         self,
         backend: str = "auto",
-        vram_manager: Optional[VramBudgetManager] = None,
-        work_dir: Optional[Path] = None,
+        vram_manager: VramBudgetManager | None = None,
+        work_dir: Path | None = None,
     ) -> None:
         self.backend = backend
         self.vram = vram_manager or VramBudgetManager()
@@ -298,7 +297,7 @@ class Neural3DGenerator:
     def _cuda_ready(self) -> bool:
         return bool(self.vram.detect_hardware().get("cuda_available"))
 
-    def _generate_reference_image(self, prompt: str, out_path: Path) -> Optional[Path]:
+    def _generate_reference_image(self, prompt: str, out_path: Path) -> Path | None:
         """Stage 1 on Colab A100: Open-source FLUX.1-schnell concept art on clean studio backdrop."""
         try:
             import torch
@@ -332,7 +331,7 @@ class Neural3DGenerator:
     def _unload_t2i(self) -> None:
         self._t2i_pipe = None
 
-    def _generate_hunyuan3d(self, image_path: Path, out_glb: Path) -> Optional[trimesh.Scene]:
+    def _generate_hunyuan3d(self, image_path: Path, out_glb: Path) -> trimesh.Scene | None:
         """Stage 2 on Colab A100: Open-source Tencent Hunyuan3D-2 mesh + PBR texture synthesis."""
         try:
             from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline
@@ -360,7 +359,7 @@ class Neural3DGenerator:
         self._shape_pipe = None
         self._tex_pipe = None
 
-    def generate(self, obj: PlannedObject) -> Tuple[trimesh.Scene, str]:
+    def generate(self, obj: PlannedObject) -> tuple[trimesh.Scene, str]:
         """Return (3D Scene normalized to obj.bbox, backend_name_used)."""
         if self.backend in ("auto", "hunyuan3d", "trellis") and self._cuda_ready():
             img_path = self.work_dir / f"{obj.id}_ref.png"

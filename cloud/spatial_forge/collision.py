@@ -10,9 +10,8 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Dict, List, Tuple
 
-from .schemas import BoundingBox3D, PlannedObject, PlannedScene
+from .schemas import PlannedObject, PlannedScene
 
 
 @dataclass(frozen=True)
@@ -32,7 +31,7 @@ class AABB:
     def center_z(self) -> float:
         return 0.5 * (self.min_z + self.max_z)
 
-    def overlaps(self, other: "AABB", eps: float = 1e-3) -> bool:
+    def overlaps(self, other: AABB, eps: float = 1e-3) -> bool:
         return (
             self.min_x < other.max_x - eps
             and self.max_x > other.min_x + eps
@@ -42,7 +41,7 @@ class AABB:
             and self.max_z > other.min_z + eps
         )
 
-    def xz_penetration(self, other: "AABB") -> Tuple[float, float]:
+    def xz_penetration(self, other: AABB) -> tuple[float, float]:
         overlap_x = min(self.max_x, other.max_x) - max(self.min_x, other.min_x)
         overlap_z = min(self.max_z, other.max_z) - max(self.min_z, other.min_z)
         return overlap_x, overlap_z
@@ -50,9 +49,9 @@ class AABB:
 
 @dataclass
 class LayoutDiagnostics:
-    collision_pairs: List[Tuple[str, str]]
-    floating_objects: List[str]
-    out_of_bounds_objects: List[str]
+    collision_pairs: list[tuple[str, str]]
+    floating_objects: list[str]
+    out_of_bounds_objects: list[str]
 
     @property
     def collision_count(self) -> int:
@@ -97,12 +96,11 @@ def compute_object_aabb(obj: PlannedObject) -> AABB:
 
 def diagnose_layout(scene: PlannedScene, eps: float = 0.015) -> LayoutDiagnostics:
     """Inspect a scene for AABB overlaps, floating objects, and room overflow."""
-    aabbs: Dict[str, AABB] = {obj.id: compute_object_aabb(obj) for obj in scene.objects}
-    obj_map: Dict[str, PlannedObject] = {obj.id: obj for obj in scene.objects}
+    aabbs: dict[str, AABB] = {obj.id: compute_object_aabb(obj) for obj in scene.objects}
 
-    collisions: List[Tuple[str, str]] = []
-    floating: List[str] = []
-    out_of_bounds: List[str] = []
+    collisions: list[tuple[str, str]] = []
+    floating: list[str] = []
+    out_of_bounds: list[str] = []
 
     half_room_x = scene.room_bounds.width * 0.5
     half_room_z = scene.room_bounds.depth * 0.5
@@ -178,7 +176,7 @@ def resolve_layout_collisions(
     scene: PlannedScene,
     max_iterations: int = 32,
     clearance: float = 0.04,
-) -> Tuple[PlannedScene, LayoutDiagnostics, LayoutDiagnostics]:
+) -> tuple[PlannedScene, LayoutDiagnostics, LayoutDiagnostics]:
     """Resolve grounding, room/surface clamping, and AABB collisions.
 
     Returns (resolved_scene, diagnostics_before, diagnostics_after).
@@ -190,7 +188,7 @@ def resolve_layout_collisions(
     half_room_z = resolved.room_bounds.depth * 0.5
 
     # Topological order: floor objects first, then supported children
-    obj_by_id: Dict[str, PlannedObject] = {o.id: o for o in resolved.objects}
+    obj_by_id: dict[str, PlannedObject] = {o.id: o for o in resolved.objects}
     floor_objs = [o for o in resolved.objects if o.support_surface == "floor"]
     child_objs = [o for o in resolved.objects if o.support_surface != "floor"]
 
@@ -208,7 +206,7 @@ def resolve_layout_collisions(
     )
 
     # 3. Group children by support_surface, snap Y to parent top, clamp & separate
-    children_by_parent: Dict[str, List[PlannedObject]] = {}
+    children_by_parent: dict[str, list[PlannedObject]] = {}
     for child in child_objs:
         children_by_parent.setdefault(child.support_surface, []).append(child)
 
@@ -259,8 +257,8 @@ def resolve_layout_collisions(
 
 
 def _separate_group(
-    objs: List[PlannedObject],
-    bounds: Tuple[float, float, float, float],
+    objs: list[PlannedObject],
+    bounds: tuple[float, float, float, float],
     max_iterations: int,
     clearance: float,
     margin: float = 0.03,
