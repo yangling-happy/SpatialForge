@@ -1,8 +1,11 @@
 [project]
 name = "spatialforge-cloud"
-version = "0.1.0"
-description = "Colab Pro+ A100 Spatial-LLM, AABB Physics Solver, Neural 3D & Adaptive LOD Pipeline"
+version = "0.2.0"
+description = "Colab Pro+ GPU Video Ingest, COLMAP/3DGS, Qwen2.5-VL Audit, Spatial-LLM & Adaptive LOD Pipeline"
 requires-python = ">=3.10"
+
+[project.scripts]
+spatialforge = "spatial_forge.cli:main"
 
 [tool.ruff]
 line-length = 100

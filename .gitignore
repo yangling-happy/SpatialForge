@@ -17,11 +17,13 @@ real_video_test/
 
 # Gradle / KMP / Android
 .gradle/
+.kotlin/
 build/
 local.properties
 *.apk
 *.aab
 *.dex
+docs/scenes/_cache/
 
 # iOS / Xcode
 DerivedData/

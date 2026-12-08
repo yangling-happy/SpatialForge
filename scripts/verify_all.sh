@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Single-command full-stack quality gate matching .github/workflows/ci.yml & pages.yml
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+cd "$REPO_ROOT"
+
+echo "[1/6] Python Ruff & Pytest (cloud/)"
+(
+  cd cloud
+  if [[ -x .venv/bin/ruff ]]; then
+    .venv/bin/ruff check .
+    PYTHONPATH=. .venv/bin/pytest -v
+  else
+    ruff check .
+    PYTHONPATH=. pytest -v
+  fi
+)
+
+echo "[2/6] Go Vet & Race-Checked Tests (gateway-go/)"
+(
+  cd gateway-go
+  go vet ./...
+  go test -v -race ./...
+)
+
+echo "[3/6] Kotlin Multiplatform Core & Android Compose"
+./gradlew :shared:jvmJar :shared:jvmTest :shared:compileKotlinJs :shared:compileKotlinIosSimulatorArm64 :androidApp:compileDebugKotlin --no-daemon
+
+echo "[4/6] iOS SwiftUI Syntax Check (iosApp/)"
+if command -v swiftc >/dev/null 2>&1; then
+  swiftc -parse iosApp/SpatialForgeApp/*.swift
+  echo "SwiftUI syntax OK"
+else
+  echo "swiftc not present on this OS; skipped"
+fi
+
+echo "[5/6] Web ES Modules Syntax Check (docs/src/)"
+for f in docs/src/*.js docs/src/engine/*.js docs/src/ui/*.js; do
+  node --check "$f"
+done
+
+echo "[6/6] Static Store Maps, Real-Video Benchmarks & 114 .glb Integrity Check"
+PY_BIN="python3"
+[[ -x cloud/.venv/bin/python ]] && PY_BIN="cloud/.venv/bin/python"
+"$PY_BIN" - <<'PY'
+import json
+from pathlib import Path
+
+required = [
+    "docs/index.html",
+    "docs/scenes/catalog.json",
+    "docs/media/product-user-flow.gif",
+    "docs/media/spatialforge-demo.mp4",
+    "benchmarks/lod_benchmark.json",
+    "benchmarks/collision_benchmark.json",
+    "benchmarks/real_video_cases.json",
+]
+for req in required:
+    assert Path(req).exists(), f"Missing required deliverable: {req}"
+
+catalog = json.loads(Path("docs/scenes/catalog.json").read_text(encoding="utf-8"))
+assert len(catalog["scenes"]) == 3
+glb_count = 0
+for s in catalog["scenes"]:
+    m = json.loads((Path("docs") / s["manifest_url"]).read_text(encoding="utf-8"))
+    assert m["store_meta"]["pickup_window_code"]
+    assert len(m["navigation_route"]["waypoints"]) >= 3
+    assert len(m["kitchen_audit"]) >= 3
+    for obj in m["objects"]:
+        for tier in ("high", "mid", "low"):
+            p = Path("docs") / obj["lods"][tier]["url"]
+            assert p.exists() and p.read_bytes()[:4] == b"glTF", f"Invalid GLB: {p}"
+            glb_count += 1
+
+real_bench = json.loads(Path("benchmarks/real_video_cases.json").read_text(encoding="utf-8"))
+assert len(real_bench["cases"]) >= 4
+print(f"Verified 3 store maps, {glb_count} GLBs, and {len(real_bench['cases'])} real-video GPU benchmarks.")
+PY
+
+echo "ALL SPATIALFORGE VERIFICATION GATES PASSED."
