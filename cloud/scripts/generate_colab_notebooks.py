@@ -240,6 +240,15 @@ with open(f"{WORK_DIR}/eval_report.json", "w") as f:
             ),
             (
                 "code",
+                """# @title 6b. Build Physics-Reward DPO Preference Pairs for Rejection Sampling / DPO Alignment
+from spatial_forge.dpo_evaluator import build_dpo_preference_dataset
+
+dpo_path = Path(f"{WORK_DIR}/spatial_dpo_pairs.jsonl")
+dpo_stats = build_dpo_preference_dataset(dpo_path, num_pairs=400, seed=101)
+print("DPO Physics Reward Margin Summary:", json.dumps(dpo_stats, indent=2))""",
+            ),
+            (
+                "code",
                 """# @title 7. Export Quantized Q4_K_M GGUF for On-Device Edge Inference (PC / Android / iOS)
 gguf_dir = f"{WORK_DIR}/gguf"
 model.save_pretrained_gguf(gguf_dir, tokenizer, quantization_method="q4_k_m")
@@ -410,6 +419,30 @@ print("Paste this URL into Android / iOS / PC / GitHub Pages Worker settings!")
 print("=" * 64 + "\\n")
 
 if public_url:
+    # Optional: Auto-register with SpatialForge Go Edge Gateway if GO_GATEWAY_URL is set
+    gw_url = os.environ.get("GO_GATEWAY_URL", "").strip().rstrip("/")
+    if gw_url:
+        import urllib.request, json, torch
+        gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "Colab CPU"
+        vram_gb = round(torch.cuda.get_device_properties(0).total_memory / 1024**3, 1) if torch.cuda.is_available() else 0.0
+        payload = json.dumps({
+            "worker_id": "colab-a100-primary",
+            "base_url": public_url,
+            "gpu_name": gpu_name,
+            "vram_gb": vram_gb,
+        }).encode()
+        req = urllib.request.Request(
+            f"{gw_url}/internal/workers/register",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                print(f"Registered with Go Edge Gateway ({resp.status}): {gw_url}")
+        except Exception as e:
+            print(f"Go Gateway registration skipped: {e}")
+
     qr = qrcode.QRCode(border=1)
     qr.add_data(public_url)
     qr.print_ascii(invert=True)
