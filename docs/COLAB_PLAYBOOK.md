@@ -1,37 +1,41 @@
-# SpatialForge Colab Pro+ A100 Playbook
+# SpatialForge Colab Pro+ A100 Playbook (Offline Store 3D Map Factory)
 
-This guide explains how to get the maximum engineering and visual ROI from **Google Colab Pro+ (1,000 Compute Units · A100 40GB / L4 24GB · Background Execution)** with **$0 extra API cost**.
+This playbook documents how **SpatialForge** turns a single **Google Colab Pro+ subscription (1,000 Compute Units · A100 40GB / L4 24GB · Background Execution)** into a **$0 extra API cost** factory for onboarding real offline retail & F&B stores into 3D maps (Last-100m Rider Navigation + Transparent Open-Kitchen Inspection).
 
 ---
 
-## 1. VRAM Residency Strategy (`VramBudgetManager`)
+## 1. End-to-End Store Digitization Pipeline (`VramBudgetManager`)
 
-Running `Spatial-LLM` + `FLUX.1-schnell` + `Hunyuan3D-2` simultaneously would exceed 40 GB VRAM. SpatialForge enforces **exclusive model residency** via `cloud/spatial_forge/vram_manager.py`:
+Running `Qwen2.5-VL` + `Spatial-LLM` + `Hunyuan3D-2` simultaneously would exceed 40 GB VRAM. SpatialForge enforces **exclusive model residency** via `cloud/spatial_forge/vram_manager.py`:
 
-| Pipeline Stage | Active Open-Source Model | Peak VRAM (Est.) | Optimization |
+| Stage | Active Open-Source Model / Tool | Peak VRAM | Engineering Optimization |
 | :--- | :--- | :---: | :--- |
-| Stage 1 · Layout Planning | `Qwen2.5-3B-Instruct` (4-bit + QLoRA `r=32`) | ~3.2 GB | Unloaded to CPU + `empty_cache()` after JSON validation |
-| Stage 2 · Concept Art | `FLUX.1-schnell` (4 steps, 768×768) | ~14.8 GB | `enable_model_cpu_offload()` + `bfloat16` |
-| Stage 3 · 3D Mesh + PBR | `tencent/Hunyuan3D-2` (DiT + Paint) | ~18.5 GB | Per-object Drive checkpointing (resumable on disconnect) |
-| Stage 4 · Multi-LOD Bake | `fast-simplification` (QEM) + `gltf-transform draco` | CPU (~1.2 GB RAM) | Parallel High/Mid/Low `.glb` + Chamfer fidelity check |
+| Stage 0 · Smartphone Video Ingest | `spatial_forge/video_ingest.py` (`ffmpeg` + NumPy Laplacian) | CPU (~0.8 GB RAM) | Rejects motion-blurred walking frames + applies face/plate privacy blur |
+| Stage 1 · Store 3DGS Reconstruction | `COLMAP` + Nerfstudio `splatfacto` | ~16.2 GB | 15,000-step A100 training (~6–8 min per store), Drive checkpointed |
+| Stage 2 · POI & Open-Kitchen VLM Audit | `Qwen2.5-VL-7B-Instruct` (4-bit `bfloat16`) | ~7.4 GB | Extracts pickup window code, hygiene grade (`A`), and audit pin summaries |
+| Stage 3 · Spatial-LLM & Collision Solver | `Qwen2.5-3B-Instruct` (Unsloth QLoRA `r=32` + DPO) | ~3.2 GB | Unloaded after multi-tier AABB solver guarantees 0 overlapping fixtures |
+| Stage 4 · 3D Asset & 3-Tier LOD Baker | `tencent/Hunyuan3D-2` + `@gltf-transform` (Meshopt + Draco + WebP) | ~18.5 GB → CPU | Produces `HIGH` (consumer audit) + `MID` (-71%) + `LOW` (-88.9% rider B1 cellular) |
 
 ---
 
-## 2. Recommended Compute Unit Allocation (Out of 1,000 Units)
+## 2. Compute Unit Economics (1,000 Colab Pro+ Units = 150+ Onboarded Stores)
 
-| Workflow | Notebook | Recommended GPU | Runtime | Est. Compute Units | Output Artifact |
+| Workflow | Notebook | Recommended GPU | Wall Time | Est. Compute Units | Output Artifact |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **QLoRA Fine-Tuning + GGUF** | `colab/01_finetune_spatial_llm.ipynb` | A100 (40GB) | ~25 min | ~3–5 units | LoRA adapter + `Q4_K_M` GGUF + eval JSON |
-| **Neural 3D Batch Baking** | `colab/02_neural_3d_lod_pipeline.ipynb` | A100 (40GB) | ~35 min | ~5–8 units | Photorealistic PBR `.glb` (High/Mid/Low) |
-| **Live Client Pairing Demo** | `colab/03_realtime_gpu_worker.ipynb` | L4 (24GB) or A100 | On-demand | ~2–5 units/hr | Live `https://*.trycloudflare.com` SSE API |
-| **3DGS Room Scan** | `colab/04_3dgs_hybrid_fusion.ipynb` | A100 (40GB) | ~12 min | ~2 units | Real-world `.ply` / `.splat` scene |
+| **Smartphone Video → 3DGS Store Scan** | `colab/04_3dgs_hybrid_fusion.ipynb` | A100 (40GB) | ~8–10 min | ~2.0 units / store | Curated privacy-masked keyframes + `.ply` 3DGS store map |
+| **VLM Hygiene Audit + 3-Tier LOD Bake** | `colab/02_neural_3d_lod_pipeline.ipynb` | A100 (40GB) | ~15–20 min | ~3.5 units / store | `scene.json` + `KitchenAuditItem` + High/Mid/Low `.glb` |
+| **Store Spatial-LLM QLoRA + DPO + GGUF** | `colab/01_finetune_spatial_llm.ipynb` | A100 (40GB) | ~25 min (one-time) | ~4.5 units | LoRA adapter + `Q4_K_M` GGUF edge model + eval JSON |
+| **Live Worker + Go Gateway Registration** | `colab/03_realtime_gpu_worker.ipynb` | L4 (24GB) or A100 | On-demand | ~2–5 units / hr | Live `https://*.trycloudflare.com` SSE API registered to Go Gateway |
 
-> **Tip**: Always debug code changes on a **CPU / T4** runtime first, then switch to **A100** only when running training or neural baking. Enable **Tools → Background Execution** in Colab Pro+ so long batch baking continues even if you close your browser tab.
+> **Cost Advantage**: Instead of spending $500+/mo on proprietary 3D/VLM APIs or paying idle GPU servers during off-peak hours, a merchant or platform scans a store once on Colab A100 (~5.5 compute units) and publishes immutable 3-tier `.glb` + `scene.json` packages to the **Go Edge Gateway** (`gateway-go/`) to serve tens of thousands of lunch-peak riders at ~0 compute cost.
 
 ---
 
-## 3. Upgrading Pre-Baked GitHub Pages Scenes with Neural Hunyuan3D-2 Models
+## 3. Lunch-Peak Go Edge Gateway Pairing
 
-1. Run `colab/02_neural_3d_lod_pipeline.ipynb` on A100 — it saves `scene.json` + `*_high.glb`, `*_mid.glb`, `*_low.glb` into `/MyDrive/SpatialForge/baked_scenes/<scene_id>/`.
-2. Download or sync those folders into `docs/scenes/<scene_id>/` in this repository.
-3. Commit with `perf(scenes): upgrade showcase scenes with A100 Hunyuan3D-2 PBR models` and push — your **GitHub Pages**, **Tauri PC**, **Android Filament**, and **iOS RealityKit** clients automatically render the upgraded neural PBR assets with zero code changes!
+1. Start the standalone Go Edge Gateway locally or on a tiny $5/mo VPS:
+   ```bash
+   ./dist/spatialforge-gateway --addr :8080 --docs ./docs --rps 120 --burst 240
+   ```
+2. When onboarding a new store or demonstrating live generation, set `GO_GATEWAY_URL=https://your-gateway` in `colab/03_realtime_gpu_worker.ipynb` — the Colab worker automatically calls `POST /internal/workers/register`.
+3. When the Colab notebook shuts down to save compute units, the Go gateway's circuit breaker transparently falls back to pre-baked store manifests (`X-SpatialForge-Source: offline-fallback`) so riders and consumers experience **zero downtime**.

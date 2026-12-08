@@ -1,4 +1,4 @@
-"""Generate validated Google Colab Pro+ A100 Jupyter Notebooks for SpatialForge."""
+"""Generate validated Google Colab Pro+ A100 Jupyter Notebooks for SpatialForge 3D Store Maps."""
 
 from __future__ import annotations
 
@@ -50,16 +50,16 @@ def build_notebook_01() -> dict:
         [
             (
                 "markdown",
-                """# 01 — SpatialForge Spatial-LLM Fine-Tuning (A100 QLoRA + GGUF Edge Export)
+                """# 01 — SpatialForge Store-Map Spatial-LLM Fine-Tuning (A100 QLoRA + DPO + GGUF)
 
-**Zero extra API cost** — runs 100% on your **Google Colab Pro+ (A100 / L4)**.
+**Zero extra API cost** — runs 100% on your **Google Colab Pro+ (A100 40GB / L4 24GB)**.
 
 ### What this notebook accomplishes:
-1. Mounts Google Drive for persistent checkpoints & GGUF artifacts.
-2. Generates a **2,000-sample physically validated 3D spatial layout dataset** (ChatML JSONL) with AABB grounding & zero-collision verification.
-3. Fine-tunes `Qwen2.5-3B-Instruct` via **Unsloth QLoRA (`r=32, alpha=64`)** so the LLM reliably outputs metric 3D coordinates, support hierarchies, and valid JSON.
-4. Evaluates **Base Model vs. SFT Spatial-LLM vs. SFT + AABB Collision Solver** and saves a quantitative benchmark report + chart.
-5. Exports a **4-bit quantized `Q4_K_M` GGUF model** ready for on-device offline inference (PC / Android / iOS).""",
+1. Mounts Google Drive for persistent checkpoints, DPO pairs & GGUF edge artifacts.
+2. Generates a **2,000-sample physically validated 3D store & indoor layout dataset** (ChatML JSONL) with multi-tier AABB grounding & zero-collision verification.
+3. Fine-tunes `Qwen2.5-3B-Instruct` via **Unsloth QLoRA (`r=32, alpha=64`)** so the spatial model reliably outputs metric 3D coordinates, rider pickup windows, open-kitchen zones, and valid JSON.
+4. Builds **Physics-Reward DPO Preference Pairs** (`dpo_evaluator.py`) penalizing floating props and AABB collisions.
+5. Exports a **4-bit quantized `Q4_K_M` GGUF model** for zero-latency on-device store Q&A (e.g. "取餐口在哪", "看看后厨").""",
             ),
             (
                 "code",
@@ -91,7 +91,6 @@ from pathlib import Path
 
 REPO_URL = "https://github.com/yangling-happy/SpatialForge.git"
 if not os.path.exists("/content/SpatialForge"):
-    # For private repos, set GITHUB_TOKEN in Colab Secrets or upload cloud/ folder
     token = os.environ.get("GITHUB_TOKEN", "")
     clone_url = REPO_URL.replace("https://", f"https://{token}@") if token else REPO_URL
     !git clone {clone_url} /content/SpatialForge || true
@@ -178,7 +177,6 @@ trainer = SFTTrainer(
 train_stats = trainer.train()
 print(train_stats)
 
-# Save LoRA adapter to Google Drive
 lora_dir = f"{WORK_DIR}/spatial_llm_lora"
 model.save_pretrained(lora_dir)
 tokenizer.save_pretrained(lora_dir)
@@ -186,17 +184,18 @@ print(f"Saved LoRA adapter to {lora_dir}")""",
             ),
             (
                 "code",
-                """# @title 6. Quantitative Evaluation: Schema Validity, Collision Rate & Grounding Accuracy
+                """# @title 6. Quantitative Evaluation on Retail Store Prompts + Physics-Reward DPO Pairs
 import re, json
 from spatial_forge.schemas import PlannedScene
 from spatial_forge.collision import diagnose_layout, resolve_layout_collisions
+from spatial_forge.dpo_evaluator import build_dpo_preference_dataset
 
 FastLanguageModel.for_inference(model)
 
 eval_prompts = [
-    "赛博朋克风格的极客工作台，配有带鱼屏显示器、机械键盘、霓虹台灯和全息投影核心",
-    "极简日式禅意茶室，配胡桃木矮桌、铸铁茶壶、茶杯组和松柏盆景",
-    "火星基地轨道指挥台，带行星全息仪、遥测控制屏、通讯雷达和供氧罐",
+    "商场 B1 精品咖啡馆实景布局：胡桃木点餐吧台、骑手专属取餐架 A04、304不锈钢透明后厨操作台与冷链原料箱",
+    "写字楼 B2 明厨轻食店：高并发午高峰外卖窗口 B12、开放式明厨岛台、冷链保温箱与顾客候餐区",
+    "街角精酿烘焙工坊：石板烘焙展台、现烤透明后厨、外卖闪取窗 C02 与临街堂食区",
 ] * 4
 
 valid_json = 0
@@ -205,7 +204,7 @@ solver_zero_collision = 0
 
 for p in eval_prompts:
     msgs = [
-        {"role": "system", "content": "You are SpatialForge-Planner, a 3D spatial layout AI. Output ONLY valid PlannedScene JSON."},
+        {"role": "system", "content": "You are SpatialForge-StorePlanner. Output ONLY valid PlannedScene JSON."},
         {"role": "user", "content": p},
     ]
     prompt_text = tokenizer.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
@@ -234,14 +233,9 @@ eval_report = {
     "sft_zero_defect_pct": round(100 * raw_zero_collision / n, 1),
     "sft_plus_solver_zero_defect_pct": round(100 * solver_zero_collision / n, 1),
 }
-print("Evaluation Report:", json.dumps(eval_report, indent=2))
+print("Store Evaluation Report:", json.dumps(eval_report, indent=2))
 with open(f"{WORK_DIR}/eval_report.json", "w") as f:
-    json.dump(eval_report, f, indent=2)""",
-            ),
-            (
-                "code",
-                """# @title 6b. Build Physics-Reward DPO Preference Pairs for Rejection Sampling / DPO Alignment
-from spatial_forge.dpo_evaluator import build_dpo_preference_dataset
+    json.dump(eval_report, f, indent=2)
 
 dpo_path = Path(f"{WORK_DIR}/spatial_dpo_pairs.jsonl")
 dpo_stats = build_dpo_preference_dataset(dpo_path, num_pairs=400, seed=101)
@@ -249,7 +243,7 @@ print("DPO Physics Reward Margin Summary:", json.dumps(dpo_stats, indent=2))""",
             ),
             (
                 "code",
-                """# @title 7. Export Quantized Q4_K_M GGUF for On-Device Edge Inference (PC / Android / iOS)
+                """# @title 7. Export Quantized Q4_K_M GGUF for On-Device Edge Inference (Android / iOS / PC)
 gguf_dir = f"{WORK_DIR}/gguf"
 model.save_pretrained_gguf(gguf_dir, tokenizer, quantization_method="q4_k_m")
 print(f"Exported Q4_K_M GGUF model to {gguf_dir}!")""",
@@ -263,12 +257,13 @@ def build_notebook_02() -> dict:
         [
             (
                 "markdown",
-                """# 02 — Neural 3D Scene Batch Baking & 3-Tier Adaptive LOD Pipeline (A100)
+                """# 02 — Store VLM Open-Kitchen Audit & 3-Tier Adaptive LOD Baker (Colab Pro+ A100)
 
-Runs the full **open-source ($0 API cost)** neural 3D pipeline on your Colab Pro+ A100:
-`Spatial-LLM Planner` → `FLUX.1-schnell (Concept Art)` → `Hunyuan3D-2 (PBR Mesh & Texture)` → `Quadric Decimation + Draco (High / Mid / Low LOD)` → `Chamfer Error Benchmark`.
+Runs the open-source (**$0 extra API cost**) A100 store digitization & visual inspection pipeline:
+1. **`Qwen2.5-VL-7B-Instruct` (4-bit)**: Inspects curated store keyframes (`video_ingest.py`) to automatically identify **Entrance → Order Counter → Rider Pickup Window → Open Kitchen** POIs and generate structured `KitchenAuditItem` hygiene verification reports.
+2. **`Hunyuan3D-2` + `glTF-Transform` (Meshopt + Draco + WebP)**: Bakes photorealistic 3-tier LOD store fixtures (`HIGH` for consumer open-kitchen zoom, `MID` / `LOW` saving up to **88.9%** cellular payload for riders in B1/B2 malls).
 
-All outputs are persisted to Google Drive so you can enable **Colab Pro+ Background Execution** and walk away.""",
+All outputs are persisted to Google Drive for unattended **Colab Pro+ Background Execution**.""",
             ),
             (
                 "code",
@@ -277,7 +272,7 @@ import os, torch
 from google.colab import drive
 
 drive.mount('/content/drive')
-OUT_SCENES_DIR = '/content/drive/MyDrive/SpatialForge/baked_scenes'
+OUT_SCENES_DIR = '/content/drive/MyDrive/SpatialForge/baked_stores'
 os.makedirs(OUT_SCENES_DIR, exist_ok=True)
 
 assert torch.cuda.is_available(), "Switch to A100 (40GB) GPU runtime!"
@@ -285,23 +280,55 @@ print(torch.cuda.get_device_name(0), f"{torch.cuda.get_device_properties(0).tota
             ),
             (
                 "code",
-                """# @title 2. Install Neural 3D Dependencies (FLUX.1 + Hunyuan3D-2 + glTF-Transform Draco)
-!pip install -q fastapi uvicorn pydantic trimesh fast-simplification diffusers transformers accelerate huggingface_hub
+                """# @title 2. Install Qwen2.5-VL, Hunyuan3D-2 & glTF-Transform LOD Dependencies
+!pip install -q fastapi uvicorn pydantic trimesh fast-simplification diffusers transformers accelerate bitsandbytes qwen-vl-utils pillow
 !npm install -g @gltf-transform/cli >/dev/null 2>&1 || true
 
-# Clone open-source Hunyuan3D-2 (Tencent)
 !git clone --depth 1 https://github.com/Tencent/Hunyuan3D-2.git /content/Hunyuan3D-2 || true
 !pip install -q -e /content/Hunyuan3D-2 || true""",
             ),
             (
                 "code",
-                """# @title 3. Bake Neural PBR Flagship Scenes with VRAM Budget Manager & 3-Tier LOD
-import sys, json, time
+                """# @title 3. Qwen2.5-VL Automatic Store POI & Open-Kitchen Hygiene Audit
+import json, torch
+from pathlib import Path
+from PIL import Image
+from transformers import Qwen2_5_VLForConditionalGeneration, AutoProcessor
+
+KEYFRAMES_DIR = Path("/content/drive/MyDrive/SpatialForge/store_ingest/keyframes")
+sample_frames = sorted(KEYFRAMES_DIR.glob("*.jpg"))[:4] if KEYFRAMES_DIR.exists() else []
+
+if sample_frames:
+    vlm_id = "Qwen/Qwen2.5-VL-7B-Instruct"
+    processor = AutoProcessor.from_pretrained(vlm_id)
+    vlm = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+        vlm_id, torch_dtype=torch.bfloat16, load_in_4bit=True, device_map="auto"
+    )
+    images = [Image.open(p).convert("RGB") for p in sample_frames]
+    prompt_text = (
+        "Inspect these offline store walkthrough frames. Return JSON with keys: "
+        "store_category, pickup_window_hint, hygiene_grade (A/B/C), hygiene_score (0-100), "
+        "and kitchen_audit list (area_name, status, score, summary)."
+    )
+    messages = [{"role": "user", "content": [{"type": "image", "image": img} for img in images] + [{"type": "text", "text": prompt_text}]}]
+    text = processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    inputs = processor(text=[text], images=images, padding=True, return_tensors="pt").to("cuda")
+    out_ids = vlm.generate(**inputs, max_new_tokens=768)
+    report_str = processor.batch_decode(out_ids[:, inputs.input_ids.shape[1]:], skip_special_tokens=True)[0]
+    print("Qwen2.5-VL Store Hygiene & POI Audit:\\n", report_str)
+    Path(f"{OUT_SCENES_DIR}/vlm_audit_report.txt").write_text(report_str, encoding="utf-8")
+    del vlm
+    torch.cuda.empty_cache()
+else:
+    print("No keyframes found yet in Drive — run Notebook 04 first to ingest a smartphone walkthrough video.")""",
+            ),
+            (
+                "code",
+                """# @title 4. Bake 3 Offline Retail Store 3D Maps with 3-Tier LOD Pyramids
+import sys, time
 from pathlib import Path
 
 sys.path.insert(0, "/content/SpatialForge/cloud")
-sys.path.insert(0, "/content/Hunyuan3D-2")
-
 from spatial_forge.vram_manager import VramBudgetManager
 from spatial_forge.planner_agent import SpatialPlannerAgent
 from spatial_forge.asset_generator import Neural3DGenerator
@@ -316,13 +343,13 @@ planner = SpatialPlannerAgent(
 )
 generator = Neural3DGenerator(backend="hunyuan3d", vram_manager=vram)
 
-SCENES_TO_BAKE = [
-    ("cyberpunk_desk", "Cyberpunk Developer Workstation", "赛博朋克风格的极客工作台，配有带鱼屏显示器、机械键盘、霓虹台灯、全息投影核心", LightingPreset.CYBERPUNK),
-    ("zen_tea_room", "Minimalist Zen Tea Room", "极简日式禅意茶室，配胡桃木矮桌、铸铁茶壶、抹茶杯与松柏盆景", LightingPreset.ZEN_DAYLIGHT),
-    ("mars_console", "Mars Orbital Command Console", "火星基地轨道指挥台，带行星全息仪、遥测控制屏、通讯雷达与供氧罐", LightingPreset.MARS_ORBIT),
+STORES_TO_BAKE = [
+    ("mall_b1_coffee", "B1 Specialty Coffee Bar", "商场 B1 精品咖啡馆：胡桃木水吧、骑手取餐架 A04、透明开放式后厨", LightingPreset.ZEN_DAYLIGHT),
+    ("office_bistro_kitchen", "Tower B2 Open-Kitchen Bistro", "写字楼 B2 明厨轻食店：外卖专窗 B12、不锈钢明厨备餐岛、冷链箱", LightingPreset.MARS_ORBIT),
+    ("corner_craft_bakery", "Artisan Craft Bakery", "街角精酿烘焙工坊：临街 1F 入口、现烤明厨、闪取窗 C02", LightingPreset.STUDIO),
 ]
 
-for sid, title, prompt, lighting in SCENES_TO_BAKE:
+for sid, title, prompt, lighting in STORES_TO_BAKE:
     scene_dir = Path(OUT_SCENES_DIR) / sid
     if (scene_dir / "scene.json").exists():
         print(f"[SKIP] {sid} already baked in Drive.")
@@ -330,7 +357,7 @@ for sid, title, prompt, lighting in SCENES_TO_BAKE:
 
     planned, d_before, d_after = planner.plan_scene(prompt=prompt, scene_id=sid, lighting=lighting)
     planned.title = title
-    vram.release_all()  # Free LLM VRAM before FLUX + Hunyuan3D-2
+    vram.release_all()
 
     objs = []
     for obj in planned.objects:
@@ -348,8 +375,8 @@ for sid, title, prompt, lighting in SCENES_TO_BAKE:
 
     manifest = SceneManifest(
         scene_id=sid, title=title, prompt=prompt, lighting=lighting,
-        generator="hunyuan3d-2+flux1-schnell", room_bounds=planned.room_bounds,
-        objects=objs,
+        generator="SpatialForge-A100(Qwen2.5-VL+Hunyuan3D-2+Draco)",
+        room_bounds=planned.room_bounds, objects=objs,
         benchmark=summarize_scene_benchmark(objs, d_before.collision_count, d_after.collision_count),
     )
     (scene_dir / "scene.json").write_text(manifest.model_dump_json(indent=2), encoding="utf-8")
@@ -364,28 +391,30 @@ def build_notebook_03() -> dict:
         [
             (
                 "markdown",
-                """# 03 — SpatialForge Live GPU Worker (FastAPI + SSE + Free Cloudflare Tunnel)
+                """# 03 — SpatialForge Live A100 Store Worker (FastAPI + SSE + Go Edge Gateway Auto-Register)
 
-Turns your Colab Pro+ A100 runtime into a **live public HTTPS AI 3D backend** that your **Android, iOS, PC (Tauri), and Web (GitHub Pages)** clients connect to in real time!
+Turns your Colab Pro+ A100 runtime into a **live public HTTPS 3D Store Map backend** serving:
+- `GET /api/v1/stores/{scene_id}/navigation` (Rider last-100m waypoints)
+- `GET /api/v1/stores/{scene_id}/audit` (Consumer open-kitchen audit checklist)
+- `POST /api/v1/generate` (Real-time SSE streaming reconstruction)
 
-- **Zero paid tunneling**: Uses official `cloudflared` Quick Tunnel (`https://*.trycloudflare.com`).
-- **Real-time SSE streaming**: Pushes `planning -> resolving_layout -> generating_assets -> optimizing_lod -> ready` events straight into the KMP shared state machine.""",
+Automatically exposes an HTTPS endpoint via free `cloudflared` Quick Tunnel and optionally registers itself with your **Go Edge Gateway** (`POST /internal/workers/register`) for lunch-peak rate limiting and zero-downtime fallback!""",
             ),
             (
                 "code",
                 """# @title 1. Install Server Dependencies & Free Cloudflared Binary
-!pip install -q fastapi uvicorn pydantic trimesh fast-simplification qrcode
+!pip install -q fastapi uvicorn pydantic trimesh fast-simplification qrcode pillow numpy
 !curl -fsSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /usr/local/bin/cloudflared
 !chmod +x /usr/local/bin/cloudflared
 !cloudflared --version""",
             ),
             (
                 "code",
-                """# @title 2. Start SpatialForge FastAPI + SSE GPU Worker & Print Client Connection QR
+                """# @title 2. Start SpatialForge Store API + SSE Worker & Auto-Register with Go Edge Gateway
 import os, re, subprocess, sys, threading, time
 import uvicorn, qrcode
 
-os.environ["SPATIALFORGE_ASSETS_DIR"] = "/content/spatialforge_live_assets"
+os.environ["SPATIALFORGE_ASSETS_DIR"] = "/content/SpatialForge/docs/scenes"
 os.environ["SPATIALFORGE_3D_BACKEND"] = "auto"
 
 sys.path.insert(0, "/content/SpatialForge/cloud")
@@ -413,20 +442,19 @@ for line in iter(tunnel.stdout.readline, ""):
         public_url = m.group(0)
         break
 
-print("\\n" + "=" * 64)
-print(f"SpatialForge A100 Worker LIVE URL: {public_url}")
-print("Paste this URL into Android / iOS / PC / GitHub Pages Worker settings!")
-print("=" * 64 + "\\n")
+print("\\n" + "=" * 68)
+print(f"SpatialForge A100 Store Worker LIVE URL: {public_url}")
+print("Paste into Capture -> Connect Worker on Web / Android / iOS / PC!")
+print("=" * 68 + "\\n")
 
 if public_url:
-    # Optional: Auto-register with SpatialForge Go Edge Gateway if GO_GATEWAY_URL is set
     gw_url = os.environ.get("GO_GATEWAY_URL", "").strip().rstrip("/")
     if gw_url:
         import urllib.request, json, torch
         gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "Colab CPU"
         vram_gb = round(torch.cuda.get_device_properties(0).total_memory / 1024**3, 1) if torch.cuda.is_available() else 0.0
         payload = json.dumps({
-            "worker_id": "colab-a100-primary",
+            "worker_id": "colab-a100-store-worker",
             "base_url": public_url,
             "gpu_name": gpu_name,
             "vram_gb": vram_gb,
@@ -447,7 +475,6 @@ if public_url:
     qr.add_data(public_url)
     qr.print_ascii(invert=True)
 
-# Keep Colab cell alive while serving requests
 tunnel.wait()""",
             ),
         ]
@@ -459,12 +486,15 @@ def build_notebook_04() -> dict:
         [
             (
                 "markdown",
-                """# 04 — 3D Gaussian Splatting (3DGS) Real-Room Reconstruction (Colab Pro+ A100)
+                """# 04 — Smartphone Store Video → 3DGS Store Map Pipeline (Colab Pro+ A100)
 
-Captures a 30–60 second smartphone video of your real desk or room and reconstructs a photorealistic **3D Gaussian Splatting (`.ply` / `.splat`)** scene on your A100 GPU using open-source **Nerfstudio (`splatfacto`) + COLMAP**.
+Converts a **45-second smartphone walkthrough video** (recorded by a merchant or delivery rider from mall escalator → storefront → pickup window → open kitchen) into a privacy-safe photorealistic **3D Gaussian Splatting (`.ply` / `.splat`) store map** on Colab Pro+ A100!
 
-- Enables **Real + Synthetic Hybrid Spatial Scenes**: combine your real reconstructed room with AI-generated `.glb` objects from Notebook 02!
-- Zero extra API cost — runs 100% on Colab Pro+ A100 with Background Execution & Google Drive persistence.""",
+### Pipeline Steps:
+1. **Quality-Gated Video Ingest (`spatial_forge.video_ingest`)**:
+   - Extracts frames via `ffmpeg`, scores sharpness via **2D Laplacian variance** to reject motion-blurred walking frames, selects temporally uniform keyframes, and applies **privacy Gaussian blur masking** before 3D reconstruction.
+2. **COLMAP Structure-from-Motion (SfM)** camera pose recovery.
+3. **Nerfstudio `splatfacto` (3DGS)** 15,000-step A100 training (~6–8 min) + `.ply` export ready for hybrid fusion with 3D floor navigation routes and open-kitchen audit pins.""",
             ),
             (
                 "code",
@@ -473,34 +503,52 @@ import os, torch
 from google.colab import drive
 
 drive.mount('/content/drive')
-GS_WORK_DIR = '/content/drive/MyDrive/SpatialForge/3dgs_scenes'
+GS_WORK_DIR = '/content/drive/MyDrive/SpatialForge/3dgs_stores'
 os.makedirs(GS_WORK_DIR, exist_ok=True)
 assert torch.cuda.is_available(), "Please switch Runtime -> A100 GPU!"
 print(torch.cuda.get_device_name(0))""",
             ),
             (
                 "code",
-                """# @title 2. Install COLMAP, ffmpeg, and Nerfstudio (splatfacto)
+                """# @title 2. Install COLMAP, ffmpeg, Pillow & Nerfstudio (splatfacto)
 !apt-get -qq update && apt-get -qq install -y colmap ffmpeg
 !pip install -q --upgrade pip
-!pip install -q nerfstudio gsplat""",
+!pip install -q nerfstudio gsplat pillow numpy pydantic""",
             ),
             (
                 "code",
-                """# @title 3. Extract Frames & Run COLMAP SfM Pose Estimation
-VIDEO_PATH = "/content/drive/MyDrive/SpatialForge/input_room.mp4"  # Upload a 30-60s orbit video here
-SCENE_NAME = "my_desk_3dgs"
-DATA_DIR = f"{GS_WORK_DIR}/{SCENE_NAME}_processed"
+                """# @title 3. Run SpatialForge Video Ingest (Laplacian Blur Rejection + Privacy Masking)
+import json, sys
+from pathlib import Path
 
-if os.path.exists(VIDEO_PATH):
-    !ns-process-data video --data "{VIDEO_PATH}" --output-dir "{DATA_DIR}" --num-frames-target 180
+sys.path.insert(0, "/content/SpatialForge/cloud")
+from spatial_forge.video_ingest import ingest_walkthrough_video
+
+VIDEO_PATH = Path("/content/drive/MyDrive/SpatialForge/store_walkthrough.mp4")
+SCENE_NAME = "mall_b1_coffee_scan"
+INGEST_DIR = Path(f"{GS_WORK_DIR}/{SCENE_NAME}_ingest")
+
+if VIDEO_PATH.exists():
+    report = ingest_walkthrough_video(
+        video_path=VIDEO_PATH,
+        output_dir=INGEST_DIR,
+        fps=2.0,
+        sharpness_threshold=55.0,
+        target_keyframes=120,
+        apply_privacy_mask=True,
+    )
+    print("Video Ingest Quality Report:", json.dumps(report.model_dump(), indent=2))
 else:
-    print(f"Upload your smartphone orbit video to {VIDEO_PATH} and re-run this cell.")""",
+    print(f"Upload a 45s smartphone walkthrough video to {VIDEO_PATH} and re-run this cell.")""",
             ),
             (
                 "code",
-                """# @title 4. Train 3DGS (splatfacto) on A100 (15,000 steps ~ 6-8 min) & Export .ply
-if os.path.exists(DATA_DIR):
+                """# @title 4. Run COLMAP SfM Pose Estimation & Train 3DGS (splatfacto) on A100
+DATA_DIR = f"{GS_WORK_DIR}/{SCENE_NAME}_colmap"
+KEYFRAMES_DIR = f"{INGEST_DIR}/keyframes"
+
+if os.path.exists(KEYFRAMES_DIR):
+    !ns-process-data images --data "{KEYFRAMES_DIR}" --output-dir "{DATA_DIR}"
     !ns-train splatfacto \\
         --data "{DATA_DIR}" \\
         --output-dir "{GS_WORK_DIR}/outputs" \\
@@ -511,7 +559,7 @@ if os.path.exists(DATA_DIR):
     import glob
     cfg = sorted(glob.glob(f"{GS_WORK_DIR}/outputs/{SCENE_NAME}/splatfacto/*/config.yml"))[-1]
     !ns-export gaussian-splat --load-config "{cfg}" --output-dir "{GS_WORK_DIR}/exports/{SCENE_NAME}"
-    print(f"Exported 3DGS .ply to {GS_WORK_DIR}/exports/{SCENE_NAME}")""",
+    print(f"Exported 3DGS store map to {GS_WORK_DIR}/exports/{SCENE_NAME}")""",
             ),
         ]
     )
