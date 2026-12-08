@@ -10,6 +10,7 @@ import { EnvironmentRig } from './EnvironmentRig.js';
 import { SceneArchitecture } from './SceneArchitecture.js';
 import { CameraSequencer } from './CameraSequencer.js';
 import { LruBufferCache } from './LruCache.js';
+import { MaterialEnhancer } from './MaterialEnhancer.js';
 
 /**
  * SpatialForge 3A WebGL2 PBR Renderer Core
@@ -44,9 +45,9 @@ export class RendererCore {
 
     this.scene = new THREE.Scene();
 
-    this.camera = new THREE.PerspectiveCamera(36, window.innerWidth / window.innerHeight, 0.05, 70);
-    this.defaultCamPos = new THREE.Vector3(2.35, 1.52, 2.75);
-    this.defaultTarget = new THREE.Vector3(0.0, 0.78, -0.15);
+    this.camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 70);
+    this.defaultCamPos = new THREE.Vector3(2.55, 1.56, 3.45);
+    this.defaultTarget = new THREE.Vector3(0.0, 0.72, -0.22);
     this.camera.position.copy(this.defaultCamPos);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -71,6 +72,7 @@ export class RendererCore {
     this.envRig = new EnvironmentRig(this.renderer, this.scene, this.bloomPass);
     this.architecture = new SceneArchitecture(this.scene);
     this.sequencer = new CameraSequencer(this.camera, this.controls);
+    this.materialEnhancer = new MaterialEnhancer();
 
     this.sceneGroup = new THREE.Group();
     this.scene.add(this.sceneGroup);
@@ -225,6 +227,8 @@ export class RendererCore {
         );
         root.scale.set(scale.x, scale.y, scale.z);
 
+        this.materialEnhancer.enhanceFurnitureNode(root, obj, manifest.lighting);
+
         root.traverse((n) => {
           if (n.isMesh) {
             n.castShadow = true;
@@ -232,7 +236,7 @@ export class RendererCore {
             n.userData.objectId = obj.id;
             if (n.material) {
               n.material.wireframe = this.wireframe;
-              if ('envMapIntensity' in n.material) {
+              if ('envMapIntensity' in n.material && !n.material.envMapIntensity) {
                 n.material.envMapIntensity = 1.15;
               }
             }
