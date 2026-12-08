@@ -61,13 +61,17 @@ for req in required:
     assert Path(req).exists(), f"Missing required deliverable: {req}"
 
 catalog = json.loads(Path("docs/scenes/catalog.json").read_text(encoding="utf-8"))
-assert len(catalog["scenes"]) == 3
+assert len(catalog["scenes"]) >= 6
 glb_count = 0
+portal_stores = 0
 for s in catalog["scenes"]:
     m = json.loads((Path("docs") / s["manifest_url"]).read_text(encoding="utf-8"))
     assert m["store_meta"]["pickup_window_code"]
     assert len(m["navigation_route"]["waypoints"]) >= 3
     assert len(m["kitchen_audit"]) >= 3
+    if m.get("scene_type") == "real_video_portal":
+        portal_stores += 1
+        assert len(m.get("portals", [])) >= 3
     for obj in m["objects"]:
         for tier in ("high", "mid", "low"):
             p = Path("docs") / obj["lods"][tier]["url"]
@@ -76,7 +80,7 @@ for s in catalog["scenes"]:
 
 real_bench = json.loads(Path("benchmarks/real_video_cases.json").read_text(encoding="utf-8"))
 assert len(real_bench["cases"]) >= 4
-print(f"Verified 3 store maps, {glb_count} GLBs, and {len(real_bench['cases'])} real-video GPU benchmarks.")
+print(f"Verified {len(catalog['scenes'])} scenes ({portal_stores} real-video 3D portals), {glb_count} GLBs, and {len(real_bench['cases'])} real-video benchmarks.")
 PY
 
 echo "ALL SPATIALFORGE VERIFICATION GATES PASSED."

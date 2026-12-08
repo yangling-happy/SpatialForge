@@ -82,6 +82,10 @@ export class RendererCore {
 
     this.sceneGroup = new THREE.Group();
     this.scene.add(this.sceneGroup);
+    this.portalGrid = new THREE.GridHelper(12, 28, 0x3b4252, 0x20242c);
+    this.portalGrid.position.y = -0.02;
+    this.portalGrid.visible = false;
+    this.scene.add(this.portalGrid);
 
     const dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/');
@@ -211,6 +215,13 @@ export class RendererCore {
   }
 
   async loadSceneManifest(manifest, lodTier, resolveUrlFn) {
+    this.architecture.setVisible(true);
+    this.portalGrid.visible = false;
+    this.controls.minAzimuthAngle = -Infinity;
+    this.controls.maxAzimuthAngle = Infinity;
+    this.controls.minPolarAngle = 0.14;
+    this.controls.maxPolarAngle = Math.PI / 2 - 0.03;
+    this.bloomPass.strength = 0.12;
     await this.applyEnvironment(manifest.lighting, this.isLightTheme);
     const t0 = performance.now();
     this.clearScene();
@@ -270,6 +281,181 @@ export class RendererCore {
     return {
       totalTris,
       totalBytes,
+      savingsPct,
+      loadMs,
+      cacheHitPct: this.cache.hitRatePct(),
+    };
+  }
+
+  _createSurfelSplatMaterial(lodTier) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const baseScale = lodTier === 'low' ? 44.0 : lodTier === 'mid' ? 31.0 : 22.0;
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uPointScale: { value: baseScale * dpr },
+      },
+      vertexShader: `
+        attribute vec4 color;
+        varying vec3 vColor;
+        uniform float uPointScale;
+        void main() {
+          vColor = color.rgb;
+          vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
+          float dist = max(-mvPosition.z, 0.35);
+          gl_PointSize = clamp(uPointScale / dist, 2.6, 20.0);
+          gl_Position = projectionMatrix * mvPosition;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vColor;
+        void main() {
+          vec2 c = gl_PointCoord - vec2(0.5);
+          float r2 = dot(c, c);
+          if (r2 > 0.25) discard;
+          // Convert sRGB uint8 vertex color into linear space for AgX OutputPass
+          vec3 lin = pow(max(vColor, vec3(0.0)), vec3(2.2));
+          gl_FragColor = vec4(lin, 1.0);
+        }
+      `,
+      depthTest: true,
+      depthWrite: true,
+    });
+  }
+
+  _buildCameraTrajectoryGroup(trajPoints) {
+    if (!Array.isArray(trajPoints) || trajPoints.length < 2) return null;
+    const grp = new THREE.Group();
+    const pts = trajPoints.map((p) => new THREE.Vector3(p[0], p[1], p[2]));
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const geo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(32));
+    const lineMat = new THREE.LineBasicMaterial({
+      color: this.isLightTheme ? 0x2563eb : 0x60a5fa,
+      transparent: true,
+      opacity: 0.65,
+    });
+    grp.add(new THREE.Line(geo, lineMat));
+
+    const nodeGeo = new THREE.SphereGeometry(0.018, 8, 8);
+    const nodeMat = new THREE.MeshBasicMaterial({
+      color: this.isLightTheme ? 0x1d4ed8 : 0x93c5fd,
+      transparent: true,
+      opacity: 0.78,
+    });
+    pts.forEach((v) => {
+      const m = new THREE.Mesh(nodeGeo, nodeMat);
+      m.position.copy(v);
+      grp.add(m);
+    });
+    return grp;
+  }
+
+  async loadPortalSlice(manifest, portal, lodTier, resolveUrlFn) {
+    // Hide synthetic studio room walls so the real multi-view VGGT-1B 3D reconstruction sits cleanly on the reference grid
+    this.architecture.setVisible(false);
+    this.portalGrid.visible = true;
+    const gridMat = this.portalGrid.material;
+    const gridColor = this.isLightTheme ? 0xd0d5dd : 0x2a2f3a;
+    if (Array.isArray(gridMat)) {
+      gridMat.forEach((m) => {
+        m.color.setHex(gridColor);
+        m.opacity = this.isLightTheme ? 0.55 : 0.45;
+        m.transparent = true;
+      });
+    } else if (gridMat) {
+      gridMat.color.setHex(gridColor);
+      gridMat.opacity = this.isLightTheme ? 0.55 : 0.45;
+      gridMat.transparent = true;
+    }
+
+    this.storeOverlay.clear();
+    await this.applyEnvironment(manifest.lighting, this.isLightTheme);
+    this.scene.background = new THREE.Color(this.isLightTheme ? 0xf3f4f6 : 0x0b0d11);
+    this.bloomPass.strength = 0.0; // Preserve 100% faithful real-camera RGB colors
+
+    const t0 = performance.now();
+    this.clearScene();
+
+    const lod = portal.lods[lodTier] || portal.lods.high || portal.lods.mid || portal.lods.low;
+    const highBytes = portal.lods.high ? portal.lods.high.size_bytes : lod.size_bytes;
+    const verSuffix = lod.sha256 ? `?v=${lod.sha256.slice(0, 8)}` : '';
+    const buf = await this._fetchGlb(resolveUrlFn(lod.url) + verSuffix);
+    const gltf = await this._parseGlb(buf);
+    const root = gltf.scene;
+
+    let isPointSplat = false;
+    root.traverse((n) => {
+      if (n.isPoints) {
+        isPointSplat = true;
+        n.userData.objectId = portal.id;
+        n.material = this._createSurfelSplatMaterial(lodTier);
+      } else if (n.isMesh) {
+        n.userData.objectId = portal.id;
+        const tex = n.material?.map || null;
+        if (tex) {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          n.material = new THREE.MeshBasicMaterial({
+            map: tex,
+            side: THREE.DoubleSide,
+            wireframe: this.wireframe,
+          });
+        } else if (n.material) {
+          n.material.side = THREE.DoubleSide;
+          n.material.wireframe = this.wireframe;
+        }
+      }
+    });
+
+    this.sceneGroup.add(root);
+    this.objectNodes.set(portal.id, root);
+
+    // Visualize reconstructed multi-view camera path from VGGT-1B if present
+    if (portal.camera_trajectory && portal.camera_trajectory.length >= 2) {
+      const trajGroup = this._buildCameraTrajectoryGroup(portal.camera_trajectory);
+      if (trajGroup) this.sceneGroup.add(trajGroup);
+    }
+
+    // Full 360-degree free orbit for multi-view VGGT-1B 3D clouds!
+    this.controls.minAzimuthAngle = -Infinity;
+    this.controls.maxAzimuthAngle = Infinity;
+    this.controls.minPolarAngle = 0.15;
+    this.controls.maxPolarAngle = Math.PI - 0.25;
+
+    // Frame camera smoothly from VGGT-1B calibrated anchor camera & target
+    const box = new THREE.Box3().setFromObject(root);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const cp = portal.camera_position;
+    const ct = portal.camera_target;
+    if (cp && ct) {
+      const targetV = new THREE.Vector3(ct.x, ct.y, ct.z);
+      const rawPos = new THREE.Vector3(cp.x, cp.y, cp.z);
+      const ray = rawPos.clone().sub(targetV);
+      if (ray.length() < 0.8) ray.set(0.35, 0.15, 2.8);
+      const clampedDist = Math.min(4.2, Math.max(2.0, ray.length()));
+      ray.normalize().multiplyScalar(clampedDist);
+      const framedPos = targetV.clone().add(ray);
+      this.animateCameraTo(framedPos, targetV, 520);
+    } else {
+      const dist = Math.max(size.y * 0.9, size.x * 0.72, 3.2);
+      const yaw = (portal.step_index % 2 === 1 ? 1 : -1) * 0.35;
+      this.animateCameraTo(
+        new THREE.Vector3(
+          center.x + Math.sin(yaw) * dist,
+          center.y + 0.22 * size.y,
+          center.z + Math.cos(yaw) * dist,
+        ),
+        center,
+        520,
+      );
+    }
+
+    const loadMs = Math.round(performance.now() - t0);
+    const savingsPct =
+      highBytes > 0 ? Math.max(0, Math.round((1 - lod.size_bytes / highBytes) * 1000) / 10) : 0;
+
+    return {
+      totalTris: lod.triangles,
+      totalBytes: lod.size_bytes,
       savingsPct,
       loadMs,
       cacheHitPct: this.cache.hitRatePct(),

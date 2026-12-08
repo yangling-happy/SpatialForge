@@ -179,4 +179,11 @@ func TestStoreNavigationAndKitchenAuditEndpoints(t *testing.T) {
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"Open Kitchen Bench"`) {
 		t.Fatalf("unexpected audit payload (%d): %s", rec.Code, rec.Body.String())
 	}
+
+	// Real-video topological portal endpoint
+	rec = httptest.NewRecorder()
+	gw.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/stores/mall_b1_coffee/portals", nil))
+	if rec.Code != http.StatusOK || rec.Header().Get("X-SpatialForge-Source") != "offline-fallback" {
+		t.Fatalf("unexpected portals response (%d): %s", rec.Code, rec.Body.String())
+	}
 }

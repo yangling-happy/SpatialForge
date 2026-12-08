@@ -48,6 +48,7 @@ func New(cfg Config, reg *registry.WorkerRegistry) *Gateway {
 	mux.HandleFunc("GET /api/v1/scenes/{sceneId}", g.handleGetScene)
 	mux.HandleFunc("GET /api/v1/stores/{sceneId}/navigation", g.handleGetStoreNavigation)
 	mux.HandleFunc("GET /api/v1/stores/{sceneId}/audit", g.handleGetStoreAudit)
+	mux.HandleFunc("GET /api/v1/stores/{sceneId}/portals", g.handleGetStorePortals)
 	mux.HandleFunc("POST /api/v1/generate", g.handleGenerate)
 
 	if cfg.DocsDir != "" {
@@ -206,6 +207,22 @@ func (g *Gateway) handleGetStoreAudit(w http.ResponseWriter, r *http.Request) {
 	g.serveLocalStoreProjection(w, sceneID, "audit")
 }
 
+func (g *Gateway) handleGetStorePortals(w http.ResponseWriter, r *http.Request) {
+	sceneID := filepath.Clean(r.PathValue("sceneId"))
+	if strings.Contains(sceneID, "..") || strings.Contains(sceneID, "/") {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "invalid scene_id"})
+		return
+	}
+	if worker := g.registry.SelectHealthy(); worker != nil {
+		if g.proxyJSON(w, r, worker, "/api/v1/stores/"+sceneID+"/portals") {
+			g.metrics.WorkerProxies.Add(1)
+			return
+		}
+	}
+	g.metrics.FallbackServes.Add(1)
+	g.serveLocalStoreProjection(w, sceneID, "portals")
+}
+
 func (g *Gateway) serveLocalStoreProjection(w http.ResponseWriter, sceneID, kind string) {
 	raw, err := os.ReadFile(filepath.Join(g.cfg.DocsDir, "scenes", sceneID, "scene.json"))
 	if err != nil {
@@ -223,6 +240,16 @@ func (g *Gateway) serveLocalStoreProjection(w http.ResponseWriter, sceneID, kind
 			"scene_id":         sceneID,
 			"store_meta":       manifest["store_meta"],
 			"navigation_route": manifest["navigation_route"],
+		})
+		return
+	}
+	if kind == "portals" {
+		writeJSON(w, http.StatusOK, map[string]any{
+			"scene_id":         sceneID,
+			"scene_type":       manifest["scene_type"],
+			"source_video_url": manifest["source_video_url"],
+			"store_meta":       manifest["store_meta"],
+			"portals":          manifest["portals"],
 		})
 		return
 	}

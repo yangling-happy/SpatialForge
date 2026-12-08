@@ -125,6 +125,8 @@ data class SceneManifest(
     @SerialName("store_meta") val storeMeta: StoreMetadata? = null,
     @SerialName("navigation_route") val navigationRoute: StoreNavigationRoute? = null,
     @SerialName("kitchen_audit") val kitchenAudit: List<KitchenAuditItem> = emptyList(),
+    @SerialName("scene_type") val sceneType: String = "synthetic_store",
+    val portals: List<SpatialPortalSlice> = emptyList(),
 )
 
 @Serializable
@@ -137,6 +139,7 @@ data class SceneCatalogEntry(
     @SerialName("object_count") val objectCount: Int = 0,
     @SerialName("store_meta") val storeMeta: StoreMetadata? = null,
     val benchmark: LodBenchmarkSummary = LodBenchmarkSummary(),
+    @SerialName("scene_type") val sceneType: String = "synthetic_store",
 )
 
 @Serializable

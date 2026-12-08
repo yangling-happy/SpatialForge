@@ -757,6 +757,84 @@ html, body {
   color: var(--text-muted);
 }
 
+/* Topbar Scene Group Switcher + Real-Video Portal Cards */
+.topbar-center {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: center;
+}
+
+.group-switch {
+  grid-template-columns: repeat(2, auto);
+  flex-shrink: 0;
+}
+
+.group-switch .seg-btn {
+  padding: 4px 9px;
+  white-space: nowrap;
+}
+
+.portal-card {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+}
+
+.portal-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.portal-preview-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.portal-preview-pair figure {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.portal-preview-pair img {
+  width: 100%;
+  height: 76px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.portal-preview-pair figcaption {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.landmark-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.landmark-chip {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
 @media (max-width: 960px) {
   .panel-left, .panel-right, .walk-banner {
     display: none;

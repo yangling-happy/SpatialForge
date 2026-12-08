@@ -35,7 +35,13 @@
       </div>
     </div>
 
-    <nav class="scene-pills" id="scene-pills" aria-label="Stores"></nav>
+    <div class="topbar-center">
+      <div class="segmented group-switch" id="scene-group-buttons" role="tablist">
+        <button data-group="real" class="seg-btn active" role="tab">实拍 3D 切片</button>
+        <button data-group="synthetic" class="seg-btn" role="tab">3A 商业门店</button>
+      </div>
+      <nav class="scene-pills" id="scene-pills" aria-label="Stores"></nav>
+    </div>
 
     <div class="topbar-actions">
       <span id="worker-badge" class="status-pill status-offline"><span class="dot"></span>Edge Local</span>
@@ -89,6 +95,16 @@
         <span id="audit-count-pill" class="meta-pill">4 verified</span>
       </div>
       <div id="audit-list" class="object-list"></div>
+    </div>
+
+    <!-- Real-Video Topological Portal Graph Body -->
+    <div id="portal-pane" class="persona-pane hidden">
+      <div class="panel-header">
+        <h2>Topological 3D Portals</h2>
+        <span id="portal-shots-pill" class="meta-pill">3 stations</span>
+      </div>
+      <p id="portal-source-note" class="muted tiny"></p>
+      <div id="portal-list" class="object-list"></div>
     </div>
 
     <div class="inspector">
@@ -239,6 +255,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js"></script>
+  <script type="module" src="./src/main.js?v=vggt5"></script>
 </body>
 </html>

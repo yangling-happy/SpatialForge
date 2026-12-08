@@ -233,6 +233,10 @@ export class SceneArchitecture {
     }
   }
 
+  setVisible(visible) {
+    this.group.visible = visible;
+  }
+
   applyTheme(isLightTheme, lightingPreset) {
     const tex = isLightTheme ? this.lightFloorTex : this.darkFloorTex;
     this.floorMat.map = tex.map;

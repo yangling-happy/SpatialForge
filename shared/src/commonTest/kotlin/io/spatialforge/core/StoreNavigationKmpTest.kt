@@ -5,6 +5,7 @@ import io.spatialforge.core.model.KitchenAuditStatus
 import io.spatialforge.core.model.LodTier
 import io.spatialforge.core.model.NavigationWaypoint
 import io.spatialforge.core.model.SceneManifest
+import io.spatialforge.core.model.SpatialPortalSlice
 import io.spatialforge.core.model.StoreMetadata
 import io.spatialforge.core.model.StoreNavigationRoute
 import io.spatialforge.core.model.UserPersonaMode
@@ -121,5 +122,33 @@ class StoreNavigationKmpTest {
         assertEquals(3, decoded.navigationRoute?.waypoints?.size)
         assertEquals(1, decoded.kitchenAudit.size)
         assertEquals(KitchenAuditStatus.VERIFIED, decoded.kitchenAudit.first().status)
+    }
+
+    @Test
+    fun testRealVideoPortalGraphSerialization() {
+        val manifest = SceneManifest(
+            sceneId = "real_sz_baozi",
+            sceneType = "real_video_portal",
+            title = "[实拍3D] 深圳城中村手工包子",
+            prompt = "Bilibili discontinuous video -> 3D portal slices",
+            portals = listOf(
+                SpatialPortalSlice(
+                    id = "portal_1",
+                    stepIndex = 1,
+                    label = "① 城中村消防通道入口",
+                    zone = "corridor",
+                    vlmLandmarks = listOf("消防通道", "握手楼"),
+                    hygieneScore = 95,
+                ),
+            ),
+        )
+        val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+        val decoded = json.decodeFromString(
+            SceneManifest.serializer(),
+            json.encodeToString(SceneManifest.serializer(), manifest),
+        )
+        assertEquals("real_video_portal", decoded.sceneType)
+        assertEquals(1, decoded.portals.size)
+        assertEquals(95, decoded.portals.first().hygieneScore)
     }
 }

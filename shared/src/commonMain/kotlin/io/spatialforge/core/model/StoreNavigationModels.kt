@@ -76,3 +76,22 @@ data class WalkthroughPose(
     val activeWaypoint: NavigationWaypoint,
     val remainingDistanceM: Double,
 )
+
+@Serializable
+data class SpatialPortalSlice(
+    val id: String,
+    @SerialName("step_index") val stepIndex: Int,
+    val label: String,
+    val zone: String = "corridor",
+    val instruction: String = "",
+    val summary: String = "",
+    @SerialName("source_frame_url") val sourceFrameUrl: String = "",
+    @SerialName("depth_map_url") val depthMapUrl: String = "",
+    @SerialName("vlm_landmarks") val vlmLandmarks: List<String> = emptyList(),
+    @SerialName("hygiene_score") val hygieneScore: Int = 95,
+    @SerialName("camera_position") val cameraPosition: Vec3 = Vec3(0.28, 1.42, 2.85),
+    @SerialName("camera_target") val cameraTarget: Vec3 = Vec3(0.0, 1.18, -0.35),
+    val lods: Map<LodTier, LodAsset> = emptyMap(),
+    @SerialName("num_input_frames") val numInputFrames: Int = 1,
+    @SerialName("camera_trajectory") val cameraTrajectory: List<List<Double>> = emptyList(),
+)

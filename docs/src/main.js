@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RendererCore } from './engine/RendererCore.js';
+import { RendererCore } from './engine/RendererCore.js?v=vggt5';
 import { resolveSpatialFocus } from './engine/SpatialFocus.js';
 import { ThemeManager } from './ui/ThemeManager.js';
 
@@ -7,9 +7,11 @@ const state = {
   workerUrl: localStorage.getItem('spatialforge_worker_url') || '',
   workerLive: false,
   catalog: [],
+  sceneGroup: 'real', // 'real' | 'synthetic'
   activeManifest: null,
+  activePortalIndex: 0,
   activePersona: 'rider', // 'rider' | 'consumer'
-  activeLod: 'mid',
+  activeLod: 'high',
   selectedObjectId: null,
   activeWaypointStep: null,
   activeAuditId: null,
@@ -27,6 +29,7 @@ const themeManager = new ThemeManager((isLight) => {
 const engine = new RendererCore(
   document.getElementById('viewport'),
   (objectId) => {
+    if (state.activeManifest?.scene_type === 'real_video_portal') return;
     const obj = state.activeManifest?.objects.find((o) => o.id === objectId);
     if (obj) selectAndFocusObject(obj);
   },
@@ -50,6 +53,10 @@ function showToast(msg) {
   el.classList.remove('hidden');
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => el.classList.add('hidden'), 4200);
+}
+
+function isRealPortalManifest(manifest) {
+  return manifest?.scene_type === 'real_video_portal' && Array.isArray(manifest?.portals) && manifest.portals.length > 0;
 }
 
 function updateWalkBanner(payload) {
@@ -87,13 +94,25 @@ function updateWalkButtonLabel() {
     : `Walk Route to Pickup ${code} (~${sec}s)`;
 }
 
+function filteredCatalog() {
+  const wantReal = state.sceneGroup === 'real';
+  const list = state.catalog.filter((s) =>
+    wantReal ? s.scene_type === 'real_video_portal' : s.scene_type !== 'real_video_portal',
+  );
+  return list.length > 0 ? list : state.catalog;
+}
+
 function renderScenePills() {
+  document.querySelectorAll('#scene-group-buttons .seg-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.group === state.sceneGroup);
+  });
+
   const wrap = document.getElementById('scene-pills');
   wrap.innerHTML = '';
-  for (const item of state.catalog) {
+  for (const item of filteredCatalog()) {
     const btn = document.createElement('button');
     btn.className = `pill ${state.activeManifest?.scene_id === item.scene_id ? 'active' : ''}`;
-    btn.textContent = item.title;
+    btn.textContent = item.title.replace(/^\[实拍3D\]\s*/, '');
     btn.onclick = () => loadSceneById(item.scene_id);
     wrap.appendChild(btn);
   }
@@ -146,6 +165,112 @@ function renderAuditList(manifest) {
     div.onclick = () => inspectAuditItem(item);
     list.appendChild(div);
   }
+}
+
+function renderPortalList(manifest) {
+  const list = document.getElementById('portal-list');
+  list.innerHTML = '';
+  const portals = manifest?.portals || [];
+  document.getElementById('portal-shots-pill').textContent = `${manifest.detected_shots || portals.length} shots → ${portals.length} 3D`;
+  const recModel = manifest.benchmark?.reconstruction_model || 'Meta VGGT-1B';
+  const recGpu = manifest.benchmark?.gpu || 'Colab GPU';
+  document.getElementById('portal-source-note').textContent =
+    `Bilibili ${manifest.upload_date || '2026'} · ${recModel} (${recGpu}) · 点击站点传送`;
+
+  portals.forEach((portal, idx) => {
+    const div = document.createElement('div');
+    div.className = `object-item ${state.activePortalIndex === idx ? 'selected' : ''}`;
+    const landmarksHtml = (portal.vlm_landmarks || [])
+      .slice(0, 3)
+      .map((l) => `<span class="landmark-chip">${l}</span>`)
+      .join('');
+    div.innerHTML = `
+      <div class="portal-card">
+        <img class="portal-thumb" src="${resolveAssetUrl(portal.source_frame_url)}" alt="${portal.label}" />
+        <div style="min-width:0;flex:1">
+          <div class="obj-name">${portal.label}<span class="audit-score-tag">${portal.hygiene_score}</span></div>
+          <div class="obj-meta">${portal.instruction}</div>
+          <div class="landmark-chips">${landmarksHtml}</div>
+        </div>
+      </div>
+    `;
+    div.onclick = () => selectPortalStation(idx);
+    list.appendChild(div);
+  });
+}
+
+async function selectPortalStation(index = 0) {
+  const manifest = state.activeManifest;
+  if (!isRealPortalManifest(manifest)) return;
+  const clamped = Math.max(0, Math.min(manifest.portals.length - 1, index));
+  state.activePortalIndex = clamped;
+  const portal = manifest.portals[clamped];
+
+  renderPortalList(manifest);
+  const metrics = await engine.loadPortalSlice(manifest, portal, state.activeLod, resolveAssetUrl);
+  updateTelemetryCards(metrics, manifest);
+
+  // Update floating navigation banner with real portal step guidance
+  const banner = document.getElementById('walk-banner');
+  banner.classList.remove('hidden');
+  document.getElementById('walk-step-pill').textContent = `PORTAL ${portal.step_index}/${manifest.portals.length}`;
+  document.getElementById('walk-instruction').textContent = `${portal.label} · ${portal.instruction}`;
+  const isVggt = Boolean(portal.camera_trajectory && portal.camera_trajectory.length >= 2);
+  document.getElementById('walk-remaining').textContent = isVggt
+    ? `${portal.num_input_frames || 8}f VGGT · ${portal.depth_inference_ms || 0}ms`
+    : `${portal.depth_inference_ms || 120}ms Depth`;
+
+  const lod = portal.lods[state.activeLod] || portal.lods.high;
+  const geomLine = isVggt
+    ? `VGGT-1B fused <code>${(lod.triangles || 0).toLocaleString()}</code> tris (${portal.fused_views || 3}/${portal.num_input_frames || 8} views, culled ${(portal.culled_flying_triangles || 0).toLocaleString()}) · ${(lod.size_bytes / 1024).toFixed(0)} KB`
+    : `Culled <code>${(portal.culled_flying_triangles || 0).toLocaleString()}</code> flying tris · ${(lod.size_bytes / 1024).toFixed(1)} KB`;
+  const depthCaption = isVggt ? 'VGGT-1B 多视角深度' : 'Depth-Anything-V2';
+  document.getElementById('inspector-body').innerHTML = `
+    <strong>${portal.label} · ${portal.hygiene_score}/100</strong><br/>
+    ${portal.summary}<br/>
+    ${geomLine}
+    <div class="portal-preview-pair">
+      <figure>
+        <img src="${resolveAssetUrl(portal.source_frame_url)}" alt="Real RGB Frame" />
+        <figcaption>实拍原帧 (脱敏)</figcaption>
+      </figure>
+      <figure>
+        <img src="${resolveAssetUrl(portal.depth_map_url)}" alt="${depthCaption}" />
+        <figcaption>${depthCaption}</figcaption>
+      </figure>
+    </div>
+  `;
+
+  const dlBtn = document.getElementById('btn-download-glb');
+  dlBtn.disabled = false;
+  dlBtn.onclick = () => {
+    const a = document.createElement('a');
+    a.href = resolveAssetUrl(lod.url);
+    a.download = `${manifest.scene_id}_${portal.id}_${state.activeLod}.glb`;
+    a.click();
+  };
+}
+
+function updateTelemetryCards(metrics, manifest) {
+  document.getElementById('m-triangles').textContent = metrics.totalTris.toLocaleString();
+  document.getElementById('m-bytes').textContent = `${(metrics.totalBytes / 1024).toFixed(1)} KB`;
+  document.getElementById('m-savings').textContent = `${metrics.savingsPct}%`;
+  document.getElementById('m-load-ms').textContent = `${metrics.loadMs} ms`;
+  document.getElementById('m-cache-hit').textContent = `${metrics.cacheHitPct}%`;
+  document.getElementById('m-collisions').textContent = `${manifest.benchmark?.collisions_after_solver ?? 0}`;
+
+  const policyNotes = {
+    high: isRealPortalManifest(manifest)
+      ? 'Colab VGGT-1B Multi-View Mesh Fusion · 3-view textured 3D & camera path.'
+      : 'Consumer Open-Kitchen Mode · Full 1K–2K PBR inspection detail.',
+    mid: isRealPortalManifest(manifest)
+      ? 'Rider 4G/5G Balanced · 96px grid + 512px texture VGGT-1B fusion.'
+      : 'Rider 4G/5G Balanced · Meshopt + Draco + 512px WebP.',
+    low: isRealPortalManifest(manifest)
+      ? 'Rider B1/B2 Weak Signal · Ultra-fast lightweight VGGT-1B mesh.'
+      : 'Rider B1/B2 Weak Signal · Ultra-fast cellular streaming.',
+  };
+  document.getElementById('lod-policy-note').textContent = policyNotes[state.activeLod];
 }
 
 function focusWaypoint(wp) {
@@ -245,6 +370,14 @@ function handlePinClick(kind, payload) {
   else if (kind === 'audit') inspectAuditItem(payload);
 }
 
+function syncLeftPaneVisibility(manifest) {
+  const realPortal = isRealPortalManifest(manifest);
+  document.getElementById('persona-buttons').classList.toggle('hidden', realPortal);
+  document.getElementById('portal-pane').classList.toggle('hidden', !realPortal);
+  document.getElementById('rider-pane').classList.toggle('hidden', realPortal || state.activePersona !== 'rider');
+  document.getElementById('consumer-pane').classList.toggle('hidden', realPortal || state.activePersona !== 'consumer');
+}
+
 async function setPersona(persona, autoSwitchLod = true) {
   stopWalkthrough();
   updateWalkBanner(null);
@@ -253,13 +386,12 @@ async function setPersona(persona, autoSwitchLod = true) {
   document.querySelectorAll('#persona-buttons .seg-btn').forEach((b) => {
     b.classList.toggle('active', b.dataset.persona === persona);
   });
-  document.getElementById('rider-pane').classList.toggle('hidden', persona !== 'rider');
-  document.getElementById('consumer-pane').classList.toggle('hidden', persona !== 'consumer');
+  syncLeftPaneVisibility(state.activeManifest);
 
   const recommendedLod = persona === 'rider' ? 'mid' : 'high';
   if (autoSwitchLod && state.activeManifest && state.activeLod !== recommendedLod) {
     await renderManifest(state.activeManifest, recommendedLod);
-  } else if (state.activeManifest) {
+  } else if (state.activeManifest && !isRealPortalManifest(state.activeManifest)) {
     engine.setStoreOverlays(state.activeManifest, persona, handlePinClick);
   }
 
@@ -267,6 +399,15 @@ async function setPersona(persona, autoSwitchLod = true) {
     showToast('Rider Mode · 3D Floor Route active · Mid/Low LOD saves cellular data in B1/B2 malls.');
   } else {
     showToast('Consumer Mode · High LOD active · Inspect verified transparent kitchen zones.');
+  }
+}
+
+async function setSceneGroup(group) {
+  state.sceneGroup = group;
+  renderScenePills();
+  const list = filteredCatalog();
+  if (list.length > 0) {
+    await loadSceneById(list[0].scene_id);
   }
 }
 
@@ -281,26 +422,19 @@ async function renderManifest(manifest, lodTier = state.activeLod) {
     b.classList.toggle('active', b.dataset.lighting === manifest.lighting);
   });
 
-  const metrics = await engine.loadSceneManifest(manifest, lodTier, resolveAssetUrl);
-
-  document.getElementById('m-triangles').textContent = metrics.totalTris.toLocaleString();
-  document.getElementById('m-bytes').textContent = `${(metrics.totalBytes / 1024).toFixed(1)} KB`;
-  document.getElementById('m-savings').textContent = `${metrics.savingsPct}%`;
-  document.getElementById('m-load-ms').textContent = `${metrics.loadMs} ms`;
-  document.getElementById('m-cache-hit').textContent = `${metrics.cacheHitPct}%`;
-  document.getElementById('m-collisions').textContent = `${manifest.benchmark?.collisions_after_solver ?? 0}`;
-
-  const policyNotes = {
-    high: 'Consumer Open-Kitchen Mode · Full 1K–2K PBR inspection detail.',
-    mid: 'Rider 4G/5G Balanced · Meshopt + Draco + 512px WebP (~71% smaller).',
-    low: 'Rider B1/B2 Weak Signal · Ultra-fast <380KB map (-88% payload).',
-  };
-  document.getElementById('lod-policy-note').textContent = policyNotes[lodTier];
-
   renderStoreCard(manifest);
+  syncLeftPaneVisibility(manifest);
+  renderScenePills();
+
+  if (isRealPortalManifest(manifest)) {
+    await selectPortalStation(state.activePortalIndex || 0);
+    return;
+  }
+
+  const metrics = await engine.loadSceneManifest(manifest, lodTier, resolveAssetUrl);
+  updateTelemetryCards(metrics, manifest);
   renderWaypointList(manifest);
   renderAuditList(manifest);
-  renderScenePills();
   engine.setStoreOverlays(manifest, state.activePersona, handlePinClick);
 }
 
@@ -310,19 +444,26 @@ async function loadSceneById(sceneId) {
   state.selectedObjectId = null;
   state.activeWaypointStep = null;
   state.activeAuditId = null;
+  state.activePortalIndex = 0;
   document.getElementById('inspector-body').innerHTML =
-    'Click a 3D pin, waypoint, or store fixture to inspect geometry & hygiene details.';
+    'Click a 3D pin, portal station, or store fixture to inspect geometry & hygiene details.';
   document.getElementById('btn-download-glb').disabled = true;
-  engine.resetCamera(520);
 
   const entry = state.catalog.find((s) => s.scene_id === sceneId);
+  if (entry) {
+    state.sceneGroup = entry.scene_type === 'real_video_portal' ? 'real' : 'synthetic';
+  }
   let url = entry?.manifest_url ? `./${entry.manifest_url}` : `./scenes/${sceneId}/scene.json`;
   if (state.workerLive && state.workerUrl) {
     url = `${state.workerUrl.replace(/\/$/, '')}/api/v1/scenes/${sceneId}`;
   }
   const resp = await fetch(url);
   const manifest = await resp.json();
-  await renderManifest(manifest, state.activeLod);
+  if (!isRealPortalManifest(manifest)) {
+    engine.resetCamera(520);
+  }
+  const defaultLod = isRealPortalManifest(manifest) ? 'high' : state.activeLod;
+  await renderManifest(manifest, defaultLod);
 }
 
 async function probeWorker(url, silent = false) {
@@ -367,16 +508,20 @@ async function bootstrapCatalog() {
     const data = await resp.json();
     state.catalog = data.scenes || [];
   }
+  // Default to Real-Video 3D Portals if present, otherwise synthetic stores
+  const hasReal = state.catalog.some((s) => s.scene_type === 'real_video_portal');
+  state.sceneGroup = hasReal ? 'real' : 'synthetic';
   renderScenePills();
-  if (state.catalog.length > 0) {
-    await loadSceneById(state.catalog[0].scene_id);
+  const initialList = filteredCatalog();
+  if (initialList.length > 0) {
+    await loadSceneById(initialList[0].scene_id);
   }
 }
 
 async function runLiveGeneration(prompt) {
   if (!prompt.trim()) return;
   if (!state.workerLive || !state.workerUrl) {
-    showToast('Colab A100 Worker offline — open Capture to connect Colab GPU or use Locate.');
+    showToast('Colab GPU Worker offline — open Capture to connect Colab GPU or use Locate.');
     document.getElementById('worker-modal').classList.remove('hidden');
     return;
   }
@@ -412,12 +557,13 @@ async function runLiveGeneration(prompt) {
         if (ev.phase === 'ready' && ev.scene) {
           state.catalog.unshift({
             scene_id: ev.scene.scene_id,
+            scene_type: 'synthetic_store',
             title: ev.scene.title,
             prompt: ev.scene.prompt,
             lighting: ev.scene.lighting,
           });
           await renderManifest(ev.scene, state.activeLod);
-          showToast(`Reconstructed "${ev.scene.title}" on Colab A100.`);
+          showToast(`Reconstructed "${ev.scene.title}" on Colab GPU.`);
         }
       }
     }
@@ -427,6 +573,10 @@ async function runLiveGeneration(prompt) {
 }
 
 // --- Wire Controls ---
+document.querySelectorAll('#scene-group-buttons .seg-btn').forEach((btn) => {
+  btn.onclick = () => setSceneGroup(btn.dataset.group);
+});
+
 document.querySelectorAll('#persona-buttons .seg-btn').forEach((btn) => {
   btn.onclick = () => setPersona(btn.dataset.persona, true);
 });
@@ -493,6 +643,13 @@ window.addEventListener('keydown', (e) => {
 
 document.getElementById('btn-reset-cam').onclick = () => {
   stopWalkthrough();
+  if (isRealPortalManifest(state.activeManifest)) {
+    const portal = state.activeManifest.portals[state.activePortalIndex] || state.activeManifest.portals[0];
+    const cp = portal.camera_position;
+    const ct = portal.camera_target;
+    engine.animateCameraTo(new THREE.Vector3(cp.x, cp.y, cp.z), new THREE.Vector3(ct.x, ct.y, ct.z), 480);
+    return;
+  }
   updateWalkBanner(null);
   engine.resetCamera();
 };
@@ -507,9 +664,26 @@ document.getElementById('btn-toggle-tour').onclick = () => {
 document.getElementById('btn-focus').onclick = () => {
   const q = document.getElementById('command-input').value;
   if (!q.trim()) return;
-  // Also match open-kitchen audit items directly for natural queries like "看看后厨" / "取餐口在哪"
-  const audits = state.activeManifest?.kitchen_audit || [];
   const lower = q.toLowerCase();
+
+  if (isRealPortalManifest(state.activeManifest)) {
+    const idx = state.activeManifest.portals.findIndex(
+      (p) =>
+        p.label.toLowerCase().includes(lower) ||
+        p.summary.toLowerCase().includes(lower) ||
+        (p.vlm_landmarks || []).some((l) => l.toLowerCase().includes(lower)) ||
+        (lower.includes('后厨') && p.zone === 'kitchen') ||
+        (lower.includes('明厨') && p.zone === 'kitchen') ||
+        (lower.includes('取餐') && p.zone === 'pickup'),
+    );
+    if (idx >= 0) {
+      selectPortalStation(idx);
+      showToast(`Teleported to ${state.activeManifest.portals[idx].label}`);
+      return;
+    }
+  }
+
+  const audits = state.activeManifest?.kitchen_audit || [];
   const auditMatch = audits.find(
     (a) =>
       a.area_name.toLowerCase().includes(lower) ||
@@ -565,6 +739,16 @@ window.__SPATIALFORGE__ = {
   engine,
   themeManager,
   loadSceneById,
+  setSceneGroup,
+  selectPortal: selectPortalStation,
+  orbitPortal: (dx = 0.85, dy = 0.15, dz = 2.65) => {
+    const portal = state.activeManifest?.portals?.[state.activePortalIndex];
+    const ct = portal?.camera_target || { x: 0.0, y: 1.18, z: -0.35 };
+    engine.cameraAnim = null;
+    engine.camera.position.set(dx, 1.42 + dy, dz);
+    engine.controls.target.set(ct.x, ct.y, ct.z);
+    engine.controls.update();
+  },
   setPersona,
   setLod: (tier) => state.activeManifest && renderManifest(state.activeManifest, tier),
   setWalkProgress: (u) => {

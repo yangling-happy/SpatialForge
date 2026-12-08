@@ -35,7 +35,7 @@ jobs:
           import json
           from pathlib import Path
           catalog = json.loads(Path("docs/scenes/catalog.json").read_text())
-          assert len(catalog["scenes"]) == 3
+          assert len(catalog["scenes"]) >= 6
           for s in catalog["scenes"]:
               m = json.loads((Path("docs") / s["manifest_url"]).read_text())
               assert m["store_meta"]["pickup_window_code"]
