@@ -89,49 +89,50 @@
       }
     }
   },
-  "real_3d_portal_reconstruction": {
-    "device": "Google Colab Pro+ (Tesla T4)",
-    "depth_model": "facebook/VGGT-1B (Multi-View Textured Surface Fusion)",
-    "reconstruction_pipeline": "Shot Boundary Detection -> OpenCV Privacy Blur -> Meta VGGT-1B Multi-View 3D Fusion -> 3-Tier Voxel Surfel-Splat GLB",
+  "real_video_3d_architecture_abstraction": {
+    "pipeline": "Discontinuous Bilibili Video -> Shot Split + OpenCV Face Blur -> Colab GPU Qwen2.5-VL Spatial Blueprint -> Watertight 3A PBR Architectural 3D Twin + glTF-Transform Draco/WebP LOD",
     "stores": {
       "real_sz_baozi": {
-        "source_bvid": "",
+        "source_bvid": "BV1Vkk9zaEwy",
         "upload_date": "2026-12-07",
-        "gpu": "Tesla T4",
-        "reconstruction_model": "facebook/VGGT-1B (Multi-View Textured Surface Fusion)",
-        "portals_reconstructed": 3,
-        "high_surfels_total": 265197,
-        "low_surfels_total": 29771,
-        "high_kb_total": 5648.5,
-        "low_kb_total": 731.0,
-        "avg_vggt_ms": 3432.6,
-        "max_vram_gb": 9.14
+        "auto_shots_detected": 6,
+        "faces_blurred": 15,
+        "architectural_objects": 10,
+        "high_triangles": 74712,
+        "low_triangles": 12560,
+        "high_kb": 573.5,
+        "mid_kb": 291.5,
+        "low_kb": 145.3,
+        "low_size_reduction_pct": 74.7,
+        "hygiene_score": 95
       },
       "real_sh_mall": {
-        "source_bvid": "",
+        "source_bvid": "BV1F6kDzTE9n",
         "upload_date": "2026-12-07",
-        "gpu": "Tesla T4",
-        "reconstruction_model": "facebook/VGGT-1B (Multi-View Textured Surface Fusion)",
-        "portals_reconstructed": 3,
-        "high_surfels_total": 145897,
-        "low_surfels_total": 16391,
-        "high_kb_total": 3230.3,
-        "low_kb_total": 433.8,
-        "avg_vggt_ms": 1354.4,
-        "max_vram_gb": 8.0
+        "auto_shots_detected": 5,
+        "faces_blurred": 17,
+        "architectural_objects": 10,
+        "high_triangles": 1538,
+        "low_triangles": 946,
+        "high_kb": 239.3,
+        "mid_kb": 128.8,
+        "low_kb": 83.2,
+        "low_size_reduction_pct": 65.3,
+        "hygiene_score": 96
       },
       "real_bj_hutong": {
-        "source_bvid": "",
+        "source_bvid": "BV1tqCMzwE81",
         "upload_date": "2026-12-06",
-        "gpu": "Tesla T4",
-        "reconstruction_model": "facebook/VGGT-1B (Multi-View Textured Surface Fusion)",
-        "portals_reconstructed": 3,
-        "high_surfels_total": 138761,
-        "low_surfels_total": 15129,
-        "high_kb_total": 3193.8,
-        "low_kb_total": 427.6,
-        "avg_vggt_ms": 1372.7,
-        "max_vram_gb": 7.96
+        "auto_shots_detected": 3,
+        "faces_blurred": 10,
+        "architectural_objects": 10,
+        "high_triangles": 74502,
+        "low_triangles": 12702,
+        "high_kb": 583.7,
+        "mid_kb": 281.7,
+        "low_kb": 148.2,
+        "low_size_reduction_pct": 74.6,
+        "hygiene_score": 97
       }
     }
   }
