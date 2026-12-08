@@ -22,6 +22,7 @@ from fastapi.responses import StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from .asset_generator import Neural3DGenerator
+from .job_queue import GenerationJobStore
 from .mesh_optimizer import generate_lod_pyramid
 from .planner_agent import SpatialPlannerAgent
 from .schemas import (
@@ -67,6 +68,7 @@ def create_app(assets_dir: Path | None = None) -> FastAPI:
     )
 
     vram_manager = VramBudgetManager()
+    job_store = GenerationJobStore(root_dir / "_jobs.sqlite3")
     planner = SpatialPlannerAgent(
         model_id=os.environ.get("SPATIALFORGE_LLM_MODEL"),
         lora_adapter_path=os.environ.get("SPATIALFORGE_LORA_PATH"),
@@ -119,6 +121,13 @@ def create_app(assets_dir: Path | None = None) -> FastAPI:
             for s in scene_index.values()
         ]
         return {"scenes": items}
+
+    @app.get("/api/v1/jobs")
+    async def list_jobs() -> dict:
+        return {
+            "stats": job_store.summary_stats(),
+            "jobs": [j.to_dict() for j in job_store.list_recent(25)],
+        }
 
     @app.get("/api/v1/scenes/{scene_id}", response_model=SceneManifest)
     async def get_scene(scene_id: str) -> SceneManifest:
