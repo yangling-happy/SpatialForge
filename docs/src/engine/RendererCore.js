@@ -47,8 +47,8 @@ export class RendererCore {
     this.scene = new THREE.Scene();
 
     this.camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 70);
-    this.defaultCamPos = new THREE.Vector3(2.55, 1.56, 3.45);
-    this.defaultTarget = new THREE.Vector3(0.0, 0.72, -0.22);
+    this.defaultCamPos = new THREE.Vector3(2.85, 1.72, 3.85);
+    this.defaultTarget = new THREE.Vector3(0.0, 0.68, -0.22);
     this.camera.position.copy(this.defaultCamPos);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);

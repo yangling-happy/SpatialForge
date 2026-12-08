@@ -247,7 +247,8 @@ export class StoreOverlayEngine {
       }
       const sx = (this._projVec.x * 0.5 + 0.5) * width;
       const sy = (-this._projVec.y * 0.5 + 0.5) * height;
-      const inBounds = sx > 60 && sx < width - 60 && sy > 64 && sy < height - 64;
+      const sideMargin = width > 960 ? 305 : 64;
+      const inBounds = sx > sideMargin && sx < width - sideMargin && sy > 78 && sy < height - 88;
       pin.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
       pin.el.style.opacity = inBounds ? '1' : '0';
       pin.el.style.pointerEvents = inBounds ? 'auto' : 'none';
