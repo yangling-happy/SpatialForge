@@ -40,15 +40,19 @@ class MainActivity : ComponentActivity() {
         )
         store.bootstrap()
 
-        val cyberDark = darkColorScheme(
-            primary = Color(0xFF22D3EE),
-            secondary = Color(0xFFF472B6),
-            background = Color(0xFF090D16),
-            surface = Color(0xFF111827),
+        val studioMinimal = darkColorScheme(
+            primary = Color(0xFFFAFAFA),
+            onPrimary = Color(0xFF09090B),
+            secondary = Color(0xFFA1A1AA),
+            onSecondary = Color(0xFF09090B),
+            background = Color(0xFF09090B),
+            surface = Color(0xFF111113),
+            surfaceVariant = Color(0xFF18181B),
+            outline = Color(0xFF27272A),
         )
 
         setContent {
-            MaterialTheme(colorScheme = cyberDark) {
+            MaterialTheme(colorScheme = studioMinimal) {
                 SpatialForgeScreen(
                     store = store,
                     client = client,

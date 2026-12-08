@@ -168,9 +168,9 @@ fun SpatialForgeScreen(
                         text = modeText,
                         style = MaterialTheme.typography.labelSmall,
                         color = if (uiState.connectionMode == WorkerConnectionMode.LIVE_COLAB_GPU) {
-                            Color(0xFF34D399)
+                            Color(0xFF22C55E)
                         } else {
-                            Color(0xFF38BDF8)
+                            Color(0xFFA1A1AA)
                         },
                     )
                 }
@@ -215,7 +215,7 @@ fun SpatialForgeScreen(
 
             // Adaptive LOD Selector & Telemetry HUD
             Surface(
-                color = Color(0xCC111827),
+                color = Color(0xCC111113),
                 shape = RoundedCornerShape(12.dp),
             ) {
                 Column(modifier = Modifier.padding(10.dp)) {
@@ -256,7 +256,7 @@ fun SpatialForgeScreen(
                     Text(
                         text = "[${ev.phase.name}] ${ev.message}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFF22D3EE),
+                        color = Color(0xFFE4E4E7),
                     )
                     Spacer(Modifier.height(4.dp))
                     LinearProgressIndicator(
@@ -268,9 +268,9 @@ fun SpatialForgeScreen(
 
                 uiState.focusTarget?.let { focus ->
                     Text(
-                        text = "Focus -> ${focus.objectName} (${focus.explanation})",
+                        text = "Focused · ${focus.objectName}",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Color(0xFFF472B6),
+                        color = Color(0xFFA1A1AA),
                     )
                     Spacer(Modifier.height(4.dp))
                 }

@@ -25,14 +25,14 @@ struct ContentView: View {
                                 .foregroundColor(.white)
                             Text("● \(viewModel.statusLine)")
                                 .font(.caption2)
-                                .foregroundColor(viewModel.isWorkerLive ? .green : .cyan)
+                                .foregroundColor(viewModel.isWorkerLive ? .green : .secondary)
                         }
                         Spacer()
-                        Button(viewModel.arModeEnabled ? "3D Mode" : "AR Desk") {
+                        Button(viewModel.arModeEnabled ? "Studio" : "AR Desk") {
                             viewModel.arModeEnabled.toggle()
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(.pink)
+                        .tint(.primary)
 
                         Button("Colab") {
                             showColabSheet = true
@@ -52,10 +52,10 @@ struct ContentView: View {
                                 .padding(.vertical, 6)
                                 .background(
                                     viewModel.activeScene?.scene_id == entry.scene_id
-                                        ? Color.cyan.opacity(0.35)
-                                        : Color.white.opacity(0.10)
+                                        ? Color.white.opacity(0.18)
+                                        : Color.white.opacity(0.06)
                                 )
-                                .clipShape(Capsule())
+                                .clipShape(RoundedRectangle(cornerRadius: 8))
                                 .foregroundColor(.white)
                             }
                         }
@@ -90,18 +90,18 @@ struct ContentView: View {
                 // Bottom Spatial Focus Bar
                 VStack(alignment: .leading, spacing: 6) {
                     if let focus = viewModel.focusTarget {
-                        Text("Focused -> \(focus.objectName)")
+                        Text("Focused · \(focus.objectName)")
                             .font(.caption)
-                            .foregroundColor(.cyan)
+                            .foregroundColor(.secondary)
                     }
                     HStack(spacing: 8) {
-                        TextField("Focus object (e.g. 机械键盘 / bonsai)...", text: $queryText)
+                        TextField("Focus asset (e.g. 古董相机 / 战术头盔)...", text: $queryText)
                             .textFieldStyle(.roundedBorder)
                         Button("Focus") {
                             viewModel.focusObject(query: queryText)
                         }
                         .buttonStyle(.borderedProminent)
-                        .tint(.cyan)
+                        .tint(.primary)
                     }
                 }
                 .padding(12)
