@@ -5,97 +5,78 @@
 [English](README.md) · [简体中文](README.zh-CN.md) · **日本語**
 
 [![CI](https://img.shields.io/badge/CI-Python%20%7C%20Go%20%7C%20KMP%20%7C%20Web-18181b?style=flat-square)](.github/workflows/ci.yml)
-[![Colab Pro+ A100](https://img.shields.io/badge/Colab%20Pro%2B-A100%20追加API費用ゼロ-18181b?style=flat-square)](docs/COLAB_PLAYBOOK.md)
-[![Go Edge Gateway](https://img.shields.io/badge/Go%20Edge%20Gateway-SSE%20%2B%20Fallback-18181b?style=flat-square)](gateway-go/)
-[![KMP Core](https://img.shields.io/badge/Kotlin%20Multiplatform-Android%20%7C%20iOS%20%7C%20JVM%20%7C%20JS-18181b?style=flat-square)](shared/)
+[![Colab Pro+ GPU](https://img.shields.io/badge/Colab%20Pro%2B-L4%2FA100%20実機検証済み-18181b?style=flat-square)](docs/COLAB_PLAYBOOK.md)
+[![Go Edge Gateway](https://img.shields.io/badge/Go%20Gateway-6.6MB%20Binary-18181b?style=flat-square)](gateway-go/)
+[![KMP Core](https://img.shields.io/badge/KMP-Android%20%7C%20iOS%20%7C%20JVM%20%7C%20JS-18181b?style=flat-square)](shared/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-18181b?style=flat-square)](LICENSE)
 
-<h3>45秒のスマホ店舗動画から実写3D店舗マップを構築：<br/>配達員向け「ラスト100m屋内ナビ」＆消費者向け「オープンキッチン3D衛生確認」</h3>
-
 </div>
 
----
-
-## プロダクト利用フロー（ユーザー視点デモ）
-
-> **エンドツーエンド体験**：① 店舗・配達員がスマホで45秒の動線動画を撮影しプライバシー保護処理してアップロード → ② 配達員は **Rider モード**（地下 B1/B2 弱電波でも `MID/LOW` LOD で通信量を **71%〜88.9% 削減**）で **3D床面ルート** を目線高さ 1.55m で確認し専用受取棚へ直行 → ③ 消費者は **Consumer モード**（`HIGH` LOD）で **3Dオープンキッチン衛生監査ピン**（Aランク・98点）を自在に確認 → ④ Apple / Vercel 調のダーク・ライト極簡 UI を Web / Android / iOS で共通提供。
-
-<div align="center">
-  <img src="docs/media/product-user-flow.gif" alt="SpatialForge プロダクト利用フロー" width="94%"/>
-  <br/>
-  <sub>
-    <strong>編集済み 1280×800 H.264 デモ動画（25.7秒・30 FPS）：</strong>
-    <a href="docs/media/spatialforge-demo.mp4">再生 / ダウンロード <code>docs/media/spatialforge-demo.mp4</code></a>
-  </sub>
-</div>
+**SpatialForge** は、スマホの店舗動画から軽量な **3D実写店舗マップ** を構築するエッジ＆クラウド協調エンジンです。地下商業施設や密集路地での **配達員ラスト100m案内** と、消費者の **オープンキッチン3D衛生確認** を、**Google Colab Pro+（追加API費ゼロ）＋ Go エッジゲートウェイ ＋ Kotlin Multiplatform** で実現します。
 
 ---
 
-## 解決する現場の課題（エッジ＆クラウド協調）
+## 実写動画検証ケース（2025–2026 実拍映像 · Colab Pro+ GPU 実測）
 
-| 現場の課題 | 従来の2D地図・静止画の限界 | SpatialForge のエッジ＆クラウド解決策 |
-| :--- | :--- | :--- |
-| **地下商業施設（B1/B2）でのラスト100m迷子** | 2D平面図ではエスカレーター出口や配達員専用受取口が直感的に分からず、ランチピークの弱電波環境で1件あたり3〜5分ロスが発生。 | **エッジ側最適化**：KMP `RouteWalkthroughEngine` が `LOW/MID` LOD（最小 **355 KB・88.9%軽量化**）を選択し、1.55m 一人称視点で専用受取棚 `A04` / `B12` / `C02` まで3D誘導。 |
-| **デリバリー注文時の厨房衛生への不安** | 宣材写真は最新性が保証できず、ライブカメラは低画質・高帯域で空間全体が把握しにくい。 | **クラウドVLM＋3D監査**：Colab Pro+ A100 上で `Qwen2.5-VL` が顔ぼかし済みキーフレームを自動評価し、`304ステンレス調理台` や `4°C冷蔵管理` の監査ピンを3D空間に配置。 |
-| **3D構築コストと常時GPUサーバー費** | 商用3D APIや常時稼働GPUサーバーは月額コストが高く、ピーク外の遊休負荷が大きい。 | **Colab A100＋Goエッジゲートウェイ**：1店舗あたり約 **5.5 コンピューティングユニット（追加API費用ゼロ）** で事前ベイクし、ピーク時は6.6 MBの単体 **Goゲートウェイ** で高速配信＆自動フォールバック。 |
-
----
-
-## 実機 3D 店舗ギャラリー（実ブラウザ検証済み・エラー 0 件）
+以下 5 本の実拍動画で `video_ingest.py`（適応ブレ除去＋OpenCV顔ぼかし）および **Colab Pro+ NVIDIA L4 GPU** 上の `Qwen2.5-VL-7B-Instruct`・`COLMAP SfM` を実測検証済みです（生データ：[`benchmarks/real_video_cases.json`](benchmarks/real_video_cases.json)）。
 
 <table>
   <tr>
     <td width="50%">
-      <img src="docs/media/store-02-rider-route.png" alt="B1 スペシャルティコーヒー 3D床面ルート"/>
-      <br/><sub><strong>B1 Specialty Coffee Bar（Rider モード・MID LOD・98 FPS）</strong><br/>B1エスカレーターから受取棚 A04 までの3D床面ルートと番号付き空間ピン（通信量 -71.5%）。</sub>
+      <img src="docs/media/real_cases/case1-sz-baozi.gif" alt="深セン城中村 手作り肉まん店（2026-12-07）" width="240"/>
+      <br/><strong>Case 1 · 深セン城中村オープンキッチン</strong>（<a href="docs/media/real_cases/case1-sz-baozi.mp4">MP4</a> · <a href="https://www.bilibili.com/video/BV1Vkk9zaEwy">Bilibili 2026-12-07</a>）
+      <br/><sub>70フレーム→ブレ除去21→36採用・<strong>顔15件マスク</strong>・Qwen2.5-VL（17.0s）が衛生評価 <strong>95/100</strong> と3ステップ誘導を生成。</sub>
     </td>
     <td width="50%">
-      <img src="docs/media/store-03-rider-walkthrough.png" alt="配達員一人称ウォークスルー"/>
-      <br/><sub><strong>1.55m 一人称ウォークスルー（STEP 4/5・残り 5.5m）</strong><br/>Catmull-Rom 補間による自然な歩行視点と上部ステップ案内バナー。</sub>
+      <img src="docs/media/real_cases/case2-sh-underground-mall.gif" alt="上海 地下商店街（2026-12-07）" width="100%"/>
+      <br/><strong>Case 2 · 上海 華盛街 地下商店街</strong>（<a href="docs/media/real_cases/case2-sh-underground-mall.mp4">MP4</a> · <a href="https://www.bilibili.com/video/BV1F6kDzTE9n">Bilibili 2026-12-07</a>）
+      <br/><sub>71フレーム→ブレ除去21→36採用・<strong>顔17件マスク</strong>・Qwen2.5-VL（10.4s）が <code>人民広場駅7番出口</code> 等の地下誘導を抽出。</sub>
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <img src="docs/media/store-04-consumer-kitchen.png" alt="オープンキッチン 3D 衛生監査"/>
-      <br/><sub><strong>Consumer オープンキッチン3D監査（HIGH LOD・120 FPS）</strong><br/>認証済み監査ピン（Aランク・98/100）をクリックし、304ステンレス調理台を近接確認。</sub>
+      <img src="docs/media/real_cases/case3-bj-hutong-coffee.gif" alt="北京 胡同カフェ（2026-12-06）" width="100%"/>
+      <br/><strong>Case 3 · 北京 姚江胡同カフェ</strong>（<a href="docs/media/real_cases/case3-bj-hutong-coffee.mp4">MP4</a> · <a href="https://www.bilibili.com/video/BV1tqCMzwE81">Bilibili 2026-12-06</a>）
+      <br/><sub>70フレーム→ブレ除去21→36採用・<strong>顔10件マスク</strong>・Qwen2.5-VL（17.1s）が胡同入口と赤色案内板をランドマーク化。</sub>
     </td>
     <td width="50%">
-      <img src="docs/media/store-06-bakery-light.png" alt="クラフトベーカリー ライトテーマ"/>
-      <br/><sub><strong>Artisan Craft Bakery（Light Gallery テーマ・113 FPS）</strong><br/>32-bit HDRI＋AgX トーンマッピングと Apple/Vercel 調のミニマル UI、AABB干渉ゼロ。</sub>
+      <img src="docs/media/real_cases/case4-urban-alley.gif" alt="密集路地ウォークスルー" width="240"/>
+      <br/><strong>Case 4 · GPS劣化 密集路地</strong>（<a href="docs/media/real_cases/case4-urban-alley.mp4">MP4</a> · <code>HumynLabs/Street-videos</code>）
+      <br/><sub>71フレーム→ブレ除去21→50採用・<strong>顔163件マスク</strong>・COLMAP SfM（207s）で <strong>541個の3D点群</strong> を再構築（誤差0.74px）。</sub>
     </td>
   </tr>
 </table>
 
----
-
-## Google Colab Pro+ A100 パイプライン＆実測ベンチマーク
-
-[`colab/`](colab/) の4本のノートブックで動画抽出・3DGS再構築・`Qwen2.5-VL` 衛生監査・Spatial-LLM 微調整（QLoRA + DPO + GGUF）・Go ゲートウェイ連携まで一気通貫で実行できます（詳細は [`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md)）。
-
 <div align="center">
-  <img src="docs/media/benchmark-lod.svg" alt="3階層 LOD ピラミッド実測ベンチマーク" width="90%"/>
+  <img src="docs/media/real_cases/case4-4k-storefront-colmap.png" alt="4K 商店街 COLMAP 3D 再構築" width="96%"/>
+  <br/><sub><strong>Case 5 · 4K 商店街連続実拍：</strong>COLMAP Exhaustive SfM（<code>16/35</code> カメラ登録・再投影誤差 <code>0.0054px</code>）＋ Qwen2.5-VL 看板認識（<code>SOL COFFEE</code>）。</sub>
 </div>
 
-| 実写3D店舗マップ | フロア・受取口 | 衛生ランク | HIGH（消費者監査） | MID（配達員 4G/5G） | LOW（B1/B2 弱電波） | 衝突解決 |
+---
+
+## インタラクティブ 3D 店舗マップデモ
+
+<div align="center">
+  <img src="docs/media/product-user-flow.gif" alt="SpatialForge 利用フロー" width="92%"/>
+  <br/><sub><strong>編集済み 1280×800 H.264 デモ動画（25.7s）：</strong><a href="docs/media/spatialforge-demo.mp4"><code>docs/media/spatialforge-demo.mp4</code></a></sub>
+</div>
+
+| 3D 店舗シーン（検証済み `.glb` 114個） | フロア・受取口 | 衛生評価 | HIGH（消費者） | MID（配達員 4G/5G） | LOW（地下弱電波） | 干渉 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **B1 Specialty Coffee Bar** | `B1-W14` · `A04` | **A · 98** | 3,210.6 KB (119K tris) | 915.9 KB (**-71.5%**) | 357.8 KB (**-88.9%**) | `3 → 0` |
-| **Tower B2 Open-Kitchen Bistro** | `B2-08` · `B12` | **A · 97** | 3,136.9 KB (133K tris) | 973.6 KB (**-69.0%**) | 379.6 KB (**-87.9%**) | `1 → 0` |
-| **Artisan Craft Bakery** | `1F-03` · `C02` | **A · 99** | 3,058.8 KB (126K tris) | 886.7 KB (**-71.0%**) | 355.0 KB (**-88.4%**) | `3 → 0` |
+| **B1 Specialty Coffee Bar** | `B1-W14 · A04` | **A · 98** | 3,211 KB | 916 KB (**-71.5%**) | 358 KB (**-88.9%**) | `3 → 0` |
+| **Tower B2 Open-Kitchen Bistro** | `B2-08 · B12` | **A · 97** | 3,137 KB | 974 KB (**-69.0%**) | 380 KB (**-87.9%**) | `1 → 0` |
+| **Artisan Craft Bakery** | `1F-03 · C02` | **A · 99** | 3,059 KB | 887 KB (**-71.0%**) | 355 KB (**-88.4%**) | `3 → 0` |
 
 ---
 
-## ワンコマンド起動（ローカル GPU 不要）
+## クイックスタート＆構成
+
+構成・API仕様は [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)、Colab 実行手順は [`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) を参照してください。
 
 ```bash
-# Go エッジゲートウェイ単体バイナリで3D店舗UI＆APIを即座に起動
-./dist/spatialforge-gateway --addr :8080 --docs ./docs --rps 120 --burst 240
-# ブラウザで http://127.0.0.1:8080 を開く
+make run                                            # Go ゲートウェイ＋3D店舗UI起動（GPU不要）
+make ingest VIDEO=path/to/store.mp4 OUT=tmp/out     # 実写動画のブレ除去＆顔ぼかし抽出
+make verify                                         # Python / Go / KMP / Android / iOS / Web 一括検証
 ```
 
-GitHub Pages 公開用ワークフロー（[`.github/workflows/pages.yml`](.github/workflows/pages.yml)）は事前検証済みです。リポジトリを Private から Public へ切り替えた後、Actions から手動実行するだけで静的公開できます。
-
----
-
-## ライセンス
-
-MIT License — [LICENSE](LICENSE) を参照。開発：[`yangling-happy`](https://github.com/yangling-happy/SpatialForge)。
+MIT License — [`yangling-happy`](https://github.com/yangling-happy/SpatialForge)
