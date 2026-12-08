@@ -51,6 +51,20 @@ jobs:
       - name: Run KMP shared core JVM tests & JS compilation
         run: ./gradlew :shared:jvmTest :shared:compileKotlinJs --no-daemon
 
+  go-edge-gateway:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+      - name: Run Go vet & race-checked test suite
+        working-directory: gateway-go
+        run: |
+          go vet ./...
+          go test -v -race ./...
+          go build ./cmd/spatialforge-gateway
+
   web-showcase-check:
     runs-on: ubuntu-latest
     steps:

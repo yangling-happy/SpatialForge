@@ -1,0 +1,152 @@
+package server_test
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/yangling-happy/SpatialForge/gateway-go/internal/registry"
+	"github.com/yangling-happy/SpatialForge/gateway-go/internal/server"
+)
+
+func setupTestDocs(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	scenesDir := filepath.Join(dir, "scenes", "milanese_atelier")
+	if err := os.MkdirAll(scenesDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	_ = os.WriteFile(filepath.Join(dir, "scenes", "catalog.json"),
+		[]byte(`{"scenes":[{"scene_id":"milanese_atelier","title":"Milanese Design Atelier"}]}`), 0o644)
+	_ = os.WriteFile(filepath.Join(scenesDir, "scene.json"),
+		[]byte(`{"scene_id":"milanese_atelier","title":"Milanese Design Atelier","objects":[]}`), 0o644)
+	return dir
+}
+
+func TestOfflineFallbackAndMetrics(t *testing.T) {
+	docs := setupTestDocs(t)
+	reg := registry.New(2, time.Second)
+	gw := server.New(server.Config{DocsDir: docs, RateLimitRPS: 50, RateLimitBurst: 50}, reg)
+
+	// 1. Health reports offline-showcase when no worker is registered
+	req := httptest.NewRequest(http.MethodGet, "/healthz", nil)
+	rec := httptest.NewRecorder()
+	gw.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200, got %d", rec.Code)
+	}
+	if !strings.Contains(rec.Body.String(), `"offline-showcase"`) {
+		t.Fatalf("expected offline-showcase mode, got %s", rec.Body.String())
+	}
+
+	// 2. Scenes endpoint gracefully serves pre-baked catalog.json
+	req = httptest.NewRequest(http.MethodGet, "/api/v1/scenes", nil)
+	rec = httptest.NewRecorder()
+	gw.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK || rec.Header().Get("X-SpatialForge-Source") != "offline-fallback" {
+		t.Fatalf("expected offline fallback 200, got %d (%s)", rec.Code, rec.Header().Get("X-SpatialForge-Source"))
+	}
+
+	// 3. Generate returns structured offline SSE event when no worker is available
+	req = httptest.NewRequest(http.MethodPost, "/api/v1/generate", strings.NewReader(`{"prompt":"test"}`))
+	rec = httptest.NewRecorder()
+	gw.Handler().ServeHTTP(rec, req)
+	if rec.Code != http.StatusServiceUnavailable || !strings.Contains(rec.Body.String(), "data: ") {
+		t.Fatalf("expected offline SSE notice, got %d %s", rec.Code, rec.Body.String())
+	}
+
+	// 4. Prometheus /metrics reports counters
+	req = httptest.NewRequest(http.MethodGet, "/metrics", nil)
+	rec = httptest.NewRecorder()
+	gw.Handler().ServeHTTP(rec, req)
+	if !strings.Contains(rec.Body.String(), "spatialforge_fallback_serves_total 2") {
+		t.Fatalf("unexpected metrics output:\n%s", rec.Body.String())
+	}
+}
+
+func TestLiveColabWorkerRegistrationSSEProxyAndCircuitBreaker(t *testing.T) {
+	// Mock Colab Pro+ Python Worker
+	mockColab := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/health":
+			w.Header().Set("Content-Type", "application/json")
+			_, _ = w.Write([]byte(`{"status":"ok","hardware":{"device_name":"NVIDIA A100-SXM4-40GB","total_vram_gb":40.0}}`))
+		case "/api/v1/generate":
+			w.Header().Set("Content-Type", "text/event-stream")
+			flusher, _ := w.(http.Flusher)
+			fmt.Fprint(w, "event: planning\ndata: {\"phase\":\"planning\",\"progress\":0.2,\"message\":\"Planning\"}\n\n")
+			if flusher != nil {
+				flusher.Flush()
+			}
+			fmt.Fprint(w, "event: ready\ndata: {\"phase\":\"ready\",\"progress\":1.0,\"message\":\"Done\"}\n\n")
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer mockColab.Close()
+
+	docs := setupTestDocs(t)
+	reg := registry.New(2, time.Second)
+	gw := server.New(server.Config{DocsDir: docs, RateLimitRPS: 50, RateLimitBurst: 50}, reg)
+
+	// Register worker via internal HTTP endpoint
+	regBody, _ := json.Marshal(map[string]any{
+		"worker_id": "colab-a100-01",
+		"base_url":  mockColab.URL,
+		"gpu_name":  "NVIDIA A100",
+		"vram_gb":   40.0,
+	})
+	rec := httptest.NewRecorder()
+	gw.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/internal/workers/register", bytes.NewReader(regBody)))
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("expected 201 on worker registration, got %d", rec.Code)
+	}
+
+	// Probe health updates hardware info
+	reg.ProbeAll(context.Background())
+	wNode := reg.SelectHealthy()
+	if wNode == nil || !strings.Contains(wNode.GPUName, "A100-SXM4-40GB") {
+		t.Fatalf("expected updated A100 GPU info, got %+v", wNode)
+	}
+
+	// Stream SSE through Go proxy
+	rec = httptest.NewRecorder()
+	gw.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/generate", strings.NewReader(`{"prompt":"studio"}`)))
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"phase":"ready"`) {
+		t.Fatalf("expected proxied SSE stream, got %d: %s", rec.Code, rec.Body.String())
+	}
+
+	// Trigger circuit breaker by recording failures
+	reg.RecordFailure("colab-a100-01")
+	reg.RecordFailure("colab-a100-01")
+	if reg.SelectHealthy() != nil {
+		t.Fatal("expected circuit breaker to open after 2 consecutive failures")
+	}
+}
+
+func TestTokenBucketRateLimiter(t *testing.T) {
+	docs := setupTestDocs(t)
+	reg := registry.New(2, time.Second)
+	gw := server.New(server.Config{DocsDir: docs, RateLimitRPS: 1, RateLimitBurst: 2}, reg)
+
+	for i := 0; i < 2; i++ {
+		rec := httptest.NewRecorder()
+		gw.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/healthz", nil))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("burst request %d expected 200, got %d", i, rec.Code)
+		}
+	}
+	rec := httptest.NewRecorder()
+	gw.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/healthz", nil))
+	if rec.Code != http.StatusTooManyRequests {
+		t.Fatalf("expected 429 after burst exhausted, got %d", rec.Code)
+	}
+}
