@@ -57,7 +57,7 @@ export class RendererCore {
     this.controls.target.copy(this.defaultTarget);
     this.controls.maxPolarAngle = Math.PI * 0.49;
     this.controls.minDistance = 0.55;
-    this.controls.maxDistance = 8.5;
+    this.controls.maxDistance = 26.0;
 
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
@@ -82,10 +82,23 @@ export class RendererCore {
 
     this.sceneGroup = new THREE.Group();
     this.scene.add(this.sceneGroup);
-    this.portalGrid = new THREE.GridHelper(12, 28, 0x3b4252, 0x20242c);
-    this.portalGrid.position.y = -0.02;
+    this.portalGrid = new THREE.GridHelper(18, 36, 0x3b4252, 0x20242c);
+    this.portalGrid.position.y = -0.015;
     this.portalGrid.visible = false;
     this.scene.add(this.portalGrid);
+
+    // Sleek matte shadow-catching architectural diorama ground stage for outdoor real-video 3D buildings
+    this.dioramaFloorMat = new THREE.MeshStandardMaterial({
+      color: 0x101216,
+      roughness: 0.92,
+      metalness: 0.04,
+    });
+    this.dioramaFloor = new THREE.Mesh(new THREE.PlaneGeometry(54, 54), this.dioramaFloorMat);
+    this.dioramaFloor.rotation.x = -Math.PI / 2;
+    this.dioramaFloor.position.y = -0.025;
+    this.dioramaFloor.receiveShadow = true;
+    this.dioramaFloor.visible = false;
+    this.scene.add(this.dioramaFloor);
 
     const dracoLoader = new DRACOLoader();
     dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/');
@@ -132,7 +145,20 @@ export class RendererCore {
     this.isLightTheme = isLightTheme;
     this.architecture.applyTheme(isLightTheme, presetName);
     this.storeOverlay.syncTheme(isLightTheme);
+    if (this.dioramaFloorMat) {
+      this.dioramaFloorMat.color.setHex(isLightTheme ? 0xe7eaf0 : 0x101216);
+    }
+    if (this.dioramaFloor?.visible) {
+      const gridColor = isLightTheme ? 0xcfd5df : 0x252a34;
+      const gm = this.portalGrid.material;
+      if (Array.isArray(gm)) gm.forEach((m) => m.color.setHex(gridColor));
+      else if (gm) gm.color.setHex(gridColor);
+    }
     await this.envRig.applyPreset(presetName, isLightTheme);
+    if (this.dioramaFloor?.visible) {
+      this.scene.background = new THREE.Color(isLightTheme ? 0xeef1f5 : 0x0d0f13);
+      this.scene.fog = new THREE.FogExp2(isLightTheme ? 0xeef1f5 : 0x0d0f13, 0.024);
+    }
     if (this.highlightBox) {
       this.highlightBox.material.color.setHex(isLightTheme ? 0x18181b : 0xf4f4f5);
     }
@@ -215,13 +241,39 @@ export class RendererCore {
   }
 
   async loadSceneManifest(manifest, lodTier, resolveUrlFn) {
-    this.architecture.setVisible(true);
-    this.portalGrid.visible = false;
+    const isOutdoorArch = manifest.scene_type === 'real_video_architecture';
+    this.architecture.setVisible(!isOutdoorArch);
+    this.dioramaFloor.visible = isOutdoorArch;
+    this.portalGrid.visible = isOutdoorArch;
+    if (isOutdoorArch) {
+      const gm = this.portalGrid.material;
+      const gColor = this.isLightTheme ? 0xcfd5df : 0x252a34;
+      if (Array.isArray(gm)) {
+        gm.forEach((m) => {
+          m.color.setHex(gColor);
+          m.opacity = this.isLightTheme ? 0.55 : 0.42;
+          m.transparent = true;
+        });
+      } else if (gm) {
+        gm.color.setHex(gColor);
+        gm.opacity = this.isLightTheme ? 0.55 : 0.42;
+        gm.transparent = true;
+      }
+      // Hero elevated architectural diorama overview camera framing full 10m building cleanly between sidebars
+      this.controls.maxDistance = 26.0;
+      this.defaultCamPos.set(0.35, 7.6, 17.2);
+      this.defaultTarget.set(0.0, 1.55, -0.35);
+    } else {
+      this.controls.maxDistance = 9.5;
+      this.defaultCamPos.set(2.85, 2.25, 4.35);
+      this.defaultTarget.set(0.0, 0.85, -0.35);
+    }
+
     this.controls.minAzimuthAngle = -Infinity;
     this.controls.maxAzimuthAngle = Infinity;
     this.controls.minPolarAngle = 0.14;
     this.controls.maxPolarAngle = Math.PI / 2 - 0.03;
-    this.bloomPass.strength = 0.12;
+    this.bloomPass.strength = isOutdoorArch ? 0.08 : 0.12;
     await this.applyEnvironment(manifest.lighting, this.isLightTheme);
     const t0 = performance.now();
     this.clearScene();
@@ -239,7 +291,8 @@ export class RendererCore {
         totalBytes += lod.size_bytes;
         highBytes += obj.lods.high ? obj.lods.high.size_bytes : lod.size_bytes;
 
-        const buf = await this._fetchGlb(resolveUrlFn(lod.url));
+        const verSuffix = lod.sha256 ? `?v=${lod.sha256.slice(0, 8)}` : '';
+        const buf = await this._fetchGlb(resolveUrlFn(lod.url) + verSuffix);
         const gltf = await this._parseGlb(buf);
         const root = gltf.scene;
         root.userData.objectMeta = obj;
@@ -253,7 +306,10 @@ export class RendererCore {
         );
         root.scale.set(scale.x, scale.y, scale.z);
 
-        this.materialEnhancer.enhanceFurnitureNode(root, obj, manifest.lighting);
+        // Preserve exact baked signage textures & Colab Hunyuan3D-2 vertex colors on architectural buildings
+        if (!isOutdoorArch) {
+          this.materialEnhancer.enhanceFurnitureNode(root, obj, manifest.lighting);
+        }
 
         root.traverse((n) => {
           if (n.isMesh) {
@@ -262,8 +318,14 @@ export class RendererCore {
             n.userData.objectId = obj.id;
             if (n.material) {
               n.material.wireframe = this.wireframe;
+              if (n.geometry?.attributes?.color) {
+                n.material.vertexColors = true;
+              }
+              if (n.material.map) {
+                n.material.map.anisotropy = 8;
+              }
               if ('envMapIntensity' in n.material && !n.material.envMapIntensity) {
-                n.material.envMapIntensity = 1.15;
+                n.material.envMapIntensity = isOutdoorArch ? 0.92 : 1.15;
               }
             }
           }

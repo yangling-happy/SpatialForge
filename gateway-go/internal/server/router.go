@@ -247,8 +247,10 @@ func (g *Gateway) serveLocalStoreProjection(w http.ResponseWriter, sceneID, kind
 		writeJSON(w, http.StatusOK, map[string]any{
 			"scene_id":         sceneID,
 			"scene_type":       manifest["scene_type"],
-			"source_video_url": manifest["source_video_url"],
+			"source_bvid":      manifest["source_bvid"],
+			"source_url":       manifest["source_url"],
 			"store_meta":       manifest["store_meta"],
+			"source_keyframes": manifest["source_keyframes"],
 			"portals":          manifest["portals"],
 		})
 		return

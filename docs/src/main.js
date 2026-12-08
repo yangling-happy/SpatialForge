@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RendererCore } from './engine/RendererCore.js?v=vggt5';
+import { RendererCore } from './engine/RendererCore.js?v=arch3';
 import { resolveSpatialFocus } from './engine/SpatialFocus.js';
 import { ThemeManager } from './ui/ThemeManager.js';
 
@@ -94,11 +94,16 @@ function updateWalkButtonLabel() {
     : `Walk Route to Pickup ${code} (~${sec}s)`;
 }
 
+function isRealVideoScene(entryOrManifest) {
+  return (
+    entryOrManifest?.scene_type === 'real_video_architecture' ||
+    entryOrManifest?.scene_type === 'real_video_portal'
+  );
+}
+
 function filteredCatalog() {
   const wantReal = state.sceneGroup === 'real';
-  const list = state.catalog.filter((s) =>
-    wantReal ? s.scene_type === 'real_video_portal' : s.scene_type !== 'real_video_portal',
-  );
+  const list = state.catalog.filter((s) => (wantReal ? isRealVideoScene(s) : !isRealVideoScene(s)));
   return list.length > 0 ? list : state.catalog;
 }
 
@@ -112,10 +117,62 @@ function renderScenePills() {
   for (const item of filteredCatalog()) {
     const btn = document.createElement('button');
     btn.className = `pill ${state.activeManifest?.scene_id === item.scene_id ? 'active' : ''}`;
-    btn.textContent = item.title.replace(/^\[实拍3D\]\s*/, '');
+    btn.textContent = item.short_name || item.title.replace(/^\[实拍3D\]\s*/, '');
     btn.onclick = () => loadSceneById(item.scene_id);
     wrap.appendChild(btn);
   }
+}
+
+function renderSourceKeyframes(manifest) {
+  const sec = document.getElementById('source-refs-section');
+  const grid = document.getElementById('source-refs-grid');
+  const refs = manifest?.source_keyframes || [];
+  if (refs.length === 0) {
+    sec.classList.add('hidden');
+    grid.innerHTML = '';
+    return;
+  }
+  sec.classList.remove('hidden');
+  document.getElementById('source-bvid-pill').textContent = manifest.source_bvid || 'Bilibili';
+  grid.innerHTML = '';
+
+  refs.forEach((kf, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'source-ref-btn';
+    btn.innerHTML = `
+      <img src="${resolveAssetUrl(kf.image_url)}" alt="${kf.label}" />
+      <span>${kf.label}</span>
+    `;
+    btn.onclick = () => focusSourceKeyframe(idx);
+    grid.appendChild(btn);
+  });
+}
+
+function focusSourceKeyframe(index = 0) {
+  const manifest = state.activeManifest;
+  const refs = manifest?.source_keyframes || [];
+  const kf = refs[index];
+  if (!kf) return;
+  stopWalkthrough();
+
+  document.querySelectorAll('#source-refs-grid .source-ref-btn').forEach((b, i) => {
+    b.classList.toggle('active', i === index);
+  });
+  if (kf.target_object_id) {
+    engine.highlightObject(kf.target_object_id);
+  }
+  if (kf.camera_position && kf.camera_target) {
+    engine.animateCameraTo(
+      new THREE.Vector3(kf.camera_position.x, kf.camera_position.y, kf.camera_position.z),
+      new THREE.Vector3(kf.camera_target.x, kf.camera_target.y, kf.camera_target.z),
+      680,
+    );
+  }
+  document.getElementById('inspector-body').innerHTML = `
+    <strong>${kf.label}</strong><br/>
+    ${kf.vlm_note}<br/>
+    <span class="muted tiny">Source: <code>${manifest.source_bvid}</code> (${manifest.upload_date}) · Colab Qwen2.5-VL + Hunyuan3D-2</span>
+  `;
 }
 
 function renderStoreCard(manifest) {
@@ -435,6 +492,7 @@ async function renderManifest(manifest, lodTier = state.activeLod) {
   updateTelemetryCards(metrics, manifest);
   renderWaypointList(manifest);
   renderAuditList(manifest);
+  renderSourceKeyframes(manifest);
   engine.setStoreOverlays(manifest, state.activePersona, handlePinClick);
 }
 
@@ -446,24 +504,24 @@ async function loadSceneById(sceneId) {
   state.activeAuditId = null;
   state.activePortalIndex = 0;
   document.getElementById('inspector-body').innerHTML =
-    'Click a 3D pin, portal station, or store fixture to inspect geometry & hygiene details.';
+    'Click a 3D pin, source video frame, or architectural landmark to inspect geometry & hygiene details.';
   document.getElementById('btn-download-glb').disabled = true;
 
   const entry = state.catalog.find((s) => s.scene_id === sceneId);
   if (entry) {
-    state.sceneGroup = entry.scene_type === 'real_video_portal' ? 'real' : 'synthetic';
+    state.sceneGroup = isRealVideoScene(entry) ? 'real' : 'synthetic';
   }
   let url = entry?.manifest_url ? `./${entry.manifest_url}` : `./scenes/${sceneId}/scene.json`;
   if (state.workerLive && state.workerUrl) {
     url = `${state.workerUrl.replace(/\/$/, '')}/api/v1/scenes/${sceneId}`;
   }
-  const resp = await fetch(url);
+  const resp = await fetch(`${url}${url.includes('?') ? '&' : '?'}v=arch3`);
   const manifest = await resp.json();
+  const defaultLod = state.activePersona === 'rider' ? 'mid' : 'high';
+  await renderManifest(manifest, defaultLod);
   if (!isRealPortalManifest(manifest)) {
     engine.resetCamera(520);
   }
-  const defaultLod = isRealPortalManifest(manifest) ? 'high' : state.activeLod;
-  await renderManifest(manifest, defaultLod);
 }
 
 async function probeWorker(url, silent = false) {
@@ -508,8 +566,8 @@ async function bootstrapCatalog() {
     const data = await resp.json();
     state.catalog = data.scenes || [];
   }
-  // Default to Real-Video 3D Portals if present, otherwise synthetic stores
-  const hasReal = state.catalog.some((s) => s.scene_type === 'real_video_portal');
+  // Default to Real-Video Abstracted 3D Architecture if present, otherwise synthetic stores
+  const hasReal = state.catalog.some((s) => isRealVideoScene(s));
   state.sceneGroup = hasReal ? 'real' : 'synthetic';
   renderScenePills();
   const initialList = filteredCatalog();
@@ -740,6 +798,13 @@ window.__SPATIALFORGE__ = {
   themeManager,
   loadSceneById,
   setSceneGroup,
+  focusKeyframe: focusSourceKeyframe,
+  setCamera: (x, y, z, tx, ty, tz) => {
+    engine.cameraAnim = null;
+    engine.camera.position.set(x, y, z);
+    engine.controls.target.set(tx, ty, tz);
+    engine.controls.update();
+  },
   selectPortal: selectPortalStation,
   orbitPortal: (dx = 0.85, dy = 0.15, dz = 2.65) => {
     const portal = state.activeManifest?.portals?.[state.activePortalIndex];

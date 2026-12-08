@@ -41,7 +41,7 @@ for f in docs/src/*.js docs/src/engine/*.js docs/src/ui/*.js; do
   node --check "$f"
 done
 
-echo "[6/6] Static Store Maps, Real-Video Benchmarks & 114 .glb Integrity Check"
+echo "[6/6] Static Store Maps, Real-Video 3D Architecture & All .glb Integrity Check"
 PY_BIN="python3"
 [[ -x cloud/.venv/bin/python ]] && PY_BIN="cloud/.venv/bin/python"
 "$PY_BIN" - <<'PY'
@@ -63,15 +63,18 @@ for req in required:
 catalog = json.loads(Path("docs/scenes/catalog.json").read_text(encoding="utf-8"))
 assert len(catalog["scenes"]) >= 6
 glb_count = 0
-portal_stores = 0
+real_arch_stores = 0
 for s in catalog["scenes"]:
     m = json.loads((Path("docs") / s["manifest_url"]).read_text(encoding="utf-8"))
     assert m["store_meta"]["pickup_window_code"]
     assert len(m["navigation_route"]["waypoints"]) >= 3
     assert len(m["kitchen_audit"]) >= 3
-    if m.get("scene_type") == "real_video_portal":
-        portal_stores += 1
-        assert len(m.get("portals", [])) >= 3
+    assert len(m["objects"]) >= 8, f"Too few 3D objects in {s['scene_id']}"
+    if m.get("scene_type") == "real_video_architecture":
+        real_arch_stores += 1
+        assert len(m.get("source_keyframes", [])) >= 3
+        for kf in m["source_keyframes"]:
+            assert (Path("docs") / kf["image_url"]).exists(), f"Missing source keyframe: {kf['image_url']}"
     for obj in m["objects"]:
         for tier in ("high", "mid", "low"):
             p = Path("docs") / obj["lods"][tier]["url"]
@@ -80,7 +83,7 @@ for s in catalog["scenes"]:
 
 real_bench = json.loads(Path("benchmarks/real_video_cases.json").read_text(encoding="utf-8"))
 assert len(real_bench["cases"]) >= 4
-print(f"Verified {len(catalog['scenes'])} scenes ({portal_stores} real-video 3D portals), {glb_count} GLBs, and {len(real_bench['cases'])} real-video benchmarks.")
+print(f"Verified {len(catalog['scenes'])} scenes ({real_arch_stores} real-video 3D buildings), {glb_count} GLBs, and {len(real_bench['cases'])} real-video benchmarks.")
 PY
 
 echo "ALL SPATIALFORGE VERIFICATION GATES PASSED."

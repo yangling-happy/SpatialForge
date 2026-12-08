@@ -95,3 +95,12 @@ data class SpatialPortalSlice(
     @SerialName("num_input_frames") val numInputFrames: Int = 1,
     @SerialName("camera_trajectory") val cameraTrajectory: List<List<Double>> = emptyList(),
 )
+
+@Serializable
+data class SourceKeyframeRef(
+    val id: String,
+    val label: String,
+    @SerialName("image_url") val imageUrl: String,
+    @SerialName("target_object_id") val targetObjectId: String? = null,
+    @SerialName("vlm_note") val vlmNote: String = "",
+)

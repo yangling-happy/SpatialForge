@@ -127,6 +127,7 @@ data class SceneManifest(
     @SerialName("kitchen_audit") val kitchenAudit: List<KitchenAuditItem> = emptyList(),
     @SerialName("scene_type") val sceneType: String = "synthetic_store",
     val portals: List<SpatialPortalSlice> = emptyList(),
+    @SerialName("source_keyframes") val sourceKeyframes: List<SourceKeyframeRef> = emptyList(),
 )
 
 @Serializable
