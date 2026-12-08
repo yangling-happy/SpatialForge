@@ -154,6 +154,9 @@ function makeHonedMarbleTextures() {
 }
 
 function ensureBoxUVs(geometry) {
+  if (!geometry.attributes.normal) {
+    geometry.computeVertexNormals();
+  }
   if (geometry.attributes.uv) return;
   const pos = geometry.attributes.position;
   const norm = geometry.attributes.normal;
@@ -241,29 +244,23 @@ export class MaterialEnhancer {
         node.material = new THREE.MeshStandardMaterial({
           map: this.walnut.map,
           roughnessMap: this.walnut.roughnessMap,
-          bumpMap: this.walnut.roughnessMap,
-          bumpScale: 0.008,
-          metalness: 0.06,
+          metalness: 0.08,
           roughness: 0.42,
-          envMapIntensity: 1.1,
+          envMapIntensity: 1.15,
         });
       } else if (palette === 'foundry') {
         node.material = new THREE.MeshStandardMaterial({
           map: this.gunmetal.map,
           roughnessMap: this.gunmetal.roughnessMap,
-          bumpMap: this.gunmetal.roughnessMap,
-          bumpScale: 0.006,
           metalness: 0.78,
-          roughness: 0.32,
+          roughness: 0.34,
           envMapIntensity: 1.25,
         });
       } else {
         node.material = new THREE.MeshStandardMaterial({
           map: this.marble.map,
           roughnessMap: this.marble.roughnessMap,
-          bumpMap: this.marble.roughnessMap,
-          bumpScale: 0.005,
-          metalness: 0.14,
+          metalness: 0.16,
           roughness: 0.28,
           envMapIntensity: 1.25,
         });
