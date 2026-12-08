@@ -122,6 +122,9 @@ data class SceneManifest(
     @SerialName("room_bounds") val roomBounds: BoundingBox3D = BoundingBox3D(5.0, 3.2, 4.0),
     val objects: List<SceneObject> = emptyList(),
     val benchmark: LodBenchmarkSummary = LodBenchmarkSummary(),
+    @SerialName("store_meta") val storeMeta: StoreMetadata? = null,
+    @SerialName("navigation_route") val navigationRoute: StoreNavigationRoute? = null,
+    @SerialName("kitchen_audit") val kitchenAudit: List<KitchenAuditItem> = emptyList(),
 )
 
 @Serializable
@@ -132,6 +135,7 @@ data class SceneCatalogEntry(
     val lighting: LightingPreset = LightingPreset.STUDIO,
     @SerialName("manifest_url") val manifestUrl: String = "",
     @SerialName("object_count") val objectCount: Int = 0,
+    @SerialName("store_meta") val storeMeta: StoreMetadata? = null,
     val benchmark: LodBenchmarkSummary = LodBenchmarkSummary(),
 )
 
