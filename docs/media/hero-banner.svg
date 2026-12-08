@@ -29,21 +29,21 @@
 
   <!-- Crisp Apple/Vercel Typography -->
   <text x="218" y="128" font-family="-apple-system, BlinkMacSystemFont, SF Pro Display, Inter, Segoe UI, sans-serif" font-size="54" font-weight="700" fill="#fafafa" letter-spacing="-1.2">SpatialForge</text>
-  <text x="220" y="166" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Segoe UI, sans-serif" font-size="19" font-weight="400" fill="#a1a1aa">End-to-Cloud 3D Spatial Creation &amp; Adaptive LOD Rendering Engine</text>
-  <text x="220" y="198" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#71717a">Colab Pro+ A100  ·  Go Edge Gateway  ·  Kotlin Multiplatform  ·  Android / iOS / PC / Web</text>
+  <text x="220" y="166" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Segoe UI, sans-serif" font-size="19" font-weight="400" fill="#a1a1aa">Smartphone Video → 3D Offline Store Map · Rider Navigation &amp; Open-Kitchen Audit</text>
+  <text x="220" y="198" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#71717a">Colab Pro+ A100  ·  Qwen2.5-VL  ·  Go Edge Gateway  ·  Kotlin Multiplatform  ·  Android / iOS / PC / Web</text>
 
   <!-- Restrained Neutral Stat Pills -->
   <g transform="translate(220, 224)" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" font-weight="500">
     <rect x="0" y="0" width="136" height="28" rx="7" fill="#18181b" stroke="#27272a"/>
     <text x="68" y="18" text-anchor="middle" fill="#e4e4e7">$0 Extra API Cost</text>
 
-    <rect x="146" y="0" width="152" height="28" rx="7" fill="#18181b" stroke="#27272a"/>
-    <text x="222" y="18" text-anchor="middle" fill="#e4e4e7">0% AABB Collisions</text>
+    <rect x="146" y="0" width="166" height="28" rx="7" fill="#18181b" stroke="#27272a"/>
+    <text x="229" y="18" text-anchor="middle" fill="#e4e4e7">Last-100m 3D Route</text>
 
-    <rect x="308" y="0" width="182" height="28" rx="7" fill="#18181b" stroke="#27272a"/>
-    <text x="399" y="18" text-anchor="middle" fill="#e4e4e7">Up to -89.8% LOD Size</text>
+    <rect x="322" y="0" width="176" height="28" rx="7" fill="#18181b" stroke="#27272a"/>
+    <text x="410" y="18" text-anchor="middle" fill="#e4e4e7">Up to -88.9% B1 LOD</text>
 
-    <rect x="500" y="0" width="160" height="28" rx="7" fill="#fafafa"/>
-    <text x="580" y="18" text-anchor="middle" fill="#09090b" font-weight="600">120 FPS · Real HDRI</text>
+    <rect x="508" y="0" width="166" height="28" rx="7" fill="#fafafa"/>
+    <text x="591" y="18" text-anchor="middle" fill="#09090b" font-weight="600">Open-Kitchen 3D Audit</text>
   </g>
 </svg>

@@ -1,4 +1,4 @@
-"""Build an edited, Apple-minimalist H.264 MP4 showcase reel and preview GIF using Pillow + ffmpeg."""
+"""Build product-perspective user-flow GIF and edited Apple-minimalist H.264 MP4 demo reel."""
 
 from __future__ import annotations
 
@@ -44,16 +44,15 @@ def _make_card(title: str, subtitle: str, footer: str) -> Image.Image:
     img = Image.new("RGB", (WIDTH, HEIGHT), (9, 9, 11))
     draw = ImageDraw.Draw(img)
 
-    # Subtle architectural border line
     draw.rounded_rectangle([44, 44, WIDTH - 44, HEIGHT - 44], radius=18, outline=(39, 39, 42), width=2)
 
-    f_title = _load_font(62, bold=True)
-    f_sub = _load_font(24, bold=False)
-    f_foot = _load_font(16, bold=False)
+    f_title = _load_font(56, bold=True)
+    f_sub = _load_font(22, bold=False)
+    f_foot = _load_font(15, bold=False)
 
     tb = draw.textbbox((0, 0), title, font=f_title)
     tw = tb[2] - tb[0]
-    draw.text(((WIDTH - tw) // 2, HEIGHT // 2 - 74), title, fill=(250, 250, 250), font=f_title)
+    draw.text(((WIDTH - tw) // 2, HEIGHT // 2 - 72), title, fill=(250, 250, 250), font=f_title)
 
     sb = draw.textbbox((0, 0), subtitle, font=f_sub)
     sw = sb[2] - sb[0]
@@ -65,31 +64,31 @@ def _make_card(title: str, subtitle: str, footer: str) -> Image.Image:
     return img
 
 
-def _overlay_lower_third(img: Image.Image, chapter: str, caption: str) -> Image.Image:
+def _overlay_step_pill(img: Image.Image, step_tag: str, caption: str, bottom: bool = False) -> Image.Image:
     out = img.copy().convert("RGBA")
     overlay = Image.new("RGBA", out.size, (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
 
-    # Clean Apple-style floating caption pill at top-center below header
-    f_ch = _load_font(13, bold=True)
-    f_cap = _load_font(14, bold=False)
+    f_ch = _load_font(12, bold=True)
+    f_cap = _load_font(12, bold=False)
 
-    text_combined = f"{chapter}   |   {caption}"
-    tb = draw.textbbox((0, 0), text_combined, font=f_cap)
+    combined = f"{step_tag}  |  {caption}"
+    tb = draw.textbbox((0, 0), combined, font=f_cap)
     tw = tb[2] - tb[0]
-    box_w = tw + 44
+    box_w = min(650, tw + 34)
     x0 = (WIDTH - box_w) // 2
-    y0 = 76
+    y0 = HEIGHT - 122 if bottom else 80
+
     draw.rounded_rectangle(
-        [x0, y0, x0 + box_w, y0 + 34],
-        radius=17,
-        fill=(9, 9, 11, 212),
-        outline=(255, 255, 255, 42),
+        [x0, y0, x0 + box_w, y0 + 32],
+        radius=16,
+        fill=(9, 9, 11, 228),
+        outline=(255, 255, 255, 48),
         width=1,
     )
-    draw.text((x0 + 22, y0 + 9), chapter, fill=(250, 250, 250, 255), font=f_ch)
-    cb = draw.textbbox((0, 0), chapter + "   |   ", font=f_ch)
-    draw.text((x0 + 22 + (cb[2] - cb[0]), y0 + 9), caption, fill=(212, 212, 216, 255), font=f_cap)
+    draw.text((x0 + 17, y0 + 9), step_tag, fill=(250, 250, 250, 255), font=f_ch)
+    cb = draw.textbbox((0, 0), step_tag + "  |  ", font=f_ch)
+    draw.text((x0 + 17 + (cb[2] - cb[0]), y0 + 9), caption, fill=(212, 212, 216, 255), font=f_cap)
 
     return Image.alpha_composite(out, overlay).convert("RGB")
 
@@ -98,20 +97,20 @@ def _render_clip_with_motion(
     image_path: Path,
     out_mp4: Path,
     duration_sec: float,
-    zoom_rate: float = 0.0008,
+    zoom_rate: float = 0.0007,
     pan_dir: str = "center",
 ) -> None:
     frames = int(duration_sec * FPS)
     if pan_dir == "left":
-        x_expr = "iw/2-(iw/zoom/2)-on*0.25"
+        x_expr = "iw/2-(iw/zoom/2)-on*0.22"
     elif pan_dir == "right":
-        x_expr = "iw/2-(iw/zoom/2)+on*0.25"
+        x_expr = "iw/2-(iw/zoom/2)+on*0.22"
     else:
         x_expr = "iw/2-(iw/zoom/2)"
 
     vf = (
         f"scale=2560:1600,"
-        f"zoompan=z='min(zoom+{zoom_rate},1.14)':x='{x_expr}':y='ih/2-(ih/zoom/2)':"
+        f"zoompan=z='min(zoom+{zoom_rate},1.12)':x='{x_expr}':y='ih/2-(ih/zoom/2)':"
         f"d={frames}:s={WIDTH}x{HEIGHT}:fps={FPS},"
         f"format=yuv420p"
     )
@@ -149,76 +148,98 @@ def main() -> None:
     if not shutil.which("ffmpeg"):
         raise RuntimeError("ffmpeg is required to build spatialforge-demo.mp4")
 
-    scenes = [
+    # Complete product-perspective user journey (6 real captured shots)
+    journey = [
         (
-            MEDIA_DIR / "scene-milanese-atelier.png",
-            "01 · MILANESE ATELIER",
-            "10 Photorealistic PBR Assets · Walnut Grain + Poly Haven HDRI · 121K Tris @ 120 FPS",
-            4.2,
-            "right",
+            MEDIA_DIR / "store-01-capture-pipeline.png",
+            "STEP 1 · CAPTURE",
+            "45s Phone Video -> Blur/Privacy Filter -> Colab A100 3DGS",
+            3.8,
+            "center",
+            True,
         ),
         (
-            MEDIA_DIR / "scene-tactical-foundry.png",
-            "02 · TACTICAL FOUNDRY",
-            "11 Layered Assets · Brushed Gunmetal + Industrial HDRI · 0 AABB Collisions",
+            MEDIA_DIR / "store-02-rider-route.png",
+            "STEP 2 · RIDER ROUTE",
+            "3D Floor Path to Pickup A04 · MID LOD (-71.5% Data)",
+            4.2,
+            "right",
+            False,
+        ),
+        (
+            MEDIA_DIR / "store-03-rider-walkthrough.png",
+            "STEP 3 · WALKTHROUGH",
+            "1.55m First-Person Guidance (16.8m · ~20s to Pickup)",
+            4.0,
+            "center",
+            True,
+        ),
+        (
+            MEDIA_DIR / "store-04-consumer-kitchen.png",
+            "STEP 4 · KITCHEN AUDIT",
+            "HIGH LOD · 304 Stainless Kitchen (Grade A · 98/100)",
             4.2,
             "left",
+            False,
         ),
         (
-            MEDIA_DIR / "scene-spatial-focus-mid.png",
-            "03 · SPATIAL FOCUS & ADAPTIVE LOD",
-            "Bilingual NL Camera Fly-To · MID LOD -70.4% Payload · 83ms Draco Load",
-            4.2,
-            "center",
-        ),
-        (
-            MEDIA_DIR / "scene-curator-light.png",
-            "04 · DUAL LIGHT & DARK GALLERY UI",
-            "Apple / Vercel Minimalist Design · KMP Core · Android / iOS / PC / Web",
-            4.2,
+            MEDIA_DIR / "store-05-bistro-dark.png",
+            "STEP 5 · EDGE GATEWAY",
+            "CBD B2 Bistro · Go Gateway Lunch-Peak Serving · 0 Collisions",
+            3.8,
             "right",
+            False,
+        ),
+        (
+            MEDIA_DIR / "store-06-bakery-light.png",
+            "STEP 6 · LIGHT GALLERY",
+            "Artisan Bakery · Dual Dark/Light UI · 113 FPS WebGL2",
+            4.0,
+            "left",
+            False,
         ),
     ]
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp_dir = Path(tmp)
         clips: list[Path] = []
+        annotated_frames: list[Path] = []
 
         # Intro card
         intro_png = tmp_dir / "00_intro.png"
         _make_card(
             "SpatialForge",
-            "End-to-Cloud AI 3D Spatial Creation & Adaptive LOD Engine",
-            "Colab Pro+ A100  ·  Go Edge Gateway  ·  Kotlin Multiplatform  ·  Android / iOS / PC / Web",
+            "Smartphone Video -> 3D Offline Store Map Engine",
+            "Last-100m Delivery Rider Navigation  ·  Consumer 3D Open-Kitchen Audit  ·  Colab Pro+ A100 & Go Gateway",
         ).save(intro_png)
         intro_mp4 = tmp_dir / "00_intro.mp4"
         _render_clip_with_motion(intro_png, intro_mp4, duration_sec=2.4, zoom_rate=0.0004)
         clips.append(intro_mp4)
 
-        # 4 real rendered scenes with subtle lower-third annotations
-        for idx, (src_png, ch, cap, dur, pan) in enumerate(scenes, start=1):
+        for idx, (src_png, tag, cap, dur, pan, bottom) in enumerate(journey, start=1):
             base_img = Image.open(src_png).convert("RGB").resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
-            annotated = _overlay_lower_third(base_img, ch, cap)
-            ann_png = tmp_dir / f"{idx:02d}_scene.png"
+            annotated = _overlay_step_pill(base_img, tag, cap, bottom=bottom)
+            ann_png = tmp_dir / f"{idx:02d}_step.png"
             annotated.save(ann_png)
-            clip_mp4 = tmp_dir / f"{idx:02d}_scene.mp4"
-            _render_clip_with_motion(ann_png, clip_mp4, duration_sec=dur, zoom_rate=0.0009, pan_dir=pan)
+            annotated_frames.append(ann_png)
+            clip_mp4 = tmp_dir / f"{idx:02d}_step.mp4"
+            _render_clip_with_motion(ann_png, clip_mp4, duration_sec=dur, zoom_rate=0.0007, pan_dir=pan)
             clips.append(clip_mp4)
 
         # Outro card
         outro_png = tmp_dir / "99_outro.png"
         _make_card(
-            "Zero-GPU Out-of-the-Box",
-            "Run ./scripts/launch_showcase.sh  or  ./dist/spatialforge-gateway",
-            "github.com/yangling-happy/SpatialForge  ·  MIT License",
+            "Out-of-the-Box End-Cloud Stack",
+            "Run ./dist/spatialforge-gateway  or  colab/04_3dgs_hybrid_fusion.ipynb",
+            "github.com/yangling-happy/SpatialForge  ·  $0 Extra API Cost  ·  MIT License",
         ).save(outro_png)
         outro_mp4 = tmp_dir / "99_outro.mp4"
         _render_clip_with_motion(outro_png, outro_mp4, duration_sec=2.4, zoom_rate=0.0003)
         clips.append(outro_mp4)
 
-        # Stitch with smooth xfade transitions via ffmpeg filter_complex
-        durations = [2.4, 4.2, 4.2, 4.2, 4.2, 2.4]
-        fade = 0.5
+        # Stitch MP4 with smooth xfade transitions
+        durations = [2.4, *[j[3] for j in journey], 2.4]
+        fade = 0.45
         inputs = []
         for c in clips:
             inputs.extend(["-i", str(c)])
@@ -260,22 +281,22 @@ def main() -> None:
             capture_output=True,
         )
 
-        # Also produce a compact crisp animated GIF directly from the 4 real rendered scenes
+        # Build crisp Product-Perspective User-Flow GIF (840x525 with smooth crossfades, <5MB for fast README loading)
         gif_imgs = [
-            Image.open(s[0]).convert("RGB").resize((920, 575), Image.Resampling.LANCZOS)
-            for s in scenes
+            Image.open(p).convert("RGB").resize((840, 525), Image.Resampling.LANCZOS)
+            for p in annotated_frames
         ]
         gif_frames = []
         gif_durs = []
         for i, cur in enumerate(gif_imgs):
             nxt = gif_imgs[(i + 1) % len(gif_imgs)]
             gif_frames.append(cur)
-            gif_durs.append(1800)
-            for step in range(1, 5):
-                gif_frames.append(Image.blend(cur, nxt, step / 5.0))
-                gif_durs.append(85)
+            gif_durs.append(2200)
+            for step in range(1, 3):
+                gif_frames.append(Image.blend(cur, nxt, step / 3.0))
+                gif_durs.append(95)
 
-        out_gif = MEDIA_DIR / "demo-walkthrough.gif"
+        out_gif = MEDIA_DIR / "product-user-flow.gif"
         gif_frames[0].save(
             out_gif,
             save_all=True,
@@ -286,7 +307,7 @@ def main() -> None:
         )
         print(
             f"Built {out_video} ({out_video.stat().st_size / (1024*1024):.2f} MB) and "
-            f"{out_gif} ({out_gif.stat().st_size / 1024:.1f} KB)"
+            f"{out_gif} ({out_gif.stat().st_size / (1024*1024):.2f} MB)"
         )
 
 
