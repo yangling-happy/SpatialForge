@@ -1,4 +1,4 @@
-"""Generate data-driven SVG visual assets for the SpatialForge README directly from real benchmarks."""
+"""Generate Apple / Vercel / Google minimalist data-driven SVG visuals for SpatialForge README."""
 
 from __future__ import annotations
 
@@ -11,69 +11,53 @@ BENCH_DIR = REPO_ROOT / "benchmarks"
 
 
 def write_hero_banner() -> None:
-    svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320">
+    svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 290" width="1200" height="290">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#060913"/>
-      <stop offset="55%" stop-color="#0d1528"/>
-      <stop offset="100%" stop-color="#130b24"/>
+      <stop offset="0%" stop-color="#09090b"/>
+      <stop offset="100%" stop-color="#141417"/>
     </linearGradient>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#22d3ee"/>
-      <stop offset="55%" stop-color="#818cf8"/>
-      <stop offset="100%" stop-color="#f472b6"/>
-    </linearGradient>
-    <radialGradient id="glow1" cx="20%" cy="30%" r="45%">
-      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.22"/>
-      <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="glow2" cx="82%" cy="70%" r="42%">
-      <stop offset="0%" stop-color="#f472b6" stop-opacity="0.20"/>
-      <stop offset="100%" stop-color="#f472b6" stop-opacity="0"/>
+    <radialGradient id="softlight" cx="50%" cy="0%" r="75%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
     </radialGradient>
   </defs>
 
-  <rect width="1200" height="320" rx="20" fill="url(#bg)"/>
-  <rect width="1200" height="320" rx="20" fill="url(#glow1)"/>
-  <rect width="1200" height="320" rx="20" fill="url(#glow2)"/>
+  <rect width="1200" height="290" rx="16" fill="url(#bg)" stroke="#27272a" stroke-width="1.5"/>
+  <rect width="1200" height="290" rx="16" fill="url(#softlight)"/>
 
-  <!-- Subtle perspective grid -->
-  <g stroke="#22d3ee" stroke-opacity="0.09" stroke-width="1">
-    <line x1="0" y1="265" x2="1200" y2="265"/>
-    <line x1="0" y1="290" x2="1200" y2="290"/>
-    <line x1="150" y1="240" x2="40" y2="320"/>
-    <line x1="350" y1="240" x2="290" y2="320"/>
-    <line x1="600" y1="240" x2="600" y2="320"/>
-    <line x1="850" y1="240" x2="910" y2="320"/>
-    <line x1="1050" y1="240" x2="1160" y2="320"/>
+  <!-- Subtle architectural grid lines -->
+  <g stroke="#ffffff" stroke-opacity="0.04" stroke-width="1">
+    <line x1="0" y1="230" x2="1200" y2="230"/>
+    <line x1="200" y1="0" x2="200" y2="290"/>
+    <line x1="1000" y1="0" x2="1000" y2="290"/>
   </g>
 
-  <!-- Wireframe 3D Isometric Cube Icon -->
-  <g transform="translate(110, 92)" fill="none" stroke="url(#accent)" stroke-width="2.6" stroke-linejoin="round">
-    <polygon points="56,6 108,36 108,96 56,126 4,96 4,36" fill="#0f172a" fill-opacity="0.55"/>
-    <polyline points="4,36 56,66 108,36"/>
-    <line x1="56" y1="66" x2="56" y2="126"/>
-    <polygon points="56,28 84,44 84,78 56,94 28,78 28,44" stroke="#22d3ee" stroke-opacity="0.7" stroke-width="1.6"/>
+  <!-- Minimal Isometric Cube Emblem -->
+  <g transform="translate(88, 86)" fill="none" stroke="#fafafa" stroke-width="2.2" stroke-linejoin="round">
+    <polygon points="48,4 92,29 92,81 48,106 4,81 4,29" fill="#18181b"/>
+    <polyline points="4,29 48,54 92,29"/>
+    <line x1="48" y1="54" x2="48" y2="106"/>
   </g>
 
-  <!-- Title & Tagline -->
-  <text x="255" y="138" font-family="-apple-system, BlinkMacSystemFont, Inter, Segoe UI, sans-serif" font-size="60" font-weight="800" fill="url(#accent)" letter-spacing="1.2">SpatialForge</text>
-  <text x="258" y="178" font-family="-apple-system, BlinkMacSystemFont, Inter, Segoe UI, sans-serif" font-size="21" font-weight="500" fill="#e2e8f0">End-to-Cloud AI 3D Spatial Creation &amp; Adaptive LOD Rendering Engine</text>
-  <text x="258" y="212" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="14" fill="#94a3b8">Colab A100 (Qwen2.5 QLoRA + FLUX.1 + Hunyuan3D-2)  ·  KMP Shared Core  ·  Android / iOS / PC / Web</text>
+  <!-- Crisp Apple/Vercel Typography -->
+  <text x="218" y="128" font-family="-apple-system, BlinkMacSystemFont, SF Pro Display, Inter, Segoe UI, sans-serif" font-size="54" font-weight="700" fill="#fafafa" letter-spacing="-1.2">SpatialForge</text>
+  <text x="220" y="166" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Segoe UI, sans-serif" font-size="19" font-weight="400" fill="#a1a1aa">End-to-Cloud 3D Spatial Creation &amp; Adaptive LOD Rendering Engine</text>
+  <text x="220" y="198" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#71717a">Colab Pro+ A100  ·  Go Edge Gateway  ·  Kotlin Multiplatform  ·  Android / iOS / PC / Web</text>
 
-  <!-- Pill Badges -->
-  <g transform="translate(258, 236)" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" font-weight="600">
-    <rect x="0" y="0" width="142" height="28" rx="14" fill="#0e7490" fill-opacity="0.35" stroke="#22d3ee" stroke-opacity="0.6"/>
-    <text x="71" y="18" text-anchor="middle" fill="#67e8f9">$0 Extra API Cost</text>
+  <!-- Restrained Neutral Stat Pills -->
+  <g transform="translate(220, 224)" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" font-weight="500">
+    <rect x="0" y="0" width="136" height="28" rx="7" fill="#18181b" stroke="#27272a"/>
+    <text x="68" y="18" text-anchor="middle" fill="#e4e4e7">$0 Extra API Cost</text>
 
-    <rect x="154" y="0" width="166" height="28" rx="14" fill="#701a75" fill-opacity="0.35" stroke="#f472b6" stroke-opacity="0.6"/>
-    <text x="237" y="18" text-anchor="middle" fill="#f9a8d4">0% AABB Collisions</text>
+    <rect x="146" y="0" width="152" height="28" rx="7" fill="#18181b" stroke="#27272a"/>
+    <text x="222" y="18" text-anchor="middle" fill="#e4e4e7">0% AABB Collisions</text>
 
-    <rect x="332" y="0" width="188" height="28" rx="14" fill="#065f46" fill-opacity="0.35" stroke="#34d399" stroke-opacity="0.6"/>
-    <text x="426" y="18" text-anchor="middle" fill="#6ee7b7">Up to -83.1% LOD Size</text>
+    <rect x="308" y="0" width="182" height="28" rx="7" fill="#18181b" stroke="#27272a"/>
+    <text x="399" y="18" text-anchor="middle" fill="#e4e4e7">Up to -89.8% LOD Size</text>
 
-    <rect x="532" y="0" width="212" height="28" rx="14" fill="#1e293b" fill-opacity="0.7" stroke="#818cf8" stroke-opacity="0.6"/>
-    <text x="638" y="18" text-anchor="middle" fill="#c7d2fe">Android · iOS · PC · Web</text>
+    <rect x="500" y="0" width="160" height="28" rx="7" fill="#fafafa"/>
+    <text x="580" y="18" text-anchor="middle" fill="#09090b" font-weight="600">120 FPS · Real HDRI</text>
   </g>
 </svg>
 """
@@ -82,42 +66,39 @@ def write_hero_banner() -> None:
 
 def write_lod_benchmark_chart() -> None:
     data = json.loads((BENCH_DIR / "lod_benchmark.json").read_text(encoding="utf-8"))["scenes"]
-    max_kb = max(s["high_kb"] for s in data) * 1.12
+    max_kb = max(s["high_kb"] for s in data) * 1.15
 
     rows_svg = []
     for idx, s in enumerate(data):
-        y = 95 + idx * 102
-        bar_w = 560.0
+        y = 94 + idx * 102
+        bar_w = 530.0
         hi_w = round(bar_w * (s["high_kb"] / max_kb), 1)
         mi_w = round(bar_w * (s["mid_kb"] / max_kb), 1)
         lo_w = round(bar_w * (s["low_kb"] / max_kb), 1)
 
         rows_svg.append(f"""
   <g transform="translate(36, {y})">
-    <text x="0" y="14" font-size="15" font-weight="700" fill="#f1f5f9">{s['title']}</text>
-    <text x="860" y="14" text-anchor="end" font-size="12" fill="#34d399">Mid -{s['mid_size_reduction_pct']}% · Low -{s['low_size_reduction_pct']}% · Chamfer {s['avg_mid_chamfer_mm']} mm</text>
+    <text x="0" y="14" font-size="14" font-weight="600" fill="#fafafa">{s['title']} ({s['objects']} PBR assets)</text>
+    <text x="848" y="14" text-anchor="end" font-size="12" fill="#a1a1aa">Mid -{s['mid_size_reduction_pct']}% · Low -{s['low_size_reduction_pct']}%</text>
 
-    <!-- HIGH -->
-    <text x="0" y="38" font-size="11" fill="#94a3b8">HIGH (PC)</text>
-    <rect x="118" y="27" width="{hi_w}" height="14" rx="4" fill="#818cf8"/>
-    <text x="{126 + hi_w}" y="38" font-size="11" fill="#e2e8f0">{s['high_kb']} KB ({s['high_triangles']:,} tris)</text>
+    <text x="0" y="38" font-size="11" fill="#71717a">HIGH (PC)</text>
+    <rect x="110" y="27" width="{hi_w}" height="12" rx="3" fill="#fafafa"/>
+    <text x="{120 + hi_w}" y="37" font-size="11" fill="#e4e4e7">{s['high_kb']} KB · {s['high_triangles']:,} tris</text>
 
-    <!-- MID -->
-    <text x="0" y="58" font-size="11" fill="#94a3b8">MID (AR)</text>
-    <rect x="118" y="47" width="{mi_w}" height="14" rx="4" fill="#22d3ee"/>
-    <text x="{126 + mi_w}" y="58" font-size="11" fill="#67e8f9">{s['mid_kb']} KB ({s['mid_triangles']:,} tris)</text>
+    <text x="0" y="58" font-size="11" fill="#71717a">MID (AR)</text>
+    <rect x="110" y="47" width="{mi_w}" height="12" rx="3" fill="#a1a1aa"/>
+    <text x="{120 + mi_w}" y="57" font-size="11" fill="#d4d4d8">{s['mid_kb']} KB · {s['mid_triangles']:,} tris</text>
 
-    <!-- LOW -->
-    <text x="0" y="78" font-size="11" fill="#94a3b8">LOW (Cell)</text>
-    <rect x="118" y="67" width="{lo_w}" height="14" rx="4" fill="#34d399"/>
-    <text x="{126 + lo_w}" y="78" font-size="11" fill="#6ee7b7">{s['low_kb']} KB ({s['low_triangles']:,} tris)</text>
+    <text x="0" y="78" font-size="11" fill="#71717a">LOW (Cell)</text>
+    <rect x="110" y="67" width="{lo_w}" height="12" rx="3" fill="#52525b"/>
+    <text x="{120 + lo_w}" y="77" font-size="11" fill="#a1a1aa">{s['low_kb']} KB · {s['low_triangles']:,} tris</text>
   </g>""")
 
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420">
-  <rect width="920" height="420" rx="16" fill="#0b1120" stroke="#1e293b" stroke-width="1.5"/>
-  <g font-family="-apple-system, BlinkMacSystemFont, Inter, Segoe UI, sans-serif">
-    <text x="36" y="40" font-size="20" font-weight="700" fill="#ffffff">Adaptive 3-Tier LOD Pyramid Benchmark (Measured .glb Payloads)</text>
-    <text x="36" y="62" font-size="12" fill="#94a3b8">Source: benchmarks/lod_benchmark.json · Automated multi-tier simplification across 23 PBR objects (69 binary .glb files)</text>
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 416" width="920" height="416">
+  <rect width="920" height="416" rx="14" fill="#09090b" stroke="#27272a" stroke-width="1.5"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, sans-serif">
+    <text x="36" y="40" font-size="18" font-weight="600" fill="#fafafa">Adaptive 3-Tier LOD Pyramid Benchmark</text>
+    <text x="36" y="62" font-size="12" fill="#71717a">Measured .glb payloads via glTF-Transform (Meshoptimizer + Draco + Sharp WebP) · benchmarks/lod_benchmark.json</text>
     {''.join(rows_svg)}
   </g>
 </svg>
@@ -130,29 +111,26 @@ def write_collision_benchmark_chart() -> None:
     raw = d["raw_llm_simulated"]
     post = d["after_spatial_solver"]
 
-    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 260" width="920" height="260">
-  <rect width="920" height="260" rx="16" fill="#0b1120" stroke="#1e293b" stroke-width="1.5"/>
-  <g font-family="-apple-system, BlinkMacSystemFont, Inter, Segoe UI, sans-serif">
-    <text x="36" y="40" font-size="20" font-weight="700" fill="#ffffff">3D AABB Physics &amp; Grounding Solver Benchmark ({d['trials']} Scenes)</text>
-    <text x="36" y="62" font-size="12" fill="#94a3b8">Source: benchmarks/collision_benchmark.json · Eliminates interpenetration &amp; floating objects from un-tuned LLM layouts</text>
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 248" width="920" height="248">
+  <rect width="920" height="248" rx="14" fill="#09090b" stroke="#27272a" stroke-width="1.5"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, sans-serif">
+    <text x="36" y="40" font-size="18" font-weight="600" fill="#fafafa">Multi-Tier 3D AABB Physics &amp; Grounding Solver ({d['trials']} Scenes)</text>
+    <text x="36" y="62" font-size="12" fill="#71717a">Topological N-level support solver eliminates interpenetration &amp; floating objects · benchmarks/collision_benchmark.json</text>
 
-    <!-- Card 1 -->
-    <rect x="36" y="88" width="265" height="136" rx="12" fill="#111827" stroke="#334155"/>
-    <text x="56" y="114" font-size="12" fill="#94a3b8">TOTAL AABB COLLISIONS</text>
-    <text x="56" y="156" font-size="34" font-weight="800" fill="#f472b6">{raw['total_collisions']} → <tspan fill="#34d399">{post['total_collisions']}</tspan></text>
-    <text x="56" y="198" font-size="12" fill="#cbd5e1">Avg {raw['avg_collisions_per_scene']} / scene → 0.0 / scene</text>
+    <rect x="36" y="84" width="268" height="128" rx="10" fill="#111113" stroke="#27272a"/>
+    <text x="56" y="110" font-size="11" font-weight="500" fill="#71717a">TOTAL AABB COLLISIONS</text>
+    <text x="56" y="152" font-size="32" font-weight="700" fill="#a1a1aa">{raw['total_collisions']} → <tspan fill="#fafafa">{post['total_collisions']}</tspan></text>
+    <text x="56" y="188" font-size="12" fill="#a1a1aa">Avg {raw['avg_collisions_per_scene']} / scene → 0.0 / scene</text>
 
-    <!-- Card 2 -->
-    <rect x="326" y="88" width="265" height="136" rx="12" fill="#111827" stroke="#334155"/>
-    <text x="346" y="114" font-size="12" fill="#94a3b8">FLOATING / SINKING OBJECTS</text>
-    <text x="346" y="156" font-size="34" font-weight="800" fill="#fb923c">{raw['total_floating_objects']} → <tspan fill="#34d399">{post['total_floating_objects']}</tspan></text>
-    <text x="346" y="198" font-size="12" fill="#cbd5e1">Support-surface grounding enforced</text>
+    <rect x="326" y="84" width="268" height="128" rx="10" fill="#111113" stroke="#27272a"/>
+    <text x="346" y="110" font-size="11" font-weight="500" fill="#71717a">FLOATING / SINKING ASSETS</text>
+    <text x="346" y="152" font-size="32" font-weight="700" fill="#a1a1aa">{raw['total_floating_objects']} → <tspan fill="#fafafa">{post['total_floating_objects']}</tspan></text>
+    <text x="346" y="188" font-size="12" fill="#a1a1aa">Nested DAG support grounding enforced</text>
 
-    <!-- Card 3 -->
-    <rect x="616" y="88" width="268" height="136" rx="12" fill="#111827" stroke="#334155"/>
-    <text x="636" y="114" font-size="12" fill="#94a3b8">ZERO-DEFECT VALIDITY RATE</text>
-    <text x="636" y="156" font-size="34" font-weight="800" fill="#94a3b8">{raw['zero_defect_rate_pct']}% → <tspan fill="#22d3ee">{post['zero_defect_rate_pct']}%</tspan></text>
-    <text x="636" y="198" font-size="12" fill="#cbd5e1">100% physically grounded scenes</text>
+    <rect x="616" y="84" width="268" height="128" rx="10" fill="#111113" stroke="#27272a"/>
+    <text x="636" y="110" font-size="11" font-weight="500" fill="#71717a">ZERO-DEFECT VALIDITY</text>
+    <text x="636" y="152" font-size="32" font-weight="700" fill="#a1a1aa">{raw['zero_defect_rate_pct']}% → <tspan fill="#22c55e">{post['zero_defect_rate_pct']}%</tspan></text>
+    <text x="636" y="188" font-size="12" fill="#a1a1aa">100% physically valid layouts</text>
   </g>
 </svg>
 """
@@ -164,7 +142,7 @@ def main() -> None:
     write_hero_banner()
     write_lod_benchmark_chart()
     write_collision_benchmark_chart()
-    print(f"Generated SVG visual assets in {MEDIA_DIR}")
+    print(f"Generated Apple/Vercel minimalist SVG visuals in {MEDIA_DIR}")
 
 
 if __name__ == "__main__":

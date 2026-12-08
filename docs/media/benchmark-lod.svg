@@ -1,65 +1,56 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" height="420">
-  <rect width="920" height="420" rx="16" fill="#0b1120" stroke="#1e293b" stroke-width="1.5"/>
-  <g font-family="-apple-system, BlinkMacSystemFont, Inter, Segoe UI, sans-serif">
-    <text x="36" y="40" font-size="20" font-weight="700" fill="#ffffff">Adaptive 3-Tier LOD Pyramid Benchmark (Measured .glb Payloads)</text>
-    <text x="36" y="62" font-size="12" fill="#94a3b8">Source: benchmarks/lod_benchmark.json · Automated multi-tier simplification across 23 PBR objects (69 binary .glb files)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 416" width="920" height="416">
+  <rect width="920" height="416" rx="14" fill="#09090b" stroke="#27272a" stroke-width="1.5"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, sans-serif">
+    <text x="36" y="40" font-size="18" font-weight="600" fill="#fafafa">Adaptive 3-Tier LOD Pyramid Benchmark</text>
+    <text x="36" y="62" font-size="12" fill="#71717a">Measured .glb payloads via glTF-Transform (Meshoptimizer + Draco + Sharp WebP) · benchmarks/lod_benchmark.json</text>
     
-  <g transform="translate(36, 95)">
-    <text x="0" y="14" font-size="15" font-weight="700" fill="#f1f5f9">Cyberpunk Tactical Workbench</text>
-    <text x="860" y="14" text-anchor="end" font-size="12" fill="#34d399">Mid -72.7% · Low -88.7% · Chamfer 4.2 mm</text>
+  <g transform="translate(36, 94)">
+    <text x="0" y="14" font-size="14" font-weight="600" fill="#fafafa">Milanese Design Atelier (10 PBR assets)</text>
+    <text x="848" y="14" text-anchor="end" font-size="12" fill="#a1a1aa">Mid -71.2% · Low -88.7%</text>
 
-    <!-- HIGH -->
-    <text x="0" y="38" font-size="11" fill="#94a3b8">HIGH (PC)</text>
-    <rect x="118" y="27" width="274.2" height="14" rx="4" fill="#818cf8"/>
-    <text x="400.2" y="38" font-size="11" fill="#e2e8f0">1219.8 KB (31,512 tris)</text>
+    <text x="0" y="38" font-size="11" fill="#71717a">HIGH (PC)</text>
+    <rect x="110" y="27" width="416.9" height="12" rx="3" fill="#fafafa"/>
+    <text x="536.9" y="37" font-size="11" fill="#e4e4e7">2946.5 KB · 121,654 tris</text>
 
-    <!-- MID -->
-    <text x="0" y="58" font-size="11" fill="#94a3b8">MID (AR)</text>
-    <rect x="118" y="47" width="74.8" height="14" rx="4" fill="#22d3ee"/>
-    <text x="200.8" y="58" font-size="11" fill="#67e8f9">332.5 KB (13,402 tris)</text>
+    <text x="0" y="58" font-size="11" fill="#71717a">MID (AR)</text>
+    <rect x="110" y="47" width="120.0" height="12" rx="3" fill="#a1a1aa"/>
+    <text x="240.0" y="57" font-size="11" fill="#d4d4d8">848.3 KB · 51,331 tris</text>
 
-    <!-- LOW -->
-    <text x="0" y="78" font-size="11" fill="#94a3b8">LOW (Cell)</text>
-    <rect x="118" y="67" width="31.0" height="14" rx="4" fill="#34d399"/>
-    <text x="157.0" y="78" font-size="11" fill="#6ee7b7">138.0 KB (6,633 tris)</text>
+    <text x="0" y="78" font-size="11" fill="#71717a">LOW (Cell)</text>
+    <rect x="110" y="67" width="47.1" height="12" rx="3" fill="#52525b"/>
+    <text x="167.1" y="77" font-size="11" fill="#a1a1aa">333.2 KB · 21,858 tris</text>
   </g>
-  <g transform="translate(36, 197)">
-    <text x="0" y="14" font-size="15" font-weight="700" fill="#f1f5f9">Noir Collector's Atelier</text>
-    <text x="860" y="14" text-anchor="end" font-size="12" fill="#34d399">Mid -71.9% · Low -89.5% · Chamfer 4.2 mm</text>
+  <g transform="translate(36, 196)">
+    <text x="0" y="14" font-size="14" font-weight="600" fill="#fafafa">Tactical Armory Foundry (11 PBR assets)</text>
+    <text x="848" y="14" text-anchor="end" font-size="12" fill="#a1a1aa">Mid -70.4% · Low -88.7%</text>
 
-    <!-- HIGH -->
-    <text x="0" y="38" font-size="11" fill="#94a3b8">HIGH (PC)</text>
-    <rect x="118" y="27" width="432.9" height="14" rx="4" fill="#818cf8"/>
-    <text x="558.9" y="38" font-size="11" fill="#e2e8f0">1925.4 KB (70,026 tris)</text>
+    <text x="0" y="38" font-size="11" fill="#71717a">HIGH (PC)</text>
+    <rect x="110" y="27" width="372.3" height="12" rx="3" fill="#fafafa"/>
+    <text x="492.3" y="37" font-size="11" fill="#e4e4e7">2631.4 KB · 107,772 tris</text>
 
-    <!-- MID -->
-    <text x="0" y="58" font-size="11" fill="#94a3b8">MID (AR)</text>
-    <rect x="118" y="47" width="121.8" height="14" rx="4" fill="#22d3ee"/>
-    <text x="247.8" y="58" font-size="11" fill="#67e8f9">541.8 KB (29,575 tris)</text>
+    <text x="0" y="58" font-size="11" fill="#71717a">MID (AR)</text>
+    <rect x="110" y="47" width="110.1" height="12" rx="3" fill="#a1a1aa"/>
+    <text x="230.1" y="57" font-size="11" fill="#d4d4d8">778.4 KB · 45,553 tris</text>
 
-    <!-- LOW -->
-    <text x="0" y="78" font-size="11" fill="#94a3b8">LOW (Cell)</text>
-    <rect x="118" y="67" width="45.5" height="14" rx="4" fill="#34d399"/>
-    <text x="171.5" y="78" font-size="11" fill="#6ee7b7">202.5 KB (13,487 tris)</text>
+    <text x="0" y="78" font-size="11" fill="#71717a">LOW (Cell)</text>
+    <rect x="110" y="67" width="42.2" height="12" rx="3" fill="#52525b"/>
+    <text x="162.2" y="77" font-size="11" fill="#a1a1aa">298.4 KB · 19,018 tris</text>
   </g>
-  <g transform="translate(36, 299)">
-    <text x="0" y="14" font-size="15" font-weight="700" fill="#f1f5f9">Orbital Recon Command Bay</text>
-    <text x="860" y="14" text-anchor="end" font-size="12" fill="#34d399">Mid -71.4% · Low -89.2% · Chamfer 4.2 mm</text>
+  <g transform="translate(36, 298)">
+    <text x="0" y="14" font-size="14" font-weight="600" fill="#fafafa">Curator Studio Gallery (11 PBR assets)</text>
+    <text x="848" y="14" text-anchor="end" font-size="12" fill="#a1a1aa">Mid -74.7% · Low -89.8%</text>
 
-    <!-- HIGH -->
-    <text x="0" y="38" font-size="11" fill="#94a3b8">HIGH (PC)</text>
-    <rect x="118" y="27" width="500.0" height="14" rx="4" fill="#818cf8"/>
-    <text x="626.0" y="38" font-size="11" fill="#e2e8f0">2223.9 KB (81,610 tris)</text>
+    <text x="0" y="38" font-size="11" fill="#71717a">HIGH (PC)</text>
+    <rect x="110" y="27" width="460.9" height="12" rx="3" fill="#fafafa"/>
+    <text x="580.9" y="37" font-size="11" fill="#e4e4e7">3257.2 KB · 107,164 tris</text>
 
-    <!-- MID -->
-    <text x="0" y="58" font-size="11" fill="#94a3b8">MID (AR)</text>
-    <rect x="118" y="47" width="142.8" height="14" rx="4" fill="#22d3ee"/>
-    <text x="268.8" y="58" font-size="11" fill="#67e8f9">635.2 KB (34,337 tris)</text>
+    <text x="0" y="58" font-size="11" fill="#71717a">MID (AR)</text>
+    <rect x="110" y="47" width="116.4" height="12" rx="3" fill="#a1a1aa"/>
+    <text x="236.4" y="57" font-size="11" fill="#d4d4d8">822.6 KB · 45,180 tris</text>
 
-    <!-- LOW -->
-    <text x="0" y="78" font-size="11" fill="#94a3b8">LOW (Cell)</text>
-    <rect x="118" y="67" width="53.8" height="14" rx="4" fill="#34d399"/>
-    <text x="179.8" y="78" font-size="11" fill="#6ee7b7">239.1 KB (16,602 tris)</text>
+    <text x="0" y="78" font-size="11" fill="#71717a">LOW (Cell)</text>
+    <rect x="110" y="67" width="46.8" height="12" rx="3" fill="#52525b"/>
+    <text x="166.8" y="77" font-size="11" fill="#a1a1aa">330.9 KB · 20,849 tris</text>
   </g>
   </g>
 </svg>
