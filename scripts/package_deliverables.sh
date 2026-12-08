@@ -8,12 +8,17 @@ DIST_DIR="$REPO_ROOT/dist"
 
 mkdir -p "$DIST_DIR"
 
-echo "[1/2] Packaging portable Zero-GPU Web 3D Showcase zip..."
-(cd "$REPO_ROOT" && zip -qr "$DIST_DIR/SpatialForge-Web-Showcase-v0.1.0.zip" docs scripts/launch_showcase.sh README.md)
+echo "[1/3] Building standalone Go Edge Gateway binary..."
+if command -v go >/dev/null 2>&1; then
+  (cd "$REPO_ROOT/gateway-go" && go build -o "$DIST_DIR/spatialforge-gateway" ./cmd/spatialforge-gateway)
+fi
 
-echo "[2/2] Packaging KMP Shared Core JVM JAR..."
+echo "[2/3] Packaging portable Zero-GPU Web 3D Showcase + Go Gateway zip..."
+(cd "$REPO_ROOT" && zip -qr "$DIST_DIR/SpatialForge-OutOfTheBox-v0.2.0.zip" docs scripts/launch_showcase.sh README.md README.zh-CN.md README.ja.md)
+
+echo "[3/3] Packaging KMP Shared Core JVM JAR..."
 if [[ -f "$REPO_ROOT/shared/build/libs/shared-jvm.jar" ]]; then
-  cp "$REPO_ROOT/shared/build/libs/shared-jvm.jar" "$DIST_DIR/SpatialForge-Shared-Core-v0.1.0.jar"
+  cp "$REPO_ROOT/shared/build/libs/shared-jvm.jar" "$DIST_DIR/SpatialForge-Shared-Core-v0.2.0.jar"
 fi
 
 ls -lh "$DIST_DIR"
