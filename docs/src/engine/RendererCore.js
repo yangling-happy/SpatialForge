@@ -11,6 +11,7 @@ import { SceneArchitecture } from './SceneArchitecture.js';
 import { CameraSequencer } from './CameraSequencer.js';
 import { LruBufferCache } from './LruCache.js';
 import { MaterialEnhancer } from './MaterialEnhancer.js';
+import { StoreOverlayEngine } from './StoreOverlayEngine.js';
 
 /**
  * SpatialForge 3A WebGL2 PBR Renderer Core
@@ -73,6 +74,11 @@ export class RendererCore {
     this.architecture = new SceneArchitecture(this.scene);
     this.sequencer = new CameraSequencer(this.camera, this.controls);
     this.materialEnhancer = new MaterialEnhancer();
+    this.storeOverlay = new StoreOverlayEngine(
+      this.scene,
+      this.camera,
+      document.getElementById('spatial-pins-layer'),
+    );
 
     this.sceneGroup = new THREE.Group();
     this.scene.add(this.sceneGroup);
@@ -121,10 +127,19 @@ export class RendererCore {
   async applyEnvironment(presetName, isLightTheme = this.isLightTheme) {
     this.isLightTheme = isLightTheme;
     this.architecture.applyTheme(isLightTheme, presetName);
+    this.storeOverlay.syncTheme(isLightTheme);
     await this.envRig.applyPreset(presetName, isLightTheme);
     if (this.highlightBox) {
       this.highlightBox.material.color.setHex(isLightTheme ? 0x18181b : 0xf4f4f5);
     }
+  }
+
+  setStoreOverlays(manifest, persona, onPinClick) {
+    this.storeOverlay.buildForManifest(manifest, persona, onPinClick);
+  }
+
+  setOverlaysVisible(visible) {
+    this.storeOverlay.setVisible(visible);
   }
 
   clearScene() {
@@ -282,6 +297,7 @@ export class RendererCore {
 
       this.sequencer.update(now);
       this.controls.update();
+      this.storeOverlay.updateScreenProjections();
       this.composer.render();
 
       frames++;

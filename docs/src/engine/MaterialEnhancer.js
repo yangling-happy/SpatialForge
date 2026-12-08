@@ -153,6 +153,49 @@ function makeHonedMarbleTextures() {
   return { map, roughnessMap };
 }
 
+function makeBrushedStainlessTextures() {
+  const size = 512;
+  const c = document.createElement('canvas');
+  const r = document.createElement('canvas');
+  c.width = r.width = size;
+  c.height = r.height = size;
+  const ctx = c.getContext('2d');
+  const rtx = r.getContext('2d');
+
+  ctx.fillStyle = '#c5cbd2';
+  ctx.fillRect(0, 0, size, size);
+  rtx.fillStyle = '#4a4a4a';
+  rtx.fillRect(0, 0, size, size);
+
+  // Commercial 304 stainless steel horizontal hairline finish
+  for (let y = 0; y < size; y++) {
+    const v = 186 + Math.floor(Math.random() * 24);
+    ctx.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
+    ctx.fillRect(0, y, size, 1);
+
+    const rv = 52 + Math.floor(Math.random() * 34);
+    rtx.fillStyle = `rgb(${rv},${rv},${rv})`;
+    rtx.fillRect(0, y, size, 1);
+  }
+  for (let i = 0; i < 320; i++) {
+    const x = Math.random() * size;
+    const y = Math.random() * size;
+    const len = 18 + Math.random() * 70;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.fillRect(x, y, len, 1);
+  }
+
+  const map = new THREE.CanvasTexture(c);
+  const roughnessMap = new THREE.CanvasTexture(r);
+  for (const t of [map, roughnessMap]) {
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(3, 3);
+    t.anisotropy = 8;
+  }
+  map.colorSpace = THREE.SRGBColorSpace;
+  return { map, roughnessMap };
+}
+
 function ensureBoxUVs(geometry) {
   if (!geometry.attributes.normal) {
     geometry.computeVertexNormals();
@@ -188,12 +231,26 @@ export class MaterialEnhancer {
     this.walnut = makeWalnutTextures();
     this.gunmetal = makeBrushedGunmetalTextures();
     this.marble = makeHonedMarbleTextures();
+    this.stainless = makeBrushedStainlessTextures();
   }
 
   enhanceFurnitureNode(root, objectMeta, lightingPreset) {
-    const furnitureCats = new Set(['table', 'pedestal', 'riser', 'crate', 'workbench']);
+    const furnitureCats = new Set([
+      'table',
+      'pedestal',
+      'riser',
+      'crate',
+      'workbench',
+      'service_counter',
+      'kitchen_station',
+      'pickup_rack',
+      'corridor_arch',
+    ]);
     if (!furnitureCats.has(objectMeta.category)) return;
 
+    const isStainlessFixture =
+      objectMeta.category === 'kitchen_station' || objectMeta.category === 'pickup_rack';
+    const isColdCrate = objectMeta.category === 'crate';
     const palette =
       lightingPreset === 'zen_daylight'
         ? 'walnut'
@@ -226,9 +283,15 @@ export class MaterialEnhancer {
 
       if (isTrim) {
         node.material = new THREE.MeshStandardMaterial({
-          color: palette === 'walnut' ? 0xb5915a : palette === 'foundry' ? 0x5c6370 : 0xa1a1aa,
-          metalness: 0.92,
-          roughness: 0.24,
+          color: isStainlessFixture
+            ? 0xd4d8de
+            : palette === 'walnut'
+              ? 0xb5915a
+              : palette === 'foundry'
+                ? 0x6b7280
+                : 0xa1a1aa,
+          metalness: 0.9,
+          roughness: 0.22,
           envMapIntensity: 1.35,
         });
       } else if (isFrame) {
@@ -239,6 +302,23 @@ export class MaterialEnhancer {
           metalness: 0.82,
           roughness: 0.36,
           envMapIntensity: 1.15,
+        });
+      } else if (isStainlessFixture) {
+        node.material = new THREE.MeshStandardMaterial({
+          map: this.stainless.map,
+          roughnessMap: this.stainless.roughnessMap,
+          metalness: 0.84,
+          roughness: 0.28,
+          envMapIntensity: 1.32,
+        });
+      } else if (isColdCrate) {
+        node.material = new THREE.MeshStandardMaterial({
+          map: this.gunmetal.map,
+          roughnessMap: this.gunmetal.roughnessMap,
+          color: 0x3b424c,
+          metalness: 0.45,
+          roughness: 0.42,
+          envMapIntensity: 1.1,
         });
       } else if (palette === 'walnut') {
         node.material = new THREE.MeshStandardMaterial({
