@@ -1,0 +1,92 @@
+{
+  "hardware": "Google Colab Pro+ NVIDIA L4 (24GB)",
+  "cases": {
+    "sz_urban_village_baozi": {
+      "title": "深圳城中村手工包子明厨探店",
+      "source": "https://www.bilibili.com/video/BV1Vkk9zaEwy",
+      "upload_date": "2026-12-07",
+      "ingest": {
+        "total_extracted": 70,
+        "rejected_blurry": 21,
+        "p30_threshold": 593.94,
+        "accepted_keyframes": 36,
+        "avg_sharpness": 963.21,
+        "faces_blurred": 15
+      },
+      "vlm_inference_sec": 16.99,
+      "vlm_output": "```json\n{\n  \"scene_summary\": \"视频展示了深圳城中村一家手工包子店的探店过程。画面中可以看到排队的人群在消防通道上等待，店内有工作人员正在制作包子，包子被整齐地堆放在竹制蒸笼上。店内的环境整洁，工作人员穿着统一的暗红色围裙和帽子，戴着口罩，确保食品安全。\",\n  \"gps_pain_point\": \"排队等候时间较长，可能是因为包子供不应求。\",\n  \"visual_landmarks\": [\n    {\"label\": \"排队人群\", \"description\": \"在消防通道上排成长队\"},\n    {\"label\": \"绿色门头\", \"description\": \"店铺的门头上写有'手工包'字样\"},\n    {\"label\": \"暗红色围裙和帽子口罩\", \"description\": \"工作人员的工作服\"},\n    {\"label\": \"竹制蒸笼\", \"description\": \"包子被整齐地堆放在蒸笼上\"}\n  ],\n  \"kitchen_hygiene_audit\": {\n    \"score\": 95,\n    \"audit_details\": \"厨房环境整洁，工作人员穿戴整齐，蒸笼和操作台干净无杂物，整体卫生状况良好。\"\n  },\n  \"rider_last_100m_steps\": [\n    \"沿着消防通道向右转\",\n    \"继续前行，看到绿色门头的包子店\",\n    \"进入包子店，询问工作人员包子的种类和价格\"\n  ]\n}\n```"
+    },
+    "sh_underground_mall": {
+      "title": "上海华盛街地下商业街探店",
+      "source": "https://www.bilibili.com/video/BV1F6kDzTE9n",
+      "upload_date": "2026-12-07",
+      "ingest": {
+        "total_extracted": 71,
+        "rejected_blurry": 21,
+        "p30_threshold": 1034.91,
+        "accepted_keyframes": 36,
+        "avg_sharpness": 1753.4,
+        "faces_blurred": 17
+      },
+      "vlm_inference_sec": 10.36,
+      "vlm_output": "```json\n{\n  \"scene_summary\": \"这组图片展示了上海的一个地下商业街探店场景，包括商店内部、地铁入口以及商店的招牌和标识。\",\n  \"gps_pain_point\": \"在第一张图片中，可以看到商店的招牌上写着'华盛小亭'，第二张图片显示了地铁站的7号口，第三张图片则展示了商店内售卖的动漫周边商品。\",\n  \"visual_landmarks\": [\n    \"华盛小亭\",\n    \"地铁站7号口\",\n    \"动漫周边商店\",\n    \"地铁站入口\"\n  ],\n  \"rider_last_100m_steps\": [\n    \"找到人民广场站七号口即可\",\n    \"进入地铁站后直行\",\n    \"跟随指示标志前往商店\"\n  ]\n}\n```"
+    },
+    "bj_hutong_coffee": {
+      "title": "北京姚江胡同咖啡馆探店",
+      "source": "https://www.bilibili.com/video/BV1tqCMzwE81",
+      "upload_date": "2026-12-06",
+      "ingest": {
+        "total_extracted": 70,
+        "rejected_blurry": 21,
+        "p30_threshold": 1643.35,
+        "accepted_keyframes": 36,
+        "avg_sharpness": 2942.37,
+        "faces_blurred": 10
+      },
+      "vlm_inference_sec": 17.13,
+      "vlm_output": "```json\n{\n  \"scene_summary\": \"视频展示了北京初雪时的胡同景象，画面中可以看到被雪覆盖的树木、房屋和街道，营造出一种宁静而温馨的氛围。\",\n  \"gps_pain_point\": \"初雪覆盖下的胡同，给人一种静谧的感觉。\",\n  \"visual_landmarks\": [\n    {\"name\": \"姚江胡同门头\", \"description\": \"画面中出现的红色导览牌，上面写着'姚江胡同'，是探店的主要目的地。\"},\n    {\"name\": \"红色导览牌\", \"description\": \"在胡同入口处，有一个醒目的红色导览牌，上面有文字介绍相关信息。\"},\n    {\"name\": \"胡同入口\", \"description\": \"画面中可以看到胡同的入口，两旁是传统的建筑风格，给人一种古色古香的感觉。\"},\n    {\"name\": \"雪景中的树木\", \"description\": \"画面中多次出现被雪覆盖的树木，树枝上挂满了积雪，显得非常美丽。\"}\n  ],\n  \"rider_last_100m_steps\": [\n    \"沿着姚江胡同走，你会看到一个醒目的红色导览牌，上面写着'姚江胡同'。\",\n    \"继续前行，你会看到胡同入口处的建筑风格非常传统，很有特色。\",\n    \"到达导览牌后，你可以直接进入姚江胡同，享受这里的宁静与美好。\"\n  ]\n}\n```"
+    },
+    "cafe_storefront_street_4k": {
+      "title": "4K 沿街商铺与咖啡馆连续实拍（COLMAP 3D 重建）",
+      "source": "https://huggingface.co/datasets/HumynLabs/Street-videos/resolve/main/1b73f772-04b9-481b-ab34-3142bdb69559.mp4_1b73f772-04b9-481b-ab34-3142bdb69559.mp4",
+      "upload_date": "2025-2026",
+      "ingest": {
+        "total_extracted": 50,
+        "rejected_blurry": 15,
+        "p30_threshold": 1000.66,
+        "accepted_keyframes": 35,
+        "avg_sharpness": 1372.54,
+        "faces_blurred": 13
+      },
+      "colmap": {
+        "runtime_sec": 242.2,
+        "registered_cameras": 16,
+        "total_keyframes": 35,
+        "sparse_3d_points": 20,
+        "analyzer_summary": "I20261208 04:10:10.200917 12315 model.cc:429] Cameras: 1\nI20261208 04:10:10.201014 12315 model.cc:430] Images: 16\nI20261208 04:10:10.201025 12315 model.cc:431] Registered images: 16\nI20261208 04:10:10.201046 12315 model.cc:433] Points: 20\nI20261208 04:10:10.201054 12315 model.cc:434] Observations: 64\nI20261208 04:10:10.201063 12315 model.cc:436] Mean track length: 3.200000\nI20261208 04:10:10.201074 12315 model.cc:438] Mean observations per image: 4.000000\nI20261208 04:10:10.201083 12315 model.cc:441] Mean reprojection error: 0.005358px"
+      },
+      "vlm_inference_sec": 9.43,
+      "vlm_output": "```json\n{\n    \"scene_summary\": \"在一条铺着鹅卵石的街道上，有几栋建筑，每栋建筑前都有商店。建筑物的外墙装饰着绿色植物，街道上有行人和一些坐在户外的顾客。背景中可以看到远处的山丘和蓝天。\",\n    \"visual_landmarks\": [\n        \"SOL COFFEE\",\n        \"SOL COFFEE\",\n        \"SOL COFFEE\",\n        \"SOL COFFEE\"\n    ],\n    \"rider_last_100m_steps\": [\n        \"沿着铺着鹅卵石的街道行走。\",\n        \"经过几栋装饰着绿色植物的建筑。\",\n        \"看到商店前有顾客在户外用餐。\"\n    ]\n}\n```"
+    },
+    "urban_village_narrow_alley": {
+      "title": "高楼遮挡城中村密集窄巷实拍（人脸脱敏 + COLMAP）",
+      "source": "https://huggingface.co/datasets/HumynLabs/Street-videos/resolve/main/0a922523-59da-4226-bd32-7b98be0855eb.mp4_0a922523-59da-4226-bd32-7b98be0855eb.mp4",
+      "upload_date": "2025-2026",
+      "ingest": {
+        "total_extracted": 71,
+        "rejected_blurry": 21,
+        "p30_threshold": 152.21,
+        "accepted_keyframes": 50,
+        "faces_blurred": 163
+      },
+      "colmap": {
+        "runtime_sec": 207.0,
+        "registered_cameras": 5,
+        "total_keyframes": 50,
+        "sparse_3d_points": 541,
+        "mean_reprojection_error_px": 0.7387,
+        "engineering_note": "Dense dynamic pedestrians + forward-only walk limit pure sequential SIFT; exhaustive matching / dynamic person masking recommended."
+      }
+    }
+  }
+}
