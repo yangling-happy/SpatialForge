@@ -541,8 +541,224 @@ html, body {
   display: none !important;
 }
 
+/* 3D Projected Spatial Pins (Monochrome Architectural) */
+.pins-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 12;
+  overflow: hidden;
+}
+
+.spatial-pin {
+  position: fixed;
+  top: 0;
+  left: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px 4px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: opacity 0.16s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.spatial-pin:hover,
+.spatial-pin.pin-active {
+  border-color: var(--border-strong);
+  background: var(--primary-bg);
+  color: var(--primary-fg);
+}
+
+.spatial-pin .pin-badge {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--active-bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.spatial-pin.pin-destination {
+  border-color: var(--border-strong);
+}
+
+.spatial-pin .pin-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--status-ok);
+  margin-left: 2px;
+}
+
+.spatial-pin .pin-score {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.spatial-pin:hover .pin-score,
+.spatial-pin.pin-active .pin-score {
+  color: var(--primary-fg);
+  opacity: 0.85;
+}
+
+/* Floating Rider Navigation Step Banner */
+.walk-banner {
+  position: fixed;
+  top: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(560px, calc(100vw - 600px));
+  padding: 8px 14px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 18;
+}
+
+.walk-instruction {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.walk-remaining {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+/* Dual-Persona Left Panel Store Card & Panes */
+.persona-switch {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.store-card {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.store-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.store-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.hygiene-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.hygiene-pill .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--status-ok);
+}
+
+.store-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.persona-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  min-height: 0;
+}
+
+.walk-cta {
+  width: 100%;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.audit-score-tag {
+  float: right;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--status-ok);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Merchant Video Capture Sheet Steps */
+.ingest-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.ingest-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.ingest-step code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+
+.modal-label {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
 @media (max-width: 960px) {
-  .panel-left, .panel-right {
+  .panel-left, .panel-right, .walk-banner {
     display: none;
   }
 }

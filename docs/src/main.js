@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { RendererCore } from './engine/RendererCore.js';
 import { resolveSpatialFocus } from './engine/SpatialFocus.js';
 import { ThemeManager } from './ui/ThemeManager.js';
@@ -7,8 +8,12 @@ const state = {
   workerLive: false,
   catalog: [],
   activeManifest: null,
-  activeLod: 'high',
+  activePersona: 'rider', // 'rider' | 'consumer'
+  activeLod: 'mid',
   selectedObjectId: null,
+  activeWaypointStep: null,
+  activeAuditId: null,
+  walking: false,
 };
 
 const themeManager = new ThemeManager((isLight) => {
@@ -47,6 +52,41 @@ function showToast(msg) {
   showToast._t = setTimeout(() => el.classList.add('hidden'), 4200);
 }
 
+function updateWalkBanner(payload) {
+  const banner = document.getElementById('walk-banner');
+  if (!payload) {
+    banner.classList.add('hidden');
+    return;
+  }
+  banner.classList.remove('hidden');
+  document.getElementById('walk-step-pill').textContent = `STEP ${payload.stepIndex}/${payload.totalSteps}`;
+  document.getElementById('walk-instruction').textContent = `${payload.waypoint.label} · ${payload.waypoint.instruction}`;
+  document.getElementById('walk-remaining').textContent =
+    payload.remainingM <= 0.1 ? 'Arrived' : `${payload.remainingM.toFixed(1)}m left`;
+  state.activeWaypointStep = payload.stepIndex;
+  engine.storeOverlay.setActiveWaypoint(payload.stepIndex);
+  renderWaypointList(state.activeManifest);
+}
+
+function stopWalkthrough() {
+  if (state.walking) {
+    engine.sequencer.stop();
+    state.walking = false;
+  }
+  updateWalkButtonLabel();
+}
+
+function updateWalkButtonLabel() {
+  const btn = document.getElementById('btn-start-walk');
+  if (!btn) return;
+  const meta = state.activeManifest?.store_meta;
+  const code = meta?.pickup_window_code || 'Pickup';
+  const sec = meta?.avg_pickup_sec || 20;
+  btn.textContent = state.walking
+    ? 'Stop Rider Walkthrough'
+    : `Walk Route to Pickup ${code} (~${sec}s)`;
+}
+
 function renderScenePills() {
   const wrap = document.getElementById('scene-pills');
   wrap.innerHTML = '';
@@ -59,31 +99,125 @@ function renderScenePills() {
   }
 }
 
-function renderObjectList(manifest) {
-  const list = document.getElementById('object-list');
+function renderStoreCard(manifest) {
+  const meta = manifest.store_meta;
+  if (!meta) return;
+  document.getElementById('store-name-zh').textContent = meta.store_name_zh || meta.store_name;
+  document.getElementById('store-hygiene-pill').innerHTML =
+    `<span class="dot"></span>${meta.hygiene_grade} · ${meta.hygiene_score}`;
+  document.getElementById('store-floor-tag').textContent = meta.floor_tag;
+  document.getElementById('store-pickup-tag').textContent = `Pickup ${meta.pickup_window_code}`;
+  document.getElementById('store-eta-tag').textContent = `~${meta.avg_pickup_sec}s`;
+  updateWalkButtonLabel();
+}
+
+function renderWaypointList(manifest) {
+  const list = document.getElementById('waypoint-list');
   list.innerHTML = '';
-  for (const obj of manifest.objects) {
-    const lod = obj.lods[state.activeLod] || obj.lods.high;
+  const route = manifest?.navigation_route;
+  if (!route) return;
+  document.getElementById('route-distance-pill').textContent = `${route.total_distance_m.toFixed(1)}m`;
+
+  for (const wp of route.waypoints) {
     const div = document.createElement('div');
-    div.className = `object-item ${state.selectedObjectId === obj.id ? 'selected' : ''}`;
+    div.className = `object-item ${state.activeWaypointStep === wp.step_index ? 'selected' : ''}`;
     div.innerHTML = `
-      <div class="obj-name">${obj.name}</div>
-      <div class="obj-meta">${obj.category} · ${lod?.triangles?.toLocaleString() ?? 0} tris · ${((lod?.size_bytes ?? 0) / 1024).toFixed(1)} KB</div>
+      <div class="obj-name">${wp.label}</div>
+      <div class="obj-meta">${wp.distance_from_start_m.toFixed(1)}m · ${wp.instruction}</div>
     `;
-    div.onclick = () => selectAndFocusObject(obj);
+    div.onclick = () => focusWaypoint(wp);
     list.appendChild(div);
   }
 }
 
-function selectAndFocusObject(obj) {
-  state.selectedObjectId = obj.id;
-  if (state.activeManifest) renderObjectList(state.activeManifest);
+function renderAuditList(manifest) {
+  const list = document.getElementById('audit-list');
+  list.innerHTML = '';
+  const items = manifest?.kitchen_audit || [];
+  document.getElementById('audit-count-pill').textContent = `${items.length} verified`;
 
-  engine.highlightObject(obj.id);
-  const hit = resolveSpatialFocus(
-    { objects: [obj] },
-    obj.name,
+  for (const item of items) {
+    const div = document.createElement('div');
+    div.className = `object-item ${state.activeAuditId === item.id ? 'selected' : ''}`;
+    div.innerHTML = `
+      <div class="obj-name">${item.area_name}<span class="audit-score-tag">${item.score}/100</span></div>
+      <div class="obj-meta">${item.summary}</div>
+    `;
+    div.onclick = () => inspectAuditItem(item);
+    list.appendChild(div);
+  }
+}
+
+function focusWaypoint(wp) {
+  stopWalkthrough();
+  state.activeWaypointStep = wp.step_index;
+  engine.storeOverlay.setActiveWaypoint(wp.step_index);
+  renderWaypointList(state.activeManifest);
+
+  const eyePos = new THREE.Vector3(wp.position.x, 1.48, wp.position.z);
+  const lookAt = new THREE.Vector3(wp.look_at.x, wp.look_at.y, wp.look_at.z);
+  engine.animateCameraTo(eyePos, lookAt, 640);
+
+  const route = state.activeManifest?.navigation_route;
+  const totalSteps = route?.waypoints?.length || 1;
+  const remainingM = Math.max(0, (route?.total_distance_m || 0) - wp.distance_from_start_m);
+  updateWalkBanner({
+    stepIndex: wp.step_index,
+    totalSteps,
+    waypoint: wp,
+    remainingM,
+  });
+
+  document.getElementById('inspector-body').innerHTML = `
+    <strong>${wp.label}</strong> (${wp.zone})<br/>
+    ${wp.instruction}<br/>
+    Distance from entry: <code>${wp.distance_from_start_m.toFixed(1)}m</code>
+  `;
+}
+
+function inspectAuditItem(item) {
+  stopWalkthrough();
+  updateWalkBanner(null);
+  state.activeAuditId = item.id;
+  engine.storeOverlay.setActiveAudit(item.id);
+  renderAuditList(state.activeManifest);
+
+  if (item.target_object_id) {
+    engine.highlightObject(item.target_object_id);
+  }
+  const camPos = new THREE.Vector3(
+    item.camera_position.x,
+    item.camera_position.y,
+    item.camera_position.z,
   );
+  const target = new THREE.Vector3(item.position.x, item.position.y, item.position.z);
+  engine.animateCameraTo(camPos, target, 680);
+
+  const obj = state.activeManifest?.objects.find((o) => o.id === item.target_object_id);
+  const lod = obj ? obj.lods[state.activeLod] || obj.lods.high : null;
+  document.getElementById('inspector-body').innerHTML = `
+    <strong>${item.area_name} · ${item.score}/100</strong><br/>
+    ${item.summary}<br/>
+    Verified: <code>${item.inspected_at}</code>${lod ? ` · ${lod.triangles.toLocaleString()} tris` : ''}
+  `;
+
+  const dlBtn = document.getElementById('btn-download-glb');
+  if (obj && lod) {
+    dlBtn.disabled = false;
+    dlBtn.onclick = () => {
+      const a = document.createElement('a');
+      a.href = resolveAssetUrl(lod.url);
+      a.download = `${obj.id}_${state.activeLod}.glb`;
+      a.click();
+    };
+  }
+}
+
+function selectAndFocusObject(obj) {
+  stopWalkthrough();
+  state.selectedObjectId = obj.id;
+  engine.highlightObject(obj.id);
+  const hit = resolveSpatialFocus({ objects: [obj] }, obj.name);
   if (hit) {
     engine.animateCameraTo(hit.cameraPos, hit.target);
   }
@@ -106,12 +240,40 @@ function selectAndFocusObject(obj) {
   };
 }
 
+function handlePinClick(kind, payload) {
+  if (kind === 'waypoint') focusWaypoint(payload);
+  else if (kind === 'audit') inspectAuditItem(payload);
+}
+
+async function setPersona(persona, autoSwitchLod = true) {
+  stopWalkthrough();
+  updateWalkBanner(null);
+  state.activePersona = persona;
+
+  document.querySelectorAll('#persona-buttons .seg-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.persona === persona);
+  });
+  document.getElementById('rider-pane').classList.toggle('hidden', persona !== 'rider');
+  document.getElementById('consumer-pane').classList.toggle('hidden', persona !== 'consumer');
+
+  const recommendedLod = persona === 'rider' ? 'mid' : 'high';
+  if (autoSwitchLod && state.activeManifest && state.activeLod !== recommendedLod) {
+    await renderManifest(state.activeManifest, recommendedLod);
+  } else if (state.activeManifest) {
+    engine.setStoreOverlays(state.activeManifest, persona, handlePinClick);
+  }
+
+  if (persona === 'rider') {
+    showToast('Rider Mode · 3D Floor Route active · Mid/Low LOD saves cellular data in B1/B2 malls.');
+  } else {
+    showToast('Consumer Mode · High LOD active · Inspect verified transparent kitchen zones.');
+  }
+}
+
 async function renderManifest(manifest, lodTier = state.activeLod) {
   state.activeManifest = manifest;
   state.activeLod = lodTier;
 
-  document.getElementById('object-count-pill').textContent = `${manifest.objects.length} assets`;
-  document.getElementById('scene-prompt-preview').textContent = manifest.prompt;
   document.querySelectorAll('#lod-buttons .seg-btn').forEach((b) => {
     b.classList.toggle('active', b.dataset.lod === lodTier);
   });
@@ -129,20 +291,27 @@ async function renderManifest(manifest, lodTier = state.activeLod) {
   document.getElementById('m-collisions').textContent = `${manifest.benchmark?.collisions_after_solver ?? 0}`;
 
   const policyNotes = {
-    high: 'Desktop GPU · Full geometry & 1K–2K PBR textures.',
-    mid: 'Mobile AR 60fps · Meshopt simplified + Draco + 512px WebP.',
-    low: 'Cellular / Low RAM · Ultra-lightweight streaming + 256px WebP.',
+    high: 'Consumer Open-Kitchen Mode · Full 1K–2K PBR inspection detail.',
+    mid: 'Rider 4G/5G Balanced · Meshopt + Draco + 512px WebP (~71% smaller).',
+    low: 'Rider B1/B2 Weak Signal · Ultra-fast <380KB map (-88% payload).',
   };
   document.getElementById('lod-policy-note').textContent = policyNotes[lodTier];
 
-  renderObjectList(manifest);
+  renderStoreCard(manifest);
+  renderWaypointList(manifest);
+  renderAuditList(manifest);
   renderScenePills();
+  engine.setStoreOverlays(manifest, state.activePersona, handlePinClick);
 }
 
 async function loadSceneById(sceneId) {
+  stopWalkthrough();
+  updateWalkBanner(null);
   state.selectedObjectId = null;
+  state.activeWaypointStep = null;
+  state.activeAuditId = null;
   document.getElementById('inspector-body').innerHTML =
-    'Select any asset in the viewport or search below.';
+    'Click a 3D pin, waypoint, or store fixture to inspect geometry & hygiene details.';
   document.getElementById('btn-download-glb').disabled = true;
   engine.resetCamera(520);
 
@@ -168,17 +337,17 @@ async function probeWorker(url, silent = false) {
     state.workerLive = true;
     localStorage.setItem('spatialforge_worker_url', clean);
     badge.className = 'status-pill status-live';
-    badge.innerHTML = `<span class="dot"></span>${data.hardware?.device_name || 'Colab GPU Live'}`;
+    badge.innerHTML = `<span class="dot"></span>${data.hardware?.device_name || data.service || 'Colab GPU Live'}`;
     if (!silent) {
-      probeEl.textContent = `Connected · ${data.hardware?.device_name} (${data.hardware?.total_vram_gb} GB VRAM)`;
+      probeEl.textContent = `Connected · ${data.hardware?.device_name || 'Edge Gateway'} Ready`;
     }
     return true;
   } catch (err) {
     state.workerLive = false;
     badge.className = 'status-pill status-offline';
-    badge.innerHTML = '<span class="dot"></span>Local Showcase';
+    badge.innerHTML = '<span class="dot"></span>Edge Local';
     if (!silent) {
-      probeEl.textContent = `Worker unreachable (${err.message}). Using pre-baked showcase.`;
+      probeEl.textContent = `Worker unreachable (${err.message}). Using baked offline stores.`;
     }
     return false;
   }
@@ -207,7 +376,7 @@ async function bootstrapCatalog() {
 async function runLiveGeneration(prompt) {
   if (!prompt.trim()) return;
   if (!state.workerLive || !state.workerUrl) {
-    showToast('Colab GPU Worker offline — connect your Colab Tunnel URL or use Spatial Focus.');
+    showToast('Colab A100 Worker offline — open Capture to connect Colab GPU or use Locate.');
     document.getElementById('worker-modal').classList.remove('hidden');
     return;
   }
@@ -248,7 +417,7 @@ async function runLiveGeneration(prompt) {
             lighting: ev.scene.lighting,
           });
           await renderManifest(ev.scene, state.activeLod);
-          showToast(`Synthesized "${ev.scene.title}" on Colab A100.`);
+          showToast(`Reconstructed "${ev.scene.title}" on Colab A100.`);
         }
       }
     }
@@ -258,6 +427,31 @@ async function runLiveGeneration(prompt) {
 }
 
 // --- Wire Controls ---
+document.querySelectorAll('#persona-buttons .seg-btn').forEach((btn) => {
+  btn.onclick = () => setPersona(btn.dataset.persona, true);
+});
+
+document.getElementById('btn-start-walk').onclick = () => {
+  if (state.walking) {
+    stopWalkthrough();
+    return;
+  }
+  const route = state.activeManifest?.navigation_route;
+  if (!route) return;
+  state.walking = true;
+  updateWalkButtonLabel();
+  engine.sequencer.startRiderWalkthrough(
+    route,
+    (payload) => updateWalkBanner(payload),
+    () => {
+      state.walking = false;
+      updateWalkButtonLabel();
+      showToast(`Arrived at ${route.pickup_label}`);
+    },
+    10000,
+  );
+};
+
 document.querySelectorAll('#lod-buttons .seg-btn').forEach((btn) => {
   btn.onclick = () => {
     if (state.activeManifest) renderManifest(state.activeManifest, btn.dataset.lod);
@@ -279,10 +473,12 @@ document.getElementById('btn-theme-toggle').textContent = themeManager.isLight ?
 
 document.getElementById('btn-hud-toggle').onclick = () => {
   const hidden = themeManager.toggleHud();
+  engine.setOverlaysVisible(!hidden);
   document.getElementById('btn-hud-restore').classList.toggle('hidden', !hidden);
 };
 document.getElementById('btn-hud-restore').onclick = () => {
   themeManager.setHudHidden(false);
+  engine.setOverlaysVisible(true);
   document.getElementById('btn-hud-restore').classList.add('hidden');
 };
 
@@ -290,23 +486,47 @@ window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
   if (e.key.toLowerCase() === 'h') {
     const hidden = themeManager.toggleHud();
+    engine.setOverlaysVisible(!hidden);
     document.getElementById('btn-hud-restore').classList.toggle('hidden', !hidden);
   }
 });
 
-document.getElementById('btn-reset-cam').onclick = () => engine.resetCamera();
+document.getElementById('btn-reset-cam').onclick = () => {
+  stopWalkthrough();
+  updateWalkBanner(null);
+  engine.resetCamera();
+};
 document.getElementById('btn-toggle-wireframe').onclick = () => engine.toggleWireframe();
 document.getElementById('btn-toggle-tour').onclick = () => {
+  stopWalkthrough();
+  updateWalkBanner(null);
   const active = engine.sequencer.toggle();
   document.getElementById('btn-toggle-tour').classList.toggle('active', active);
 };
 
 document.getElementById('btn-focus').onclick = () => {
   const q = document.getElementById('command-input').value;
+  if (!q.trim()) return;
+  // Also match open-kitchen audit items directly for natural queries like "看看后厨" / "取餐口在哪"
+  const audits = state.activeManifest?.kitchen_audit || [];
+  const lower = q.toLowerCase();
+  const auditMatch = audits.find(
+    (a) =>
+      a.area_name.toLowerCase().includes(lower) ||
+      (lower.includes('后厨') && a.area_name.includes('明厨')) ||
+      (lower.includes('kitchen') && a.area_name.includes('明厨')) ||
+      (lower.includes('取餐') && a.area_name.includes('取餐')) ||
+      (lower.includes('冷链') && a.area_name.includes('冷链')),
+  );
+  if (auditMatch && state.activePersona === 'consumer') {
+    inspectAuditItem(auditMatch);
+    showToast(`Kitchen Audit · ${auditMatch.area_name} (${auditMatch.score}/100)`);
+    return;
+  }
   const hit = resolveSpatialFocus(state.activeManifest, q);
   if (hit) {
     selectAndFocusObject(hit.object);
-    showToast(`Focused · ${hit.object.name}`);
+    showToast(`Located · ${hit.object.name}`);
   }
 };
 
@@ -340,12 +560,27 @@ document.getElementById('btn-disconnect-worker').onclick = async () => {
   document.getElementById('worker-modal').classList.add('hidden');
 };
 
-// Expose deterministic control handle for automated cinematic video capture
+// Expose deterministic control handle for automated visual audit & product GIF/video capture
 window.__SPATIALFORGE__ = {
   engine,
   themeManager,
   loadSceneById,
+  setPersona,
   setLod: (tier) => state.activeManifest && renderManifest(state.activeManifest, tier),
+  setWalkProgress: (u) => {
+    const route = state.activeManifest?.navigation_route;
+    if (!route) return null;
+    stopWalkthrough();
+    return engine.sequencer.setWalkthroughProgress(u, route, (payload) => updateWalkBanner(payload));
+  },
+  inspectAudit: (index = 0) => {
+    const item = state.activeManifest?.kitchen_audit?.[index];
+    if (item) inspectAuditItem(item);
+    return item?.area_name || null;
+  },
+  openCaptureModal: (open) => {
+    document.getElementById('worker-modal').classList.toggle('hidden', !open);
+  },
   focus: (q) => {
     const hit = resolveSpatialFocus(state.activeManifest, q);
     if (hit) selectAndFocusObject(hit.object);
@@ -359,6 +594,7 @@ window.__SPATIALFORGE__ = {
   },
   setHudHidden: (hidden) => {
     themeManager.setHudHidden(hidden);
+    engine.setOverlaysVisible(!hidden);
     document.getElementById('btn-hud-restore').classList.toggle('hidden', !hidden);
   },
 };

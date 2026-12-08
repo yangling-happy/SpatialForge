@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SpatialForge — 3D Spatial Engine</title>
+  <title>SpatialForge — 3D Offline Store Map Engine</title>
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     {
@@ -16,6 +16,7 @@
 </head>
 <body>
   <div id="viewport"></div>
+  <div id="spatial-pins-layer" class="pins-layer hud-el" aria-label="3D Spatial Pins"></div>
 
   <!-- Cinema Mode Restore Pill -->
   <button id="btn-hud-restore" class="surface restore-pill hidden">Show Interface (H)</button>
@@ -30,42 +31,78 @@
       </svg>
       <div>
         <h1>SpatialForge</h1>
-        <p class="subtitle">Colab A100 · KMP · Adaptive LOD</p>
+        <p class="subtitle">Video → 3D Store Map · Rider &amp; Open Kitchen</p>
       </div>
     </div>
 
-    <nav class="scene-pills" id="scene-pills" aria-label="Scenes"></nav>
+    <nav class="scene-pills" id="scene-pills" aria-label="Stores"></nav>
 
     <div class="topbar-actions">
-      <span id="worker-badge" class="status-pill status-offline"><span class="dot"></span>Local Showcase</span>
+      <span id="worker-badge" class="status-pill status-offline"><span class="dot"></span>Edge Local</span>
+      <button id="btn-worker-modal" class="btn btn-ghost" title="Smartphone Video Capture &amp; Colab A100">Capture</button>
       <button id="btn-theme-toggle" class="btn btn-ghost" title="Toggle Dark / Light Gallery">Light</button>
       <button id="btn-hud-toggle" class="btn btn-ghost" title="Hide HUD (H)">Cinema</button>
-      <button id="btn-worker-modal" class="btn btn-ghost">Colab GPU</button>
       <a class="btn btn-primary" href="https://github.com/yangling-happy/SpatialForge" target="_blank" rel="noreferrer">GitHub</a>
     </div>
   </header>
 
-  <!-- Left Panel: Scene Outliner & Selected Asset -->
+  <!-- Floating Rider Navigation Step Banner -->
+  <div id="walk-banner" class="walk-banner surface hud-el hidden" role="status">
+    <span id="walk-step-pill" class="meta-pill tabular">STEP 1/5</span>
+    <span id="walk-instruction" class="walk-instruction">下至 B1 西区扶梯口，直行进入咖啡馆走廊</span>
+    <span id="walk-remaining" class="walk-remaining tabular">16.8m</span>
+  </div>
+
+  <!-- Left Panel: Dual-Persona Store Navigator & Open-Kitchen Audit -->
   <aside class="panel panel-left surface hud-el">
-    <div class="panel-header">
-      <h2>Scene Graph</h2>
-      <span id="object-count-pill" class="meta-pill">0 assets</span>
+    <div class="segmented persona-switch" id="persona-buttons" role="tablist">
+      <button data-persona="rider" class="seg-btn active" role="tab">Rider 骑手找店</button>
+      <button data-persona="consumer" class="seg-btn" role="tab">Consumer 明厨探店</button>
     </div>
-    <p id="scene-prompt-preview" class="muted small"></p>
-    <div id="object-list" class="object-list"></div>
+
+    <div class="store-card" id="store-meta-card">
+      <div class="store-card-top">
+        <strong id="store-name-zh" class="store-name">商场 B1 精品咖啡馆</strong>
+        <span id="store-hygiene-pill" class="hygiene-pill"><span class="dot"></span>A · 98</span>
+      </div>
+      <div class="store-tags" id="store-tags-row">
+        <span class="meta-pill tabular" id="store-floor-tag">B1-W14</span>
+        <span class="meta-pill tabular" id="store-pickup-tag">Pickup A04</span>
+        <span class="meta-pill tabular" id="store-eta-tag">~20s</span>
+      </div>
+    </div>
+
+    <!-- Rider Mode Body -->
+    <div id="rider-pane" class="persona-pane">
+      <button id="btn-start-walk" class="btn btn-primary walk-cta">Walk Route to Pickup</button>
+      <div class="panel-header">
+        <h2>Last-100m Waypoints</h2>
+        <span id="route-distance-pill" class="meta-pill tabular">16.8m</span>
+      </div>
+      <div id="waypoint-list" class="object-list"></div>
+    </div>
+
+    <!-- Consumer Mode Body -->
+    <div id="consumer-pane" class="persona-pane hidden">
+      <div class="panel-header">
+        <h2>Open-Kitchen Audit</h2>
+        <span id="audit-count-pill" class="meta-pill">4 verified</span>
+      </div>
+      <div id="audit-list" class="object-list"></div>
+    </div>
 
     <div class="inspector">
       <div class="panel-header">
-        <h3>Inspector</h3>
+        <h3>Spatial Inspector</h3>
         <button id="btn-download-glb" class="btn-inline" disabled>Export .glb</button>
       </div>
       <div id="inspector-body" class="inspector-body muted small">
-        Select any asset in the viewport or search below.
+        Click a 3D pin, waypoint, or store fixture to inspect geometry &amp; hygiene details.
       </div>
     </div>
   </aside>
 
-  <!-- Right Panel: Adaptive LOD & Lighting Telemetry -->
+  <!-- Right Panel: Adaptive LOD & Store Telemetry -->
   <aside class="panel panel-right surface hud-el">
     <div class="panel-header">
       <h2>Adaptive LOD</h2>
@@ -73,10 +110,10 @@
     </div>
 
     <div class="control-group">
-      <label>Geometry &amp; Texture Tier</label>
+      <label>Bandwidth &amp; Geometry Tier</label>
       <div class="segmented" id="lod-buttons">
-        <button data-lod="high" class="seg-btn active">High</button>
-        <button data-lod="mid" class="seg-btn">Mid</button>
+        <button data-lod="high" class="seg-btn">High</button>
+        <button data-lod="mid" class="seg-btn active">Mid</button>
         <button data-lod="low" class="seg-btn">Low</button>
       </div>
       <p id="lod-policy-note" class="muted tiny"></p>
@@ -92,7 +129,7 @@
         <strong id="m-bytes" class="tabular">—</strong>
       </div>
       <div class="metric-card">
-        <span class="metric-label">Reduction</span>
+        <span class="metric-label">Data Saved</span>
         <strong id="m-savings" class="tabular">0%</strong>
       </div>
       <div class="metric-card">
@@ -110,20 +147,20 @@
     </div>
 
     <div class="control-group">
-      <label>HDRI Environment</label>
+      <label>Store Lighting Rig</label>
       <div class="segmented lighting-grid" id="lighting-buttons">
-        <button data-lighting="zen_daylight" class="seg-btn">Atelier</button>
-        <button data-lighting="mars_orbit" class="seg-btn">Foundry</button>
-        <button data-lighting="studio" class="seg-btn">Studio</button>
-        <button data-lighting="cyberpunk" class="seg-btn">Noir</button>
+        <button data-lighting="zen_daylight" class="seg-btn">B1 Mall</button>
+        <button data-lighting="mars_orbit" class="seg-btn">Bistro</button>
+        <button data-lighting="studio" class="seg-btn">Bakery</button>
+        <button data-lighting="cyberpunk" class="seg-btn">Night</button>
       </div>
     </div>
 
     <div class="control-group">
       <label>Viewport</label>
       <div class="row-actions">
-        <button id="btn-reset-cam" class="btn btn-ghost btn-sm">Reset</button>
-        <button id="btn-toggle-tour" class="btn btn-ghost btn-sm">Tour</button>
+        <button id="btn-reset-cam" class="btn btn-ghost btn-sm">Overview</button>
+        <button id="btn-toggle-tour" class="btn btn-ghost btn-sm">Orbit</button>
         <button id="btn-toggle-wireframe" class="btn btn-ghost btn-sm">Mesh</button>
       </div>
     </div>
@@ -133,7 +170,7 @@
   <footer class="command-bar surface hud-el">
     <div id="sse-progress-wrap" class="sse-wrap hidden">
       <div class="sse-meta">
-        <span id="sse-phase-badge" class="meta-pill">PLANNING</span>
+        <span id="sse-phase-badge" class="meta-pill">INGEST</span>
         <span id="sse-message" class="small muted">Initializing...</span>
       </div>
       <div class="progress-track">
@@ -145,25 +182,49 @@
       <input
         id="command-input"
         type="text"
-        placeholder="Focus any asset (e.g. 古董相机 / 战术头盔 / sofa) or enter a prompt for Colab A100..."
+        placeholder="Ask store map (e.g. 取餐口在哪 / 看看后厨 / 冷链 / pickup) or stream Colab A100..."
       />
-      <button id="btn-focus" class="btn btn-ghost">Focus</button>
-      <button id="btn-generate" class="btn btn-primary">Generate</button>
+      <button id="btn-focus" class="btn btn-ghost">Locate</button>
+      <button id="btn-generate" class="btn btn-primary">Build 3D</button>
     </div>
     <div id="focus-toast" class="toast hidden"></div>
   </footer>
 
-  <!-- Colab Worker Connection Sheet -->
+  <!-- Merchant Smartphone Video Capture & Colab A100 Worker Sheet -->
   <div id="worker-modal" class="modal-backdrop hidden">
     <div class="modal surface">
       <div class="panel-header">
-        <h2>Connect Colab Pro+ Worker</h2>
+        <h2>Merchant Capture · Colab A100 Pipeline</h2>
         <button id="btn-close-modal" class="btn-inline">Close</button>
       </div>
       <p class="muted small">
-        Run <code>colab/03_realtime_gpu_worker.ipynb</code> on Google Colab Pro+ and paste the
-        <code>https://*.trycloudflare.com</code> endpoint below.
+        Record a 45-second smartphone walkthrough video from corridor entrance to open kitchen.
+        SpatialForge filters motion blur, masks faces, reconstructs 3D store geometry &amp; Qwen2.5-VL hygiene pins on Colab Pro+ A100, and serves 3-tier LOD via Go Edge Gateway.
       </p>
+      <div class="ingest-steps">
+        <div class="ingest-step">
+          <span class="meta-pill tabular">01</span>
+          <div>
+            <strong>Smartphone Video Ingest</strong>
+            <div class="muted tiny"><code>video_ingest.py</code> · Laplacian blur rejection + face privacy blur</div>
+          </div>
+        </div>
+        <div class="ingest-step">
+          <span class="meta-pill tabular">02</span>
+          <div>
+            <strong>Colab Pro+ A100 Reconstruction &amp; VLM Audit</strong>
+            <div class="muted tiny">3DGS / Mesh + Qwen2.5-VL Pickup POI &amp; Open-Kitchen Score</div>
+          </div>
+        </div>
+        <div class="ingest-step">
+          <span class="meta-pill tabular">03</span>
+          <div>
+            <strong>3-Tier LOD Pyramid + Go Edge Gateway</strong>
+            <div class="muted tiny">Rider B1 cellular (-88.9% payload) · Consumer HIGH LOD audit</div>
+          </div>
+        </div>
+      </div>
+      <label class="modal-label" for="worker-url-input">Live Colab A100 Worker or Go Gateway URL</label>
       <input
         id="worker-url-input"
         type="url"
@@ -172,8 +233,8 @@
       />
       <div id="worker-probe-result" class="muted small"></div>
       <div class="modal-actions">
-        <button id="btn-disconnect-worker" class="btn btn-ghost">Local Showcase</button>
-        <button id="btn-connect-worker" class="btn btn-primary">Connect</button>
+        <button id="btn-disconnect-worker" class="btn btn-ghost">Use Baked Stores</button>
+        <button id="btn-connect-worker" class="btn btn-primary">Connect Worker</button>
       </div>
     </div>
   </div>
