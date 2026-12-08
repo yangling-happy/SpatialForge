@@ -154,17 +154,17 @@ export class EnvironmentRig {
     this.rimLight.color.setHex(cfg.rimColor);
     this.rimLight.intensity = isLightTheme ? cfg.rimIntensity * 0.65 : cfg.rimIntensity;
 
-    this.hemiLight.intensity = isLightTheme ? 0.68 : 0.30;
-    this.renderer.toneMappingExposure = isLightTheme ? cfg.exposure * 1.06 : cfg.exposure;
+    this.hemiLight.intensity = isLightTheme ? 0.52 : 0.16;
+    this.renderer.toneMappingExposure = isLightTheme ? cfg.exposure * 1.04 : cfg.exposure * 1.02;
 
     if (this.bloomPass) {
-      this.bloomPass.strength = isLightTheme ? cfg.bloomStrength * 0.5 : cfg.bloomStrength;
+      this.bloomPass.strength = isLightTheme ? cfg.bloomStrength * 0.45 : cfg.bloomStrength;
     }
 
     try {
       const envTex = await this.loadHdr(cfg.hdr);
       this.scene.environment = envTex;
-      this.scene.environmentIntensity = isLightTheme ? cfg.envIntensity * 0.9 : cfg.envIntensity;
+      this.scene.environmentIntensity = isLightTheme ? cfg.envIntensity * 0.85 : cfg.envIntensity * 0.92;
     } catch {
       // Non-fatal fallback if offline without HDR file
     }

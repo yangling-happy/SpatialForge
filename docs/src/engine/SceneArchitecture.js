@@ -192,6 +192,45 @@ export class SceneArchitecture {
     overheadBeam.position.set(0, 3.92, -2.30);
     overheadBeam.castShadow = true;
     this.group.add(overheadBeam);
+
+    // 7. Gallery Overhead Track Rail + 4 Matte Black Spotlight Housings
+    const railMat = new THREE.MeshStandardMaterial({
+      color: 0x111114,
+      roughness: 0.38,
+      metalness: 0.85,
+    });
+    const trackRail = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.04, 0.06), railMat);
+    trackRail.position.set(0, 3.65, 0.55);
+    this.group.add(trackRail);
+
+    for (const lx of [-1.45, -0.5, 0.5, 1.45]) {
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.14, 16), railMat);
+      stem.position.set(lx, 3.57, 0.55);
+      const housing = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.068, 0.17, 24), railMat);
+      housing.position.set(lx, 3.45, 0.52);
+      housing.rotation.x = Math.PI * 0.22;
+      this.group.add(stem, housing);
+    }
+
+    // 8. Minimalist Framed Architectural Relief Panels on Flanking Walls
+    this.frameMat = new THREE.MeshStandardMaterial({
+      color: 0x121215,
+      roughness: 0.42,
+      metalness: 0.65,
+    });
+    this.canvasMat = new THREE.MeshStandardMaterial({
+      color: 0x222328,
+      roughness: 0.88,
+      metalness: 0.05,
+    });
+    for (const fx of [-3.95, 3.95]) {
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(1.18, 1.52, 0.05), this.frameMat);
+      frame.position.set(fx, 1.95, -2.42);
+      frame.castShadow = true;
+      const art = new THREE.Mesh(new THREE.BoxGeometry(1.06, 1.40, 0.02), this.canvasMat);
+      art.position.set(fx, 1.95, -2.39);
+      this.group.add(frame, art);
+    }
   }
 
   applyTheme(isLightTheme, lightingPreset) {
