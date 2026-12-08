@@ -6,7 +6,11 @@ import argparse
 import json
 from pathlib import Path
 
-from spatial_forge.video_ingest import ingest_walkthrough_video
+from spatial_forge.video_ingest import (
+    detect_shot_boundaries,
+    extract_frames_ffmpeg,
+    ingest_walkthrough_video,
+)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -25,11 +29,23 @@ def main(argv: list[str] | None = None) -> int:
     p_ingest.add_argument("--blur-percentile", type=float, default=30.0, help="Adaptive blur cutoff percentile")
     p_ingest.add_argument("--no-privacy-mask", action="store_true", help="Disable OpenCV face privacy blur")
 
+    p_shots = sub.add_parser("segment-shots", help="Detect shot cuts in edited UGC/Bilibili videos")
+    p_shots.add_argument("video", type=Path, help="Input edited store-exploration video")
+    p_shots.add_argument("--out", type=Path, required=True, help="Output directory for extracted frames")
+    p_shots.add_argument("--fps", type=float, default=1.5, help="Extraction FPS (default: 1.5)")
+    p_shots.add_argument("--cut-threshold", type=float, default=None, help="Override adaptive shot cut threshold")
+
     p_serve = sub.add_parser("serve", help="Run FastAPI SSE GPU worker locally")
     p_serve.add_argument("--host", default="0.0.0.0")
     p_serve.add_argument("--port", type=int, default=8000)
 
     args = parser.parse_args(argv)
+    if args.command == "segment-shots":
+        frames = extract_frames_ffmpeg(args.video, args.out / "raw_frames", fps=args.fps, max_width=960)
+        shots = detect_shot_boundaries(frames, cut_threshold=args.cut_threshold)
+        print(json.dumps([s.to_dict() for s in shots], indent=2, ensure_ascii=False))
+        return 0
+
     if args.command == "ingest":
         summary = ingest_walkthrough_video(
             video_path=args.video,

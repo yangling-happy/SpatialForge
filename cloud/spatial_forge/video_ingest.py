@@ -27,6 +27,26 @@ class FrameQualityReport:
 
 
 @dataclass(frozen=True)
+class ShotSegment:
+    shot_index: int
+    start_frame: int
+    end_frame: int
+    frame_count: int
+    representative_frame: str
+    representative_sharpness: float
+
+    def to_dict(self) -> dict:
+        return {
+            "shot_index": self.shot_index,
+            "start_frame": self.start_frame,
+            "end_frame": self.end_frame,
+            "frame_count": self.frame_count,
+            "representative_frame": self.representative_frame,
+            "representative_sharpness": round(self.representative_sharpness, 2),
+        }
+
+
+@dataclass(frozen=True)
 class VideoIngestSummary:
     total_extracted: int
     accepted_keyframes: int
@@ -258,3 +278,79 @@ def ingest_walkthrough_video(
         privacy_regions_by_frame=privacy_map or None,
     )
     return summary
+
+
+def _frame_signature(img: Image.Image) -> tuple[np.ndarray, np.ndarray]:
+    """Compute normalized RGB histogram (48-bin) + 16x16 structural thumbnail for shot cut detection."""
+    rgb = img.convert("RGB")
+    arr = np.asarray(rgb.resize((64, 64), Image.Resampling.BILINEAR), dtype=np.float32)
+    hists = []
+    for ch in range(3):
+        h, _ = np.histogram(arr[:, :, ch], bins=16, range=(0, 256))
+        hists.append(h.astype(np.float32))
+    hist = np.concatenate(hists)
+    hist /= float(np.sum(hist)) + 1e-6
+
+    thumb = np.asarray(rgb.resize((16, 16), Image.Resampling.BILINEAR), dtype=np.float32) / 255.0
+    return hist, thumb
+
+
+def detect_shot_boundaries(
+    frame_paths: list[Path],
+    *,
+    cut_threshold: float | None = None,
+    min_shot_frames: int = 2,
+) -> list[ShotSegment]:
+    """Split a discontinuous edited UGC/vlog video into spatially continuous shot segments.
+
+    Combines normalized RGB histogram L1 distance (0.55 weight) and 16x16 spatial layout
+    L1 difference (0.45 weight). When ``cut_threshold`` is ``None``, automatically computes
+    an adaptive spike threshold ``max(0.18, mean + 1.6 * std)`` calibrated for real UGC vlogs.
+    """
+    if not frame_paths:
+        return []
+
+    sigs: list[tuple[np.ndarray, np.ndarray]] = []
+    sharpness: list[float] = []
+    for fpath in frame_paths:
+        with Image.open(fpath) as im:
+            sigs.append(_frame_signature(im))
+            sharpness.append(compute_laplacian_variance(np.asarray(im.convert("L"), dtype=np.float32)))
+
+    diffs: list[float] = []
+    for i in range(1, len(frame_paths)):
+        hist_diff = 0.5 * float(np.sum(np.abs(sigs[i][0] - sigs[i - 1][0])))
+        thumb_diff = float(np.mean(np.abs(sigs[i][1] - sigs[i - 1][1])))
+        diffs.append(0.55 * hist_diff + 0.45 * thumb_diff)
+
+    if cut_threshold is None and diffs:
+        arr = np.array(diffs, dtype=np.float32)
+        effective_thr = max(0.18, float(arr.mean() + 1.6 * arr.std()))
+    else:
+        effective_thr = float(cut_threshold or 0.25)
+
+    raw_ranges: list[tuple[int, int]] = []
+    start = 0
+    for i, score in enumerate(diffs, start=1):
+        if score >= effective_thr:
+            raw_ranges.append((start, i - 1))
+            start = i
+    raw_ranges.append((start, len(frame_paths) - 1))
+
+    # Filter ultra-brief transition flashes unless it's the only segment
+    valid_ranges = [r for r in raw_ranges if (r[1] - r[0] + 1) >= min_shot_frames] or raw_ranges
+
+    segments: list[ShotSegment] = []
+    for idx, (s, e) in enumerate(valid_ranges):
+        best_i = max(range(s, e + 1), key=lambda k: sharpness[k])
+        segments.append(
+            ShotSegment(
+                shot_index=idx,
+                start_frame=s,
+                end_frame=e,
+                frame_count=e - s + 1,
+                representative_frame=str(frame_paths[best_i]),
+                representative_sharpness=sharpness[best_i],
+            )
+        )
+    return segments
