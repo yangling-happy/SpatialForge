@@ -172,13 +172,44 @@ def _clamp_to_bounds(
         obj.transform.position.z = 0.5 * (min_z + max_z)
 
 
+def _topological_support_levels(objects: list[PlannedObject]) -> list[list[PlannedObject]]:
+    """Group objects by support depth (0=floor, 1=on floor obj, 2=on riser/tray, ...)."""
+    obj_by_id = {o.id: o for o in objects}
+    depth_cache: dict[str, int] = {}
+
+    def compute_depth(oid: str, visiting: set[str]) -> int:
+        if oid in depth_cache:
+            return depth_cache[oid]
+        obj = obj_by_id[oid]
+        parent = obj.support_surface
+        if parent == "floor" or parent not in obj_by_id or parent in visiting:
+            depth_cache[oid] = 0
+            return 0
+        visiting.add(oid)
+        d = 1 + compute_depth(parent, visiting)
+        visiting.discard(oid)
+        depth_cache[oid] = d
+        return d
+
+    max_depth = 0
+    for o in objects:
+        d = compute_depth(o.id, set())
+        max_depth = max(max_depth, d)
+
+    levels: list[list[PlannedObject]] = [[] for _ in range(max_depth + 1)]
+    for o in objects:
+        levels[depth_cache[o.id]].append(o)
+    return levels
+
+
 def resolve_layout_collisions(
     scene: PlannedScene,
     max_iterations: int = 32,
     clearance: float = 0.04,
 ) -> tuple[PlannedScene, LayoutDiagnostics, LayoutDiagnostics]:
-    """Resolve grounding, room/surface clamping, and AABB collisions.
+    """Resolve multi-tier nested grounding, bounds clamping, and AABB collisions.
 
+    Supports arbitrary support DAG depths (e.g. floor -> workbench -> riser -> hero_asset).
     Returns (resolved_scene, diagnostics_before, diagnostics_after).
     """
     before = diagnose_layout(scene)
@@ -187,64 +218,54 @@ def resolve_layout_collisions(
     half_room_x = resolved.room_bounds.width * 0.5
     half_room_z = resolved.room_bounds.depth * 0.5
 
-    # Topological order: floor objects first, then supported children
     obj_by_id: dict[str, PlannedObject] = {o.id: o for o in resolved.objects}
-    floor_objs = [o for o in resolved.objects if o.support_surface == "floor"]
-    child_objs = [o for o in resolved.objects if o.support_surface != "floor"]
+    levels = _topological_support_levels(resolved.objects)
 
-    # 1. Ground floor objects and clamp to room bounds
-    for obj in floor_objs:
-        obj.transform.position.y = 0.0
-        _clamp_to_bounds(obj, -half_room_x, half_room_x, -half_room_z, half_room_z)
-
-    # 2. Separate floor objects iteratively
-    _separate_group(
-        floor_objs,
-        bounds=(-half_room_x, half_room_x, -half_room_z, half_room_z),
-        max_iterations=max_iterations,
-        clearance=clearance,
-    )
-
-    # 3. Group children by support_surface, snap Y to parent top, clamp & separate
-    children_by_parent: dict[str, list[PlannedObject]] = {}
-    for child in child_objs:
-        children_by_parent.setdefault(child.support_surface, []).append(child)
-
-    for parent_id, children in children_by_parent.items():
-        parent = obj_by_id.get(parent_id)
-        if parent is None:
-            for c in children:
-                c.support_surface = "floor"
-                c.transform.position.y = 0.0
-                _clamp_to_bounds(
-                    c, -half_room_x, half_room_x, -half_room_z, half_room_z
-                )
+    for depth, level_objs in enumerate(levels):
+        if depth == 0:
+            for obj in level_objs:
+                obj.support_surface = "floor"
+                obj.transform.position.y = 0.0
+                _clamp_to_bounds(obj, -half_room_x, half_room_x, -half_room_z, half_room_z)
+            _separate_group(
+                level_objs,
+                bounds=(-half_room_x, half_room_x, -half_room_z, half_room_z),
+                max_iterations=max_iterations,
+                clearance=clearance,
+            )
             continue
 
-        parent_box = compute_object_aabb(parent)
-        for c in children:
-            c.transform.position.y = round(parent_box.max_y, 4)
-            _clamp_to_bounds(
-                c,
-                parent_box.min_x,
-                parent_box.max_x,
-                parent_box.min_z,
-                parent_box.max_z,
-                margin=0.025,
-            )
+        by_parent: dict[str, list[PlannedObject]] = {}
+        for child in level_objs:
+            by_parent.setdefault(child.support_surface, []).append(child)
 
-        _separate_group(
-            children,
-            bounds=(
-                parent_box.min_x,
-                parent_box.max_x,
-                parent_box.min_z,
-                parent_box.max_z,
-            ),
-            max_iterations=max_iterations,
-            clearance=clearance,
-            margin=0.025,
-        )
+        for parent_id, children in by_parent.items():
+            parent = obj_by_id.get(parent_id)
+            if parent is None:
+                continue
+            parent_box = compute_object_aabb(parent)
+            for c in children:
+                c.transform.position.y = round(parent_box.max_y, 4)
+                _clamp_to_bounds(
+                    c,
+                    parent_box.min_x,
+                    parent_box.max_x,
+                    parent_box.min_z,
+                    parent_box.max_z,
+                    margin=0.02,
+                )
+            _separate_group(
+                children,
+                bounds=(
+                    parent_box.min_x,
+                    parent_box.max_x,
+                    parent_box.min_z,
+                    parent_box.max_z,
+                ),
+                max_iterations=max_iterations,
+                clearance=clearance,
+                margin=0.02,
+            )
 
     # Round coordinates cleanly for reproducible JSON manifests
     for obj in resolved.objects:
