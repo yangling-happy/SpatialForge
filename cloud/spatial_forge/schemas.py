@@ -110,6 +110,56 @@ class LodBenchmarkSummary(BaseModel):
     collisions_after_solver: int = 0
 
 
+class KitchenAuditStatus(str, Enum):
+    VERIFIED = "verified"
+    ATTENTION = "attention"
+    PENDING = "pending"
+
+
+class NavigationWaypoint(BaseModel):
+    id: str
+    step_index: int = Field(ge=1)
+    label: str
+    instruction: str
+    position: Vec3
+    look_at: Vec3
+    distance_from_start_m: float = Field(ge=0.0)
+    zone: str = "corridor"
+
+
+class StoreNavigationRoute(BaseModel):
+    route_id: str
+    entry_label: str
+    pickup_label: str
+    total_distance_m: float = Field(ge=0.0)
+    estimated_walk_sec: int = Field(ge=1)
+    waypoints: list[NavigationWaypoint] = Field(default_factory=list)
+
+
+class KitchenAuditItem(BaseModel):
+    id: str
+    area_name: str
+    status: KitchenAuditStatus = KitchenAuditStatus.VERIFIED
+    score: int = Field(ge=0, le=100, default=96)
+    summary: str
+    target_object_id: str
+    position: Vec3
+    camera_position: Vec3
+    inspected_at: str = "2026-12-08"
+
+
+class StoreMetadata(BaseModel):
+    store_name: str
+    store_name_zh: str
+    mall_zone: str
+    floor_tag: str
+    category: str
+    pickup_window_code: str
+    hygiene_grade: str = "A"
+    hygiene_score: int = Field(ge=0, le=100, default=97)
+    avg_pickup_sec: int = Field(ge=5, default=22)
+
+
 class SceneManifest(BaseModel):
     scene_id: str
     title: str
@@ -118,12 +168,15 @@ class SceneManifest(BaseModel):
     created_at: str = Field(
         default_factory=lambda: datetime.now(timezone.utc).isoformat()
     )
-    generator: str = "SpatialForge-v0.1"
+    generator: str = "SpatialForge-v0.3"
     room_bounds: BoundingBox3D = Field(
         default_factory=lambda: BoundingBox3D(width=5.0, height=3.2, depth=4.0)
     )
     objects: list[SceneObject] = Field(default_factory=list)
     benchmark: LodBenchmarkSummary = Field(default_factory=LodBenchmarkSummary)
+    store_meta: StoreMetadata | None = None
+    navigation_route: StoreNavigationRoute | None = None
+    kitchen_audit: list[KitchenAuditItem] = Field(default_factory=list)
 
 
 class GenerateSceneRequest(BaseModel):

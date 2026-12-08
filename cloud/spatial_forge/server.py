@@ -136,6 +136,32 @@ def create_app(assets_dir: Path | None = None) -> FastAPI:
             raise HTTPException(status_code=404, detail=f"Scene '{scene_id}' not found")
         return scene_index[scene_id]
 
+    @app.get("/api/v1/stores/{scene_id}/navigation")
+    async def get_store_navigation(scene_id: str) -> dict:
+        _reload_existing_scenes()
+        manifest = scene_index.get(scene_id)
+        if manifest is None:
+            raise HTTPException(status_code=404, detail=f"Store '{scene_id}' not found")
+        return {
+            "scene_id": manifest.scene_id,
+            "store_meta": manifest.store_meta.model_dump() if manifest.store_meta else None,
+            "navigation_route": (
+                manifest.navigation_route.model_dump() if manifest.navigation_route else None
+            ),
+        }
+
+    @app.get("/api/v1/stores/{scene_id}/audit")
+    async def get_store_kitchen_audit(scene_id: str) -> dict:
+        _reload_existing_scenes()
+        manifest = scene_index.get(scene_id)
+        if manifest is None:
+            raise HTTPException(status_code=404, detail=f"Store '{scene_id}' not found")
+        return {
+            "scene_id": manifest.scene_id,
+            "store_meta": manifest.store_meta.model_dump() if manifest.store_meta else None,
+            "kitchen_audit": [item.model_dump() for item in manifest.kitchen_audit],
+        }
+
     @app.post("/api/v1/focus", response_model=CameraFocusResult)
     async def focus_object(req: FocusQueryRequest) -> CameraFocusResult:
         _reload_existing_scenes()
