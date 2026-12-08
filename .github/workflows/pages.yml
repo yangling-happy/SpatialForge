@@ -1,4 +1,4 @@
-name: Deploy GitHub Pages 3D Showcase
+name: Deploy GitHub Pages 3D Store Map
 
 on:
   push:
@@ -17,7 +17,38 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate-static-bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Verify static 3D store showcase assets & JS modules
+        run: |
+          test -f docs/index.html
+          test -f docs/scenes/catalog.json
+          test -f docs/media/product-user-flow.gif
+          test -f docs/media/spatialforge-demo.mp4
+          for f in docs/src/*.js docs/src/engine/*.js docs/src/ui/*.js; do
+            node --check "$f"
+          done
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          catalog = json.loads(Path("docs/scenes/catalog.json").read_text())
+          assert len(catalog["scenes"]) == 3
+          for s in catalog["scenes"]:
+              m = json.loads((Path("docs") / s["manifest_url"]).read_text())
+              assert m["store_meta"]["pickup_window_code"]
+              for obj in m["objects"]:
+                  for tier in ("high", "mid", "low"):
+                      p = Path("docs") / obj["lods"][tier]["url"]
+                      assert p.exists() and p.read_bytes()[:4] == b"glTF"
+          print("GitHub Pages static 3D store bundle validated cleanly!")
+          PY
+
   deploy:
+    needs: validate-static-bundle
+    if: github.event.repository.private == false || github.event_name == 'workflow_dispatch'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

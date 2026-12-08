@@ -36,9 +36,9 @@ jobs:
       - name: Lint Python with Ruff
         working-directory: cloud
         run: ruff check .
-      - name: Run cloud unit & SSE integration tests
+      - name: Run cloud unit, video ingest & SSE integration tests
         working-directory: cloud
-        run: PYTHONPATH=. pytest -v tests/test_pipeline.py
+        run: PYTHONPATH=. pytest -v
 
   kmp-shared-core:
     runs-on: ubuntu-latest
@@ -81,9 +81,12 @@ jobs:
           assert len(catalog["scenes"]) >= 3
           for s in catalog["scenes"]:
               manifest = json.loads((Path("docs") / s["manifest_url"]).read_text())
+              assert manifest.get("store_meta"), f"Missing store_meta in {s['scene_id']}"
+              assert len(manifest.get("navigation_route", {}).get("waypoints", [])) >= 3
+              assert len(manifest.get("kitchen_audit", [])) >= 3
               for obj in manifest["objects"]:
                   for tier in ("high", "mid", "low"):
                       glb = Path("docs") / obj["lods"][tier]["url"]
                       assert glb.exists() and glb.read_bytes()[:4] == b"glTF", f"Missing/invalid {glb}"
-          print(f"Verified {len(catalog['scenes'])} scenes and all 3-tier .glb binaries!")
+          print(f"Verified {len(catalog['scenes'])} store scenes, routes, audit pins and all 3-tier .glb binaries!")
           PY
