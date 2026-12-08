@@ -517,29 +517,38 @@ print(torch.cuda.get_device_name(0))""",
             ),
             (
                 "code",
-                """# @title 3. Run SpatialForge Video Ingest (Laplacian Blur Rejection + Privacy Masking)
-import json, sys
+                """# @title 3. Run SpatialForge Video Ingest (Adaptive Blur Rejection + OpenCV Face Privacy Mask)
+import json, sys, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, "/content/SpatialForge/cloud")
 from spatial_forge.video_ingest import ingest_walkthrough_video
 
+# Default public real-world dense urban-village narrow alley walking video (HumynLabs/Street-videos)
+PUBLIC_ALLEY_URL = (
+    "https://huggingface.co/datasets/HumynLabs/Street-videos/resolve/main/"
+    "0a922523-59da-4226-bd32-7b98be0855eb.mp4_0a922523-59da-4226-bd32-7b98be0855eb.mp4"
+)
 VIDEO_PATH = Path("/content/drive/MyDrive/SpatialForge/store_walkthrough.mp4")
-SCENE_NAME = "mall_b1_coffee_scan"
+if not VIDEO_PATH.exists():
+    VIDEO_PATH = Path("/content/urban_village_alley.mp4")
+    if not VIDEO_PATH.exists():
+        print("Downloading public real-world urban-village narrow alley walkthrough video...")
+        urllib.request.urlretrieve(PUBLIC_ALLEY_URL, VIDEO_PATH)
+
+SCENE_NAME = "urban_village_alley_3dgs"
 INGEST_DIR = Path(f"{GS_WORK_DIR}/{SCENE_NAME}_ingest")
 
-if VIDEO_PATH.exists():
-    report = ingest_walkthrough_video(
-        video_path=VIDEO_PATH,
-        output_dir=INGEST_DIR,
-        fps=2.0,
-        sharpness_threshold=55.0,
-        target_keyframes=120,
-        apply_privacy_mask=True,
-    )
-    print("Video Ingest Quality Report:", json.dumps(report.model_dump(), indent=2))
-else:
-    print(f"Upload a 45s smartphone walkthrough video to {VIDEO_PATH} and re-run this cell.")""",
+summary = ingest_walkthrough_video(
+    video_path=VIDEO_PATH,
+    output_dir=INGEST_DIR,
+    fps=8.0,
+    sharpness_threshold=None,
+    adaptive_blur_percentile=30.0,
+    target_keyframes=55,
+    apply_privacy_mask=True,
+)
+print("Video Ingest Quality Report:", json.dumps(summary.to_dict(), indent=2))""",
             ),
             (
                 "code",

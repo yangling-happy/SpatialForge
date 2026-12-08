@@ -115,24 +115,43 @@ def curate_keyframes(
     frame_paths: list[Path],
     output_dir: Path,
     *,
-    min_laplacian_var: float = 45.0,
+    min_laplacian_var: float | None = 45.0,
+    adaptive_blur_percentile: float = 25.0,
+    min_abs_laplacian_var: float = 3.0,
     min_brightness: float = 22.0,
     target_keyframes: int = 48,
     privacy_regions_by_frame: dict[int, list[tuple[int, int, int, int]]] | None = None,
 ) -> tuple[VideoIngestSummary, list[FrameQualityReport]]:
-    """Filter motion-blurred/underexposed frames and uniformly select crisp keyframes."""
-    output_dir.mkdir(parents=True, exist_ok=True)
-    reports: list[FrameQualityReport] = []
-    passing: list[tuple[int, Path, float]] = []
-    rejected_blur = 0
-    rejected_dark = 0
+    """Filter motion-blurred/underexposed frames and uniformly select crisp keyframes.
 
+    Pass ``min_laplacian_var=None`` for real handheld smartphone footage to automatically
+    adapt the blur cutoff to the video's sensor/lighting distribution (rejecting the
+    blurriest ``adaptive_blur_percentile``% frames plus any frame below ``min_abs_laplacian_var``).
+    """
+    output_dir.mkdir(parents=True, exist_ok=True)
+    measured: list[tuple[int, Path, float, float]] = []
     for idx, fpath in enumerate(frame_paths):
         with Image.open(fpath) as im:
             gray = np.asarray(im.convert("L"), dtype=np.float32)
             sharp = compute_laplacian_variance(gray)
             bright = float(np.mean(gray))
+        measured.append((idx, fpath, sharp, bright))
 
+    if min_laplacian_var is None and measured:
+        sharp_vals = np.array([m[2] for m in measured], dtype=np.float32)
+        effective_min_sharp = max(
+            min_abs_laplacian_var,
+            float(np.percentile(sharp_vals, adaptive_blur_percentile)),
+        )
+    else:
+        effective_min_sharp = float(min_laplacian_var or 0.0)
+
+    reports: list[FrameQualityReport] = []
+    passing: list[tuple[int, Path, float]] = []
+    rejected_blur = 0
+    rejected_dark = 0
+
+    for idx, fpath, sharp, bright in measured:
         if bright < min_brightness:
             rejected_dark += 1
             reports.append(
@@ -140,7 +159,7 @@ def curate_keyframes(
             )
             continue
 
-        if sharp < min_laplacian_var:
+        if sharp < effective_min_sharp:
             rejected_blur += 1
             reports.append(
                 FrameQualityReport(idx, str(fpath), round(sharp, 2), round(bright, 2), False, "motion_blur")
@@ -183,3 +202,59 @@ def curate_keyframes(
         keyframe_paths=saved_paths,
     )
     return summary, reports
+
+
+def detect_privacy_face_regions(img: Image.Image) -> list[tuple[int, int, int, int]]:
+    """Detect real human faces via OpenCV Haar Cascade when cv2 is installed."""
+    try:
+        import cv2  # type: ignore[import-not-found]
+    except Exception:
+        return []
+    cascade_path = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml"
+    if not cascade_path.exists():
+        return []
+    gray = np.asarray(img.convert("L"), dtype=np.uint8)
+    clf = cv2.CascadeClassifier(str(cascade_path))
+    faces = clf.detectMultiScale(gray, scaleFactor=1.12, minNeighbors=4, minSize=(28, 28))
+    boxes: list[tuple[int, int, int, int]] = []
+    for x, y, w, h in faces:
+        pad_x = int(w * 0.15)
+        pad_y = int(h * 0.18)
+        boxes.append((int(x - pad_x), int(y - pad_y), int(x + w + pad_x), int(y + h + pad_y)))
+    return boxes
+
+
+def ingest_walkthrough_video(
+    video_path: Path,
+    output_dir: Path,
+    *,
+    fps: float = 2.0,
+    max_width: int = 1280,
+    sharpness_threshold: float | None = None,
+    adaptive_blur_percentile: float = 30.0,
+    min_brightness: float = 22.0,
+    target_keyframes: int = 60,
+    apply_privacy_mask: bool = False,
+) -> VideoIngestSummary:
+    """End-to-end helper: extract frames via ffmpeg, filter blur/dark frames, and export keyframes."""
+    raw_dir = output_dir / "raw_frames"
+    keyframes_dir = output_dir / "keyframes"
+    extracted = extract_frames_ffmpeg(video_path, raw_dir, fps=fps, max_width=max_width)
+    privacy_map: dict[int, list[tuple[int, int, int, int]]] | None = None
+    if apply_privacy_mask and extracted:
+        privacy_map = {}
+        for idx, fpath in enumerate(extracted):
+            with Image.open(fpath) as sample:
+                faces = detect_privacy_face_regions(sample)
+            if faces:
+                privacy_map[idx] = faces
+    summary, _ = curate_keyframes(
+        extracted,
+        keyframes_dir,
+        min_laplacian_var=sharpness_threshold,
+        adaptive_blur_percentile=adaptive_blur_percentile,
+        min_brightness=min_brightness,
+        target_keyframes=target_keyframes,
+        privacy_regions_by_frame=privacy_map or None,
+    )
+    return summary

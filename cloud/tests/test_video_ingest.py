@@ -80,3 +80,34 @@ def test_privacy_mask_reduces_local_edge_sharpness() -> None:
     masked = apply_privacy_region_mask(img, regions=[(35, 35, 165, 165)], blur_radius=14.0)
     after_var = compute_laplacian_variance(np.asarray(masked.convert("L")))
     assert after_var < before_var * 0.2
+
+
+def test_adaptive_blur_threshold_handles_low_contrast_smartphone_video(tmp_path: Path) -> None:
+    """Real night/indoor smartphone videos have Laplacian variance ~3-30, not >50."""
+    raw_dir = tmp_path / "raw_low_contrast"
+    out_dir = tmp_path / "kf_low_contrast"
+    raw_dir.mkdir()
+
+    frames: list[Path] = []
+    for i in range(8):
+        p = raw_dir / f"f_{i:02d}.jpg"
+        if i < 2:
+            _make_blurry_frame(p)
+        else:
+            # Subtle low-contrast natural-like edges (Laplacian var ~8-20)
+            arr = np.full((240, 320, 3), 90, dtype=np.uint8)
+            arr[::4, :, :] = 102
+            arr[:, ::5, :] = 82
+            Image.fromarray(arr).save(p, quality=92)
+        frames.append(p)
+
+    summary, _ = curate_keyframes(
+        frames,
+        out_dir,
+        min_laplacian_var=None,
+        adaptive_blur_percentile=25.0,
+        target_keyframes=6,
+    )
+    assert summary.total_extracted == 8
+    assert summary.rejected_blurry == 2
+    assert summary.accepted_keyframes == 6
