@@ -20,14 +20,21 @@ import (
 func setupTestDocs(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
-	scenesDir := filepath.Join(dir, "scenes", "milanese_atelier")
+	scenesDir := filepath.Join(dir, "scenes", "mall_b1_coffee")
 	if err := os.MkdirAll(scenesDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
 	_ = os.WriteFile(filepath.Join(dir, "scenes", "catalog.json"),
-		[]byte(`{"scenes":[{"scene_id":"milanese_atelier","title":"Milanese Design Atelier"}]}`), 0o644)
+		[]byte(`{"scenes":[{"scene_id":"mall_b1_coffee","title":"B1 Specialty Coffee Bar"}]}`), 0o644)
 	_ = os.WriteFile(filepath.Join(scenesDir, "scene.json"),
-		[]byte(`{"scene_id":"milanese_atelier","title":"Milanese Design Atelier","objects":[]}`), 0o644)
+		[]byte(`{
+			"scene_id":"mall_b1_coffee",
+			"title":"B1 Specialty Coffee Bar",
+			"objects":[],
+			"store_meta":{"store_name":"B1 Specialty Coffee Bar","floor_tag":"B1-W14","pickup_window_code":"A04","hygiene_grade":"A","hygiene_score":98},
+			"navigation_route":{"route_id":"route_mall_b1_coffee","entry_label":"B1 West Escalator","pickup_label":"Pickup A04","total_distance_m":16.8,"estimated_walk_sec":20,"waypoints":[{"id":"wp_1","step_index":1,"label":"Entry","instruction":"Walk straight","position":{"x":-1.8,"y":0.04,"z":1.8},"look_at":{"x":0,"y":1.0,"z":0}}]},
+			"kitchen_audit":[{"id":"audit_prep","area_name":"Open Kitchen Bench","status":"verified","score":98,"summary":"304 stainless spotless"}]
+		}`), 0o644)
 	return dir
 }
 
@@ -148,5 +155,28 @@ func TestTokenBucketRateLimiter(t *testing.T) {
 	gw.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/healthz", nil))
 	if rec.Code != http.StatusTooManyRequests {
 		t.Fatalf("expected 429 after burst exhausted, got %d", rec.Code)
+	}
+}
+
+func TestStoreNavigationAndKitchenAuditEndpoints(t *testing.T) {
+	docs := setupTestDocs(t)
+	reg := registry.New(2, time.Second)
+	gw := server.New(server.Config{DocsDir: docs, RateLimitRPS: 50, RateLimitBurst: 50}, reg)
+
+	// Rider navigation route endpoint
+	rec := httptest.NewRecorder()
+	gw.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/stores/mall_b1_coffee/navigation", nil))
+	if rec.Code != http.StatusOK || rec.Header().Get("X-SpatialForge-Source") != "offline-fallback" {
+		t.Fatalf("expected 200 offline fallback for navigation, got %d", rec.Code)
+	}
+	if !strings.Contains(rec.Body.String(), `"pickup_window_code":"A04"`) || !strings.Contains(rec.Body.String(), `"total_distance_m":16.8`) {
+		t.Fatalf("unexpected navigation payload: %s", rec.Body.String())
+	}
+
+	// Consumer open-kitchen audit endpoint
+	rec = httptest.NewRecorder()
+	gw.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/stores/mall_b1_coffee/audit", nil))
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"Open Kitchen Bench"`) {
+		t.Fatalf("unexpected audit payload (%d): %s", rec.Code, rec.Body.String())
 	}
 }

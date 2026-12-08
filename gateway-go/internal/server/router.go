@@ -46,6 +46,8 @@ func New(cfg Config, reg *registry.WorkerRegistry) *Gateway {
 	mux.HandleFunc("GET /api/v1/workers", g.handleListWorkers)
 	mux.HandleFunc("GET /api/v1/scenes", g.handleListScenes)
 	mux.HandleFunc("GET /api/v1/scenes/{sceneId}", g.handleGetScene)
+	mux.HandleFunc("GET /api/v1/stores/{sceneId}/navigation", g.handleGetStoreNavigation)
+	mux.HandleFunc("GET /api/v1/stores/{sceneId}/audit", g.handleGetStoreAudit)
 	mux.HandleFunc("POST /api/v1/generate", g.handleGenerate)
 
 	if cfg.DocsDir != "" {
@@ -170,6 +172,65 @@ func (g *Gateway) handleGetScene(w http.ResponseWriter, r *http.Request) {
 	}
 	g.metrics.FallbackServes.Add(1)
 	g.serveLocalJSON(w, filepath.Join(g.cfg.DocsDir, "scenes", sceneID, "scene.json"))
+}
+
+func (g *Gateway) handleGetStoreNavigation(w http.ResponseWriter, r *http.Request) {
+	sceneID := filepath.Clean(r.PathValue("sceneId"))
+	if strings.Contains(sceneID, "..") || strings.Contains(sceneID, "/") {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "invalid scene_id"})
+		return
+	}
+	if worker := g.registry.SelectHealthy(); worker != nil {
+		if g.proxyJSON(w, r, worker, "/api/v1/stores/"+sceneID+"/navigation") {
+			g.metrics.WorkerProxies.Add(1)
+			return
+		}
+	}
+	g.metrics.FallbackServes.Add(1)
+	g.serveLocalStoreProjection(w, sceneID, "navigation")
+}
+
+func (g *Gateway) handleGetStoreAudit(w http.ResponseWriter, r *http.Request) {
+	sceneID := filepath.Clean(r.PathValue("sceneId"))
+	if strings.Contains(sceneID, "..") || strings.Contains(sceneID, "/") {
+		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "invalid scene_id"})
+		return
+	}
+	if worker := g.registry.SelectHealthy(); worker != nil {
+		if g.proxyJSON(w, r, worker, "/api/v1/stores/"+sceneID+"/audit") {
+			g.metrics.WorkerProxies.Add(1)
+			return
+		}
+	}
+	g.metrics.FallbackServes.Add(1)
+	g.serveLocalStoreProjection(w, sceneID, "audit")
+}
+
+func (g *Gateway) serveLocalStoreProjection(w http.ResponseWriter, sceneID, kind string) {
+	raw, err := os.ReadFile(filepath.Join(g.cfg.DocsDir, "scenes", sceneID, "scene.json"))
+	if err != nil {
+		writeJSON(w, http.StatusNotFound, map[string]any{"error": "store scene not found"})
+		return
+	}
+	var manifest map[string]any
+	if err := json.Unmarshal(raw, &manifest); err != nil {
+		writeJSON(w, http.StatusInternalServerError, map[string]any{"error": "corrupted store manifest"})
+		return
+	}
+	w.Header().Set("X-SpatialForge-Source", "offline-fallback")
+	if kind == "navigation" {
+		writeJSON(w, http.StatusOK, map[string]any{
+			"scene_id":         sceneID,
+			"store_meta":       manifest["store_meta"],
+			"navigation_route": manifest["navigation_route"],
+		})
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"scene_id":      sceneID,
+		"store_meta":    manifest["store_meta"],
+		"kitchen_audit": manifest["kitchen_audit"],
+	})
 }
 
 func (g *Gateway) handleGenerate(w http.ResponseWriter, r *http.Request) {
