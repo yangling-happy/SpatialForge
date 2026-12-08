@@ -5,7 +5,7 @@
 **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 [![CI](https://img.shields.io/badge/CI-Python%20%7C%20Go%20%7C%20KMP%20%7C%20Web-18181b?style=flat-square)](.github/workflows/ci.yml)
-[![Colab Pro+ GPU](https://img.shields.io/badge/Colab%20Pro%2B-VGGT--1B%20%2B%20Qwen2.5--VL-18181b?style=flat-square)](docs/COLAB_PLAYBOOK.md)
+[![Colab Pro+ GPU](https://img.shields.io/badge/Colab%20Pro%2B-A100--80GB%20Hunyuan3D--2%20%2B%20Qwen2.5--VL-18181b?style=flat-square)](docs/COLAB_PLAYBOOK.md)
 [![Go Edge Gateway](https://img.shields.io/badge/Go%20Gateway-6.6MB%20Binary-18181b?style=flat-square)](gateway-go/)
 [![KMP Core](https://img.shields.io/badge/KMP-Android%20%7C%20iOS%20%7C%20JVM%20%7C%20JS-18181b?style=flat-square)](shared/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-18181b?style=flat-square)](LICENSE)
@@ -16,25 +16,25 @@
 
 ---
 
-## Real Discontinuous Store Videos → Interactive 3D Portals (Colab GPU · Meta VGGT-1B)
+## Real Discontinuous Store Videos → Clean 3D Architectural Twins (Colab A100-80GB · Qwen2.5-VL + Hunyuan3D-2)
 
-Real Bilibili/Douyin store-tour clips are edited with abrupt jump cuts where traditional COLMAP/3DGS fails. **SpatialForge** automatically splits discontinuous videos into continuous sub-shots (`detect_shot_boundaries`), blurs faces for privacy, runs **Meta `facebook/VGGT-1B`** multi-view 3D fusion on **Google Colab Pro+ GPU** (`Tesla T4 / L4 / A100`) to bake 3-tier textured `.glb` spatial portals + camera trajectories, and serves them as Matterport-style clickable 3D stations at **120 FPS** in WebGL2.
+Edited Bilibili/Douyin store-tour clips have abrupt jump cuts, moving crowds, and burned-in subtitles — raw depth-to-mesh projection produces jagged tears. **SpatialForge** instead splits discontinuous videos into shots (`detect_shot_boundaries`), blurs faces for privacy, extracts structured architectural landmarks, signage & hygiene audits on **Colab GPU (`Qwen2.5-VL`)**, sculpts hero organic landmarks on **Colab `NVIDIA A100-SXM4-80GB` (`tencent/Hunyuan3D-2`, `320³` octree, ~15s/asset)**, and synthesizes **clean, watertight, 360°-orbitable 3A PBR 3D buildings** with 0 AABB collisions, 3-tier Draco/WebP LOD, and clickable real-frame camera sync at **120 FPS**.
 
 <div align="center">
-  <img src="docs/media/real-video-3d-portals.gif" alt="Real Bilibili Videos Reconstructed into Interactive 3D Portals via Colab VGGT-1B" width="94%"/>
-  <br/><sub>Live WebGL2 browser renders of 3 Dec-2026 Bilibili store videos reconstructed into 9 interactive 3D `.glb` portals on Google Colab GPU (`0` console errors · `9–15 ms` load · `120 FPS`).</sub>
+  <img src="docs/media/real-video-3d-buildings.gif" alt="Real Bilibili Videos Abstracted into Clean 360-deg 3A PBR 3D Architectural Buildings" width="94%"/>
+  <br/><sub>Live WebGL2 browser renders of 3 Dec-2026 Bilibili store videos abstracted into clean 360° 3A PBR 3D buildings with Colab A100 <code>Hunyuan3D-2</code> sculpted hero assets (<code>0</code> collisions · <code>20–23 ms</code> load · <code>120 FPS</code>).</sub>
 </div>
 
 <div align="center">
-  <img src="docs/media/real_cases/real-to-3d-comparison.png" alt="Real Frame to Colab VGGT-1B Multi-View Depth to Live 3D Portal" width="96%"/>
-  <br/><sub><strong>Pipeline Comparison:</strong> Real Bilibili Frame (OpenCV Privacy-Masked) → Colab Tesla T4 <code>VGGT-1B</code> Multi-View Depth → Live Interactive Three.js 3D Portal.</sub>
+  <img src="docs/media/real_cases/real-to-3d-architecture.png" alt="Real Bilibili Frame to Colab A100 Qwen2.5-VL + Hunyuan3D-2 Abstraction to Clean 3A 3D Building" width="96%"/>
+  <br/><sub><strong>Video → Architecture Pipeline:</strong> Real Bilibili Frame (Privacy-Masked) → Colab A100 <code>Qwen2.5-VL</code> + <code>Hunyuan3D-2</code> Abstraction → Watertight 360° 3A PBR 3D Store Map.</sub>
 </div>
 
-| Reconstructed Real Store (27 `.glb` Portals) | Source (Dec 2026) | Auto Shots → 3D | Colab T4 VGGT-1B | HIGH Tier | LOW Tier (B1 Weak Signal) | Qwen2.5-VL Audit |
+| Real-Video 3D Building (90 `.glb` Assets) | Source (Dec 2026) | Colab A100 Heroes (`Hunyuan3D-2`) | HIGH Tier | LOW Tier (Weak Signal) | Collisions | Qwen2.5-VL Audit |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Shenzhen Urban-Village Baozi** | [`BV1Vkk9zaEwy`](https://www.bilibili.com/video/BV1Vkk9zaEwy) | `6 shots → 3` | `1.95–5.57s` | 265K tris (5.6 MB) | 30K tris (**-87.1%**) | **A · 95** (15 faces blurred) |
-| **Shanghai Huasheng St B1 Mall** | [`BV1F6kDzTE9n`](https://www.bilibili.com/video/BV1F6kDzTE9n) | `5 shots → 3` | `1.34–1.36s` | 146K tris (3.2 MB) | 16K tris (**-86.6%**) | **A · 96** (17 faces blurred) |
-| **Beijing Yaojiang Hutong Cafe** | [`BV1tqCMzwE81`](https://www.bilibili.com/video/BV1tqCMzwE81) | `3 shots → 3` | `1.34–1.42s` | 139K tris (3.2 MB) | 15K tris (**-86.6%**) | **A · 97** (10 faces blurred) |
+| **Shenzhen Urban-Village Baozi** | [`BV1Vkk9zaEwy`](https://www.bilibili.com/video/BV1Vkk9zaEwy) | Bamboo Steamer + 2 E-Scooters | 74.7K tris (574 KB) | 12.6K tris (**-74.7%**) | `0` | **A · 95** (15 faces blurred) |
+| **Shanghai Huasheng St B1 Mall** | [`BV1F6kDzTE9n`](https://www.bilibili.com/video/BV1F6kDzTE9n) | Exit 7 Canopy + 14-Step Escalator | 1.5K tris (239 KB) | 0.9K tris (**-65.3%**) | `0` | **A · 96** (17 faces blurred) |
+| **Beijing Yaojiang Hutong Cafe** | [`BV1tqCMzwE81`](https://www.bilibili.com/video/BV1tqCMzwE81) | 2 Stone Lions + Winter Snow Tree | 74.5K tris (584 KB) | 12.7K tris (**-74.6%**) | `0` | **A · 97** (10 faces blurred) |
 
 ---
 
@@ -83,7 +83,7 @@ All 5 cases below were tested end-to-end on real recent footage (`video_ingest.p
   <br/><sub><strong>Edited 1280×800 H.264 Demo Reel (25.7s):</strong> <a href="docs/media/spatialforge-demo.mp4"><code>docs/media/spatialforge-demo.mp4</code></a></sub>
 </div>
 
-| Store Scene (141 Total Verified `.glb`) | Floor · Pickup | Hygiene | HIGH (Consumer) | MID (Rider 4G/5G) | LOW (B1 Weak Signal) | Collisions |
+| Store Scene (204 Total Verified `.glb`) | Floor · Pickup | Hygiene | HIGH (Consumer) | MID (Rider 4G/5G) | LOW (B1 Weak Signal) | Collisions |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **B1 Specialty Coffee Bar** | `B1-W14 · A04` | **A · 98** | 3,211 KB (119K tris) | 916 KB (**-71.5%**) | 358 KB (**-88.9%**) | `3 → 0` |
 | **Tower B2 Open-Kitchen Bistro** | `B2-08 · B12` | **A · 97** | 3,137 KB (133K tris) | 974 KB (**-69.0%**) | 380 KB (**-87.9%**) | `1 → 0` |

@@ -5,7 +5,7 @@
 [English](README.md) · **简体中文** · [日本語](README.ja.md)
 
 [![CI](https://img.shields.io/badge/CI-Python%20%7C%20Go%20%7C%20KMP%20%7C%20Web-18181b?style=flat-square)](.github/workflows/ci.yml)
-[![Colab Pro+ GPU](https://img.shields.io/badge/Colab%20Pro%2B-VGGT--1B%20%2B%20Qwen2.5--VL-18181b?style=flat-square)](docs/COLAB_PLAYBOOK.md)
+[![Colab Pro+ GPU](https://img.shields.io/badge/Colab%20Pro%2B-A100--80GB%20Hunyuan3D--2%20%2B%20Qwen2.5--VL-18181b?style=flat-square)](docs/COLAB_PLAYBOOK.md)
 [![Go Edge Gateway](https://img.shields.io/badge/Go%20边缘网关-6.6MB%20单二进制-18181b?style=flat-square)](gateway-go/)
 [![KMP Core](https://img.shields.io/badge/KMP-Android%20%7C%20iOS%20%7C%20JVM%20%7C%20JS-18181b?style=flat-square)](shared/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-18181b?style=flat-square)](LICENSE)
@@ -16,25 +16,25 @@
 
 ---
 
-## 不连续实拍探店视频 → 可交互 3D 拓扑传送图（Colab GPU · Meta VGGT-1B 实测）
+## 真实探店视频 → 洁净 3D 抽象建筑数字孪生（Colab A100-80GB · Qwen2.5-VL + Hunyuan3D-2）
 
-真实 B 站/抖音探店视频普遍存在频繁跳切，传统 COLMAP/3DGS 无法直接建模。**SpatialForge** 通过自适应镜头跳切检测（`detect_shot_boundaries`）将视频自动拆分为连续多帧子镜头并完成人脸脱敏，在 **Google Colab Pro+ GPU（Tesla T4 / L4 / A100）** 上运行 **Meta `facebook/VGGT-1B` 多视角三维纹理融合**，导出三档 `.glb` 3D 空间切片与真实相机轨迹，在 WebGL2 中以 **120 FPS** 提供 Matterport 式站点传送体验。
+真实 B 站/抖音探店视频存在频繁跳切、人流遮挡与硬字幕，直接拿深度图硬拼只会得到锯齿黑洞碎片。**SpatialForge** 采用「**语义抽象建筑 + AI 写实主体混合建模**」路线：先自动切镜与人脸脱敏，由 **Colab GPU `Qwen2.5-VL`** 提取建筑结构、清晰中文门头、动线与明厨核验要点，并在 **Colab `NVIDIA A100-SXM4-80GB`** 上运行旗舰 **Tencent `Hunyuan3D-2`（`320³` 八叉树，~15 秒/件）** 雕刻北京青石狮、竹蒸笼、外卖电动车与雪树等核心写实主体，装配为 **零黑洞、零硬字幕、0 AABB 穿模、支持 360° 旋转与点击实拍原帧直飞对照** 的 3A PBR 建筑地图（**120 FPS**）。
 
 <div align="center">
-  <img src="docs/media/real-video-3d-portals.gif" alt="3 条 2026 年 12 月 B 站实拍探店视频 Colab VGGT-1B 重建 3D 实机渲染" width="94%"/>
-  <br/><sub>3 条 2026 年 12 月 B 站实拍视频经 Google Colab GPU <code>VGGT-1B</code> 重建为 9 站交互式 3D <code>.glb</code> 切片的浏览器实机渲染（0 报错 · 加载 9–15 ms · 120 FPS）。</sub>
+  <img src="docs/media/real-video-3d-buildings.gif" alt="3 条 2026 年 12 月 B 站实拍探店视频抽象重构 3D 建筑实机渲染" width="94%"/>
+  <br/><sub>3 条 2026 年 12 月 B 站实拍视频经 Colab A100 <code>Qwen2.5-VL + Hunyuan3D-2</code> 抽象重构为 3 座洁净 360° 3A 建筑实景（0 穿模 · 加载 20–23 ms · 120 FPS）。</sub>
 </div>
 
 <div align="center">
-  <img src="docs/media/real_cases/real-to-3d-comparison.png" alt="实拍原帧到 Colab VGGT-1B 多视角深度再到网页 3D 渲染对比" width="96%"/>
-  <br/><sub><strong>实拍到 3D 对比：</strong>B 站实拍原帧（自动人脸脱敏）→ Colab Tesla T4 <code>VGGT-1B</code> 多视角深度 → 网页端 Three.js 可旋转 3D 空间切片。</sub>
+  <img src="docs/media/real_cases/real-to-3d-architecture.png" alt="B 站实拍原帧到 Colab A100 语义抽象再到 360 度洁净 3A 建筑对比" width="96%"/>
+  <br/><sub><strong>视频 → 3D 建筑对照：</strong>B 站实拍原帧（自动人脸脱敏）→ Colab A100 <code>Qwen2.5-VL</code> + <code>Hunyuan3D-2</code> 语义抽象 → 零黑洞 360° 3A PBR 建筑数字孪生。</sub>
 </div>
 
-| 实拍重建门店（共 27 个 3D `.glb` 切片） | 实拍来源（2026-12） | 自动切镜 → 3D 站 | Colab T4 VGGT-1B | HIGH 档 | LOW 档（地下弱网） | Qwen2.5-VL 核验 |
+| 实拍抽象 3D 建筑（共 90 个 `.glb`） | 实拍来源（2026-12） | Colab A100 写实主体（`Hunyuan3D-2`） | HIGH 档 | LOW 档（地下弱网） | 物理穿模 | Qwen2.5-VL 核验 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **深圳城中村手工包子明厨** | [`BV1Vkk9zaEwy`](https://www.bilibili.com/video/BV1Vkk9zaEwy) | `6 镜头 → 3 站` | `1.95–5.57s` | 26.5 万面 (5.6 MB) | 3.0 万面 (**-87.1%**) | **A · 95**（脱敏 15 人脸） |
-| **上海华盛街 B1 地下商业街** | [`BV1F6kDzTE9n`](https://www.bilibili.com/video/BV1F6kDzTE9n) | `5 镜头 → 3 站` | `1.34–1.36s` | 14.6 万面 (3.2 MB) | 1.6 万面 (**-86.6%**) | **A · 96**（脱敏 17 人脸） |
-| **北京姚江胡同咖啡馆院落** | [`BV1tqCMzwE81`](https://www.bilibili.com/video/BV1tqCMzwE81) | `3 镜头 → 3 站` | `1.34–1.42s` | 13.9 万面 (3.2 MB) | 1.5 万面 (**-86.6%**) | **A · 97**（脱敏 10 人脸） |
+| **深圳城中村手工包子明厨** | [`BV1Vkk9zaEwy`](https://www.bilibili.com/video/BV1Vkk9zaEwy) | 多层竹蒸笼塔 + 2 辆配送电瓶车 | 74.7K 面 (574 KB) | 12.6K 面 (**-74.7%**) | `0` | **A · 95**（脱敏 15 人脸） |
+| **上海华盛街 B1 地下商业街** | [`BV1F6kDzTE9n`](https://www.bilibili.com/video/BV1F6kDzTE9n) | 7 号口玻璃雨棚 + 14 级不锈钢扶梯 | 1.5K 面 (239 KB) | 0.9K 面 (**-65.3%**) | `0` | **A · 96**（脱敏 17 人脸） |
+| **北京姚江胡同咖啡馆院落** | [`BV1tqCMzwE81`](https://www.bilibili.com/video/BV1tqCMzwE81) | 2 尊覆雪青石狮 + 院落覆雪冬树 | 74.5K 面 (584 KB) | 12.7K 面 (**-74.6%**) | `0` | **A · 97**（脱敏 10 人脸） |
 
 ---
 
@@ -83,7 +83,7 @@
   <br/><sub><strong>剪辑版 1280×800 高清 H.264 演示视频（25.7s）：</strong><a href="docs/media/spatialforge-demo.mp4"><code>docs/media/spatialforge-demo.mp4</code></a></sub>
 </div>
 
-| 预烘焙 3D 门店（全仓共 141 个校验 `.glb`） | 楼层 · 取餐口 | 明厨评分 | HIGH（消费者） | MID（骑手 4G/5G） | LOW（B1 弱网） | 物理穿模 |
+| 预烘焙 3D 门店（全仓共 204 个校验 `.glb`） | 楼层 · 取餐口 | 明厨评分 | HIGH（消费者） | MID（骑手 4G/5G） | LOW（B1 弱网） | 物理穿模 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **商场 B1 精品咖啡馆** | `B1-W14 · A04` | **A · 98** | 3,211 KB (119K 面) | 916 KB (**-71.5%**) | 358 KB (**-88.9%**) | `3 → 0` |
 | **写字楼 B2 明厨轻食店** | `B2-08 · B12` | **A · 97** | 3,137 KB (133K 面) | 974 KB (**-69.0%**) | 380 KB (**-87.9%**) | `1 → 0` |
