@@ -55,9 +55,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate Three.js syntax & binary .glb assets
+      - name: Validate modular Three.js syntax & binary .glb assets
         run: |
-          node --check docs/app.js
+          for f in docs/src/*.js docs/src/engine/*.js docs/src/ui/*.js; do
+            node --check "$f"
+          done
           python3 - <<'PY'
           import json
           from pathlib import Path

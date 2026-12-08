@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SpatialForge · End-to-Cloud AI 3D Spatial Engine</title>
+  <title>SpatialForge — 3D Spatial Engine</title>
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     {
@@ -17,58 +17,67 @@
 <body>
   <div id="viewport"></div>
 
-  <!-- Top Navigation & Status Bar -->
-  <header class="topbar glass">
+  <!-- Cinema Mode Restore Pill -->
+  <button id="btn-hud-restore" class="surface restore-pill hidden">Show Interface (H)</button>
+
+  <!-- Minimal Top Navigation Bar -->
+  <header class="topbar surface hud-el">
     <div class="brand">
-      <span class="logo-dot"></span>
+      <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+        <polyline points="3 7 12 12 21 7"></polyline>
+        <line x1="12" y1="12" x2="12" y2="22"></line>
+      </svg>
       <div>
         <h1>SpatialForge</h1>
-        <p class="subtitle">Colab A100 · KMP Core · Adaptive 3D LOD</p>
+        <p class="subtitle">Colab A100 · KMP · Adaptive LOD</p>
       </div>
     </div>
 
-    <div class="scene-pills" id="scene-pills"></div>
+    <nav class="scene-pills" id="scene-pills" aria-label="Scenes"></nav>
 
     <div class="topbar-actions">
-      <span id="worker-badge" class="badge badge-offline">● Offline Showcase</span>
-      <button id="btn-worker-modal" class="btn btn-outline">Connect Colab A100</button>
-      <a class="btn btn-accent" href="https://github.com/yangling-happy/SpatialForge" target="_blank" rel="noreferrer">GitHub Repo</a>
+      <span id="worker-badge" class="status-pill status-offline"><span class="dot"></span>Local Showcase</span>
+      <button id="btn-theme-toggle" class="btn btn-ghost" title="Toggle Dark / Light Gallery">Light</button>
+      <button id="btn-hud-toggle" class="btn btn-ghost" title="Hide HUD (H)">Cinema</button>
+      <button id="btn-worker-modal" class="btn btn-ghost">Colab GPU</button>
+      <a class="btn btn-primary" href="https://github.com/yangling-happy/SpatialForge" target="_blank" rel="noreferrer">GitHub</a>
     </div>
   </header>
 
-  <!-- Left Panel: Scene Objects & Raycast Inspector -->
-  <aside class="panel panel-left glass">
+  <!-- Left Panel: Scene Outliner & Selected Asset -->
+  <aside class="panel panel-left surface hud-el">
     <div class="panel-header">
       <h2>Scene Graph</h2>
-      <span id="object-count-pill" class="chip">0 objs</span>
+      <span id="object-count-pill" class="meta-pill">0 assets</span>
     </div>
     <p id="scene-prompt-preview" class="muted small"></p>
     <div id="object-list" class="object-list"></div>
 
-    <div class="inspector" id="inspector-card">
+    <div class="inspector">
       <div class="panel-header">
-        <h3>Selected Asset</h3>
-        <button id="btn-download-glb" class="btn-mini" disabled>Download .glb</button>
+        <h3>Inspector</h3>
+        <button id="btn-download-glb" class="btn-inline" disabled>Export .glb</button>
       </div>
       <div id="inspector-body" class="inspector-body muted small">
-        Click any 3D object or use the Spatial Focus bar below.
+        Select any asset in the viewport or search below.
       </div>
     </div>
   </aside>
 
-  <!-- Right Panel: Engineering Telemetry & Adaptive LOD Controls -->
-  <aside class="panel panel-right glass">
+  <!-- Right Panel: Adaptive LOD & Lighting Telemetry -->
+  <aside class="panel panel-right surface hud-el">
     <div class="panel-header">
-      <h2>Adaptive LOD Engine</h2>
-      <span id="fps-counter" class="chip chip-live">60 FPS</span>
+      <h2>Adaptive LOD</h2>
+      <span id="fps-counter" class="meta-pill tabular">60 FPS</span>
     </div>
 
     <div class="control-group">
-      <label>LOD Quality Tier</label>
+      <label>Geometry &amp; Texture Tier</label>
       <div class="segmented" id="lod-buttons">
-        <button data-lod="high" class="seg-btn active">HIGH</button>
-        <button data-lod="mid" class="seg-btn">MID</button>
-        <button data-lod="low" class="seg-btn">LOW</button>
+        <button data-lod="high" class="seg-btn active">High</button>
+        <button data-lod="mid" class="seg-btn">Mid</button>
+        <button data-lod="low" class="seg-btn">Low</button>
       </div>
       <p id="lod-policy-note" class="muted tiny"></p>
     </div>
@@ -76,56 +85,56 @@
     <div class="metrics-grid">
       <div class="metric-card">
         <span class="metric-label">Triangles</span>
-        <strong id="m-triangles">—</strong>
+        <strong id="m-triangles" class="tabular">—</strong>
       </div>
       <div class="metric-card">
         <span class="metric-label">Payload</span>
-        <strong id="m-bytes">—</strong>
+        <strong id="m-bytes" class="tabular">—</strong>
       </div>
       <div class="metric-card">
-        <span class="metric-label">Savings vs High</span>
-        <strong id="m-savings" class="text-cyan">0%</strong>
+        <span class="metric-label">Reduction</span>
+        <strong id="m-savings" class="tabular">0%</strong>
       </div>
       <div class="metric-card">
         <span class="metric-label">Load Time</span>
-        <strong id="m-load-ms">—</strong>
+        <strong id="m-load-ms" class="tabular">—</strong>
       </div>
       <div class="metric-card">
-        <span class="metric-label">LRU Cache Hits</span>
-        <strong id="m-cache-hit">0%</strong>
+        <span class="metric-label">Cache Hit</span>
+        <strong id="m-cache-hit" class="tabular">0%</strong>
       </div>
       <div class="metric-card">
-        <span class="metric-label">AABB Collisions</span>
-        <strong id="m-collisions" class="text-green">0</strong>
+        <span class="metric-label">Collisions</span>
+        <strong id="m-collisions" class="tabular">0</strong>
       </div>
     </div>
 
     <div class="control-group">
-      <label>Lighting Preset</label>
+      <label>HDRI Environment</label>
       <div class="segmented lighting-grid" id="lighting-buttons">
-        <button data-lighting="cyberpunk" class="seg-btn">Cyber</button>
+        <button data-lighting="zen_daylight" class="seg-btn">Atelier</button>
+        <button data-lighting="mars_orbit" class="seg-btn">Foundry</button>
         <button data-lighting="studio" class="seg-btn">Studio</button>
-        <button data-lighting="zen_daylight" class="seg-btn">Zen</button>
-        <button data-lighting="mars_orbit" class="seg-btn">Mars</button>
+        <button data-lighting="cyberpunk" class="seg-btn">Noir</button>
       </div>
     </div>
 
     <div class="control-group">
-      <label>Quick Camera Actions</label>
+      <label>Viewport</label>
       <div class="row-actions">
-        <button id="btn-reset-cam" class="btn btn-outline btn-sm">Reset Orbit</button>
-        <button id="btn-toggle-wireframe" class="btn btn-outline btn-sm">Wireframe</button>
-        <button id="btn-toggle-rotate" class="btn btn-outline btn-sm">Auto Spin</button>
+        <button id="btn-reset-cam" class="btn btn-ghost btn-sm">Reset</button>
+        <button id="btn-toggle-tour" class="btn btn-ghost btn-sm">Tour</button>
+        <button id="btn-toggle-wireframe" class="btn btn-ghost btn-sm">Mesh</button>
       </div>
     </div>
   </aside>
 
-  <!-- Bottom Floating Spatial Focus & AI Generation Bar -->
-  <footer class="command-bar glass">
+  <!-- Bottom Floating Command Bar -->
+  <footer class="command-bar surface hud-el">
     <div id="sse-progress-wrap" class="sse-wrap hidden">
       <div class="sse-meta">
-        <span id="sse-phase-badge" class="chip chip-live">PLANNING</span>
-        <span id="sse-message" class="small">Initializing...</span>
+        <span id="sse-phase-badge" class="meta-pill">PLANNING</span>
+        <span id="sse-message" class="small muted">Initializing...</span>
       </div>
       <div class="progress-track">
         <div id="sse-progress-fill" class="progress-fill" style="width: 0%"></div>
@@ -136,24 +145,24 @@
       <input
         id="command-input"
         type="text"
-        placeholder="输入自然语言聚焦物体（如：放大看看机械键盘 / zoom to mars globe）或输入新场景描述生成 3D 世界..."
+        placeholder="Focus any asset (e.g. 古董相机 / 战术头盔 / sofa) or enter a prompt for Colab A100..."
       />
-      <button id="btn-focus" class="btn btn-outline">Spatial Focus</button>
-      <button id="btn-generate" class="btn btn-accent">AI Generate (A100)</button>
+      <button id="btn-focus" class="btn btn-ghost">Focus</button>
+      <button id="btn-generate" class="btn btn-primary">Generate</button>
     </div>
     <div id="focus-toast" class="toast hidden"></div>
   </footer>
 
-  <!-- Colab GPU Worker Connection Modal -->
+  <!-- Colab Worker Connection Sheet -->
   <div id="worker-modal" class="modal-backdrop hidden">
-    <div class="modal glass">
+    <div class="modal surface">
       <div class="panel-header">
-        <h2>Connect Colab Pro+ A100 Worker</h2>
-        <button id="btn-close-modal" class="btn-mini">✕</button>
+        <h2>Connect Colab Pro+ Worker</h2>
+        <button id="btn-close-modal" class="btn-inline">Close</button>
       </div>
       <p class="muted small">
-        Run <code>colab/03_realtime_gpu_worker.ipynb</code> on Google Colab Pro+ and paste the generated
-        <code>https://*.trycloudflare.com</code> URL below to unlock live A100 scene synthesis.
+        Run <code>colab/03_realtime_gpu_worker.ipynb</code> on Google Colab Pro+ and paste the
+        <code>https://*.trycloudflare.com</code> endpoint below.
       </p>
       <input
         id="worker-url-input"
@@ -163,12 +172,12 @@
       />
       <div id="worker-probe-result" class="muted small"></div>
       <div class="modal-actions">
-        <button id="btn-disconnect-worker" class="btn btn-outline">Use Offline Showcase</button>
-        <button id="btn-connect-worker" class="btn btn-accent">Probe & Connect</button>
+        <button id="btn-disconnect-worker" class="btn btn-ghost">Local Showcase</button>
+        <button id="btn-connect-worker" class="btn btn-primary">Connect</button>
       </div>
     </div>
   </div>
 
-  <script type="module" src="./app.js"></script>
+  <script type="module" src="./src/main.js"></script>
 </body>
 </html>
