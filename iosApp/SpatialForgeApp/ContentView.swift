@@ -16,19 +16,25 @@ struct ContentView: View {
             .ignoresSafeArea()
 
             VStack {
-                // Top Glass HUD
+                // Top Neutral Minimalist Glass HUD
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("SpatialForge · iOS RealityKit")
+                            Text(viewModel.activeScene?.store_meta?.store_name_zh ?? "SpatialForge · 3D Store Map")
                                 .font(.headline)
                                 .foregroundColor(.white)
-                            Text("● \(viewModel.statusLine)")
-                                .font(.caption2)
-                                .foregroundColor(viewModel.isWorkerLive ? .green : .secondary)
+                            if let meta = viewModel.activeScene?.store_meta {
+                                Text("\(meta.floor_tag ?? "1F") · Pickup \(meta.pickup_window_code ?? "A01") · Grade \(meta.hygiene_grade ?? "A") (\(meta.hygiene_score ?? 98))")
+                                    .font(.caption2)
+                                    .foregroundColor(.secondary)
+                            } else {
+                                Text("● \(viewModel.statusLine)")
+                                    .font(.caption2)
+                                    .foregroundColor(viewModel.isWorkerLive ? .green : .secondary)
+                            }
                         }
                         Spacer()
-                        Button(viewModel.arModeEnabled ? "Studio" : "AR Desk") {
+                        Button(viewModel.arModeEnabled ? "Studio" : "AR Map") {
                             viewModel.arModeEnabled.toggle()
                         }
                         .buttonStyle(.borderedProminent)
@@ -40,7 +46,18 @@ struct ContentView: View {
                         .buttonStyle(.bordered)
                     }
 
-                    // Scene Pills
+                    // Dual Persona Switcher (Rider vs Consumer)
+                    Picker("Persona", selection: Binding(
+                        get: { viewModel.persona },
+                        set: { viewModel.selectPersona($0) }
+                    )) {
+                        ForEach(IOSUserPersona.allCases) { mode in
+                            Text(mode.label).tag(mode)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+
+                    // Store Pills
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: 8) {
                             ForEach(viewModel.catalog) { entry in
@@ -57,6 +74,41 @@ struct ContentView: View {
                                 )
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                                 .foregroundColor(.white)
+                            }
+                        }
+                    }
+
+                    // Rider Waypoints OR Consumer Open-Kitchen Audit Chips
+                    if viewModel.persona == .rider, let waypoints = viewModel.activeScene?.navigation_route?.waypoints {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 6) {
+                                ForEach(waypoints) { wp in
+                                    Button(wp.label) {
+                                        viewModel.focusWaypoint(wp)
+                                    }
+                                    .font(.caption2)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 5)
+                                    .background(Color.white.opacity(0.10))
+                                    .clipShape(Capsule())
+                                    .foregroundColor(.white)
+                                }
+                            }
+                        }
+                    } else if let audits = viewModel.activeScene?.kitchen_audit {
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 6) {
+                                ForEach(audits) { item in
+                                    Button("\(item.area_name) · \(item.score)") {
+                                        viewModel.inspectAudit(item)
+                                    }
+                                    .font(.caption2)
+                                    .padding(.horizontal, 10)
+                                    .padding(.vertical, 5)
+                                    .background(Color.white.opacity(0.10))
+                                    .clipShape(Capsule())
+                                    .foregroundColor(.white)
+                                }
                             }
                         }
                     }
@@ -87,17 +139,21 @@ struct ContentView: View {
 
                 Spacer()
 
-                // Bottom Spatial Focus Bar
+                // Bottom Spatial Query Bar
                 VStack(alignment: .leading, spacing: 6) {
-                    if let focus = viewModel.focusTarget {
-                        Text("Focused · \(focus.objectName)")
+                    if let note = viewModel.bannerNote {
+                        Text(note)
+                            .font(.caption)
+                            .foregroundColor(.primary)
+                    } else if let focus = viewModel.focusTarget {
+                        Text("Located · \(focus.objectName)")
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
                     HStack(spacing: 8) {
-                        TextField("Focus asset (e.g. 古董相机 / 战术头盔)...", text: $queryText)
+                        TextField("Ask store (e.g. 取餐口在哪 / 看看后厨)...", text: $queryText)
                             .textFieldStyle(.roundedBorder)
-                        Button("Focus") {
+                        Button("Locate") {
                             viewModel.focusObject(query: queryText)
                         }
                         .buttonStyle(.borderedProminent)
@@ -119,7 +175,7 @@ struct ContentView: View {
                     .textFieldStyle(.roundedBorder)
                     .autocapitalization(.none)
                 HStack {
-                    Button("Offline Showcase") {
+                    Button("Baked Stores") {
                         viewModel.workerUrl = ""
                         viewModel.isWorkerLive = false
                         showColabSheet = false

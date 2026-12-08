@@ -12,6 +12,60 @@ enum IOSLodTier: String, CaseIterable, Identifiable {
     var label: String { rawValue.uppercased() }
 }
 
+enum IOSUserPersona: String, CaseIterable, Identifiable {
+    case rider = "rider"
+    case consumer = "consumer"
+    var id: String { rawValue }
+    var label: String {
+        switch self {
+        case .rider: return "Rider 骑手找店"
+        case .consumer: return "Consumer 明厨探店"
+        }
+    }
+}
+
+struct IOSStoreMetadata: Codable {
+    let store_name: String
+    let store_name_zh: String?
+    let floor_tag: String?
+    let pickup_window_code: String?
+    let hygiene_grade: String?
+    let hygiene_score: Int?
+    let avg_pickup_sec: Int?
+}
+
+struct IOSNavigationWaypoint: Identifiable, Codable {
+    let id: String
+    let step_index: Int
+    let label: String
+    let instruction: String
+    let position: IOSVec3
+    let look_at: IOSVec3
+    let distance_from_start_m: Float?
+    let zone: String?
+}
+
+struct IOSNavigationRoute: Codable {
+    let route_id: String
+    let entry_label: String
+    let pickup_label: String
+    let total_distance_m: Float
+    let estimated_walk_sec: Int
+    let waypoints: [IOSNavigationWaypoint]
+}
+
+struct IOSKitchenAuditItem: Identifiable, Codable {
+    let id: String
+    let area_name: String
+    let status: String
+    let score: Int
+    let summary: String
+    let target_object_id: String?
+    let position: IOSVec3
+    let camera_position: IOSVec3
+    let inspected_at: String?
+}
+
 struct IOSSceneEntry: Identifiable, Codable {
     let scene_id: String
     let title: String
@@ -69,6 +123,9 @@ struct IOSSceneManifest: Codable {
     let prompt: String
     let lighting: String
     let objects: [IOSSceneObject]
+    let store_meta: IOSStoreMetadata?
+    let navigation_route: IOSNavigationRoute?
+    let kitchen_audit: [IOSKitchenAuditItem]?
 }
 
 struct IOSCameraFocus {
@@ -82,11 +139,13 @@ struct IOSCameraFocus {
 final class SpatialForgeViewModel: ObservableObject {
     @Published var catalog: [IOSSceneEntry] = []
     @Published var activeScene: IOSSceneManifest?
-    @Published var selectedLod: IOSLodTier = .mid // Adaptive default for iOS AR 60fps
+    @Published var persona: IOSUserPersona = .rider
+    @Published var selectedLod: IOSLodTier = .mid
     @Published var arModeEnabled: Bool = false
     @Published var workerUrl: String = ""
     @Published var isWorkerLive: Bool = false
-    @Published var statusLine: String = "Offline Pre-baked Showcase"
+    @Published var statusLine: String = "Edge Local Store Map"
+    @Published var bannerNote: String?
     @Published var focusTarget: IOSCameraFocus?
     @Published var totalTriangles: Int = 0
     @Published var totalKilobytes: Double = 0.0
@@ -98,7 +157,6 @@ final class SpatialForgeViewModel: ObservableObject {
     }
 
     func bootstrap() async {
-        // Recommend LOD based on physical device RAM (mirrors KMP AdaptiveLodPolicy)
         let ramGb = Double(ProcessInfo.processInfo.physicalMemory) / (1024.0 * 1024.0 * 1024.0)
         selectedLod = ramGb >= 6.0 ? .mid : .low
 
@@ -106,6 +164,32 @@ final class SpatialForgeViewModel: ObservableObject {
             await probeWorker()
         }
         await fetchCatalog()
+    }
+
+    func selectPersona(_ next: IOSUserPersona) {
+        persona = next
+        selectedLod = (next == .rider) ? .mid : .high
+        recomputeBudget()
+    }
+
+    func focusWaypoint(_ wp: IOSNavigationWaypoint) {
+        bannerNote = "\(wp.label) · \(wp.instruction)"
+        focusTarget = IOSCameraFocus(
+            objectId: wp.id,
+            objectName: wp.label,
+            target: SIMD3<Float>(wp.look_at.x, wp.look_at.y, wp.look_at.z),
+            cameraPos: SIMD3<Float>(wp.position.x, 1.55, wp.position.z)
+        )
+    }
+
+    func inspectAudit(_ item: IOSKitchenAuditItem) {
+        bannerNote = "\(item.area_name) (\(item.score)/100) · \(item.summary)"
+        focusTarget = IOSCameraFocus(
+            objectId: item.target_object_id ?? item.id,
+            objectName: item.area_name,
+            target: SIMD3<Float>(item.position.x, item.position.y, item.position.z),
+            cameraPos: SIMD3<Float>(item.camera_position.x, item.camera_position.y, item.camera_position.z)
+        )
     }
 
     func probeWorker() async {
@@ -121,11 +205,11 @@ final class SpatialForgeViewModel: ObservableObject {
                 statusLine = "Colab A100 Worker LIVE"
             } else {
                 isWorkerLive = false
-                statusLine = "Offline Pre-baked Showcase"
+                statusLine = "Edge Local Store Map"
             }
         } catch {
             isWorkerLive = false
-            statusLine = "Offline Pre-baked Showcase"
+            statusLine = "Edge Local Store Map"
         }
     }
 
@@ -155,6 +239,7 @@ final class SpatialForgeViewModel: ObservableObject {
             let (data, _) = try await URLSession.shared.data(from: url)
             let manifest = try JSONDecoder().decode(IOSSceneManifest.self, from: data)
             self.activeScene = manifest
+            self.bannerNote = nil
             recomputeBudget()
         } catch {
             self.statusLine = "Scene load failed: \(error.localizedDescription)"

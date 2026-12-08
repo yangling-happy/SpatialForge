@@ -43,13 +43,16 @@ import io.github.sceneview.rememberModelLoader
 import io.github.sceneview.rememberNodes
 import io.spatialforge.core.lod.AdaptiveLodPolicy
 import io.spatialforge.core.model.LodTier
+import io.spatialforge.core.model.UserPersonaMode
+import io.spatialforge.core.navigation.RouteWalkthroughEngine
 import io.spatialforge.core.network.SpatialForgeClient
 import io.spatialforge.core.network.WorkerConnectionMode
 import io.spatialforge.core.state.SpatialForgeStore
 import java.nio.ByteBuffer
 
 /**
- * Native Android 3D Viewport powered by Google Filament (SceneView) + KMP SpatialForgeStore.
+ * Native Android 3D Store Map Viewport powered by Google Filament (SceneView)
+ * + KMP SpatialForgeStore & RouteWalkthroughEngine (Rider Navigation + Open-Kitchen Audit).
  */
 @Composable
 fun SpatialForgeScreen(
@@ -60,15 +63,17 @@ fun SpatialForgeScreen(
     var promptOrFocus by remember { mutableStateOf("") }
     var workerUrlInput by remember { mutableStateOf("") }
     var showWorkerConfig by remember { mutableStateOf(false) }
+    var persona by remember { mutableStateOf(UserPersonaMode.RIDER) }
+    var activeBannerText by remember { mutableStateOf<String?>(null) }
 
     val engine = rememberEngine()
     val modelLoader = rememberModelLoader(engine)
     val childNodes = rememberNodes()
     val cameraNode = rememberCameraNode(engine) {
-        position = Position(x = 1.9f, y = 1.45f, z = 2.4f)
+        position = Position(x = 2.4f, y = 1.55f, z = 3.2f)
     }
 
-    // Load active scene .glb assets through KMP LruAssetCache + AdaptiveLodPolicy
+    // Load active store scene .glb assets through KMP LruAssetCache + AdaptiveLodPolicy
     LaunchedEffect(uiState.activeScene, uiState.lodBudget?.selectedTier) {
         val scene = uiState.activeScene ?: return@LaunchedEffect
         val tier = uiState.lodBudget?.selectedTier ?: LodTier.MID
@@ -128,7 +133,7 @@ fun SpatialForgeScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF090D16)),
+            .background(Color(0xFF09090B)),
     ) {
         // 1. Native Google Filament 3D Viewport
         Scene(
@@ -139,7 +144,7 @@ fun SpatialForgeScreen(
             childNodes = childNodes,
         )
 
-        // 2. Top HUD: Connection Status + Scene Switcher + Adaptive LOD Telemetry
+        // 2. Top Minimalist HUD: Store Switcher + Rider/Consumer Persona + Adaptive LOD
         Column(
             modifier = Modifier
                 .align(Alignment.TopCenter)
@@ -154,18 +159,22 @@ fun SpatialForgeScreen(
             ) {
                 Column {
                     Text(
-                        text = "SpatialForge · Android Filament",
+                        text = uiState.activeScene?.storeMeta?.storeNameZh?.ifBlank { null }
+                            ?: "SpatialForge · 3D Store Map",
                         style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color(0xFFFAFAFA),
                     )
-                    val modeText = if (uiState.connectionMode == WorkerConnectionMode.LIVE_COLAB_GPU) {
+                    val meta = uiState.activeScene?.storeMeta
+                    val subline = if (meta != null) {
+                        "${meta.floorTag} · Pickup ${meta.pickupWindowCode} · Grade ${meta.hygieneGrade} (${meta.hygieneScore})"
+                    } else if (uiState.connectionMode == WorkerConnectionMode.LIVE_COLAB_GPU) {
                         "● Colab A100 Worker LIVE"
                     } else {
-                        "● Offline Pre-baked Showcase"
+                        "● Edge Local Store Map"
                     }
                     Text(
-                        text = modeText,
+                        text = subline,
                         style = MaterialTheme.typography.labelSmall,
                         color = if (uiState.connectionMode == WorkerConnectionMode.LIVE_COLAB_GPU) {
                             Color(0xFF22C55E)
@@ -176,7 +185,7 @@ fun SpatialForgeScreen(
                 }
 
                 Button(onClick = { showWorkerConfig = !showWorkerConfig }) {
-                    Text(if (showWorkerConfig) "Hide Colab" else "Colab URL")
+                    Text(if (showWorkerConfig) "Hide" else "Colab GPU")
                 }
             }
 
@@ -202,7 +211,7 @@ fun SpatialForgeScreen(
                 }
             }
 
-            // Scene selector pills
+            // Store selector pills
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(uiState.catalog) { entry ->
                     FilterChip(
@@ -213,12 +222,97 @@ fun SpatialForgeScreen(
                 }
             }
 
-            // Adaptive LOD Selector & Telemetry HUD
+            // Dual-Persona Switcher + Waypoints / Kitchen Audit Chips + Adaptive LOD Telemetry
             Surface(
                 color = Color(0xCC111113),
                 shape = RoundedCornerShape(12.dp),
             ) {
-                Column(modifier = Modifier.padding(10.dp)) {
+                Column(
+                    modifier = Modifier.padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        FilterChip(
+                            selected = persona == UserPersonaMode.RIDER,
+                            onClick = {
+                                persona = UserPersonaMode.RIDER
+                                store.setLodOverride(
+                                    RouteWalkthroughEngine.recommendLodForPersona(UserPersonaMode.RIDER, false)
+                                )
+                            },
+                            label = { Text("Rider 骑手找店") },
+                        )
+                        FilterChip(
+                            selected = persona == UserPersonaMode.CONSUMER,
+                            onClick = {
+                                persona = UserPersonaMode.CONSUMER
+                                store.setLodOverride(
+                                    RouteWalkthroughEngine.recommendLodForPersona(UserPersonaMode.CONSUMER, false)
+                                )
+                            },
+                            label = { Text("Consumer 明厨探店") },
+                        )
+                    }
+
+                    if (persona == UserPersonaMode.RIDER) {
+                        val route = uiState.activeScene?.navigationRoute
+                        if (route != null && route.waypoints.isNotEmpty()) {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                items(route.waypoints) { wp ->
+                                    FilterChip(
+                                        selected = false,
+                                        onClick = {
+                                            cameraNode.position = Position(
+                                                wp.position.x.toFloat(),
+                                                RouteWalkthroughEngine.DEFAULT_RIDER_EYE_HEIGHT_M.toFloat(),
+                                                wp.position.z.toFloat(),
+                                            )
+                                            cameraNode.lookAt(
+                                                Position(
+                                                    wp.lookAt.x.toFloat(),
+                                                    wp.lookAt.y.toFloat(),
+                                                    wp.lookAt.z.toFloat(),
+                                                )
+                                            )
+                                            activeBannerText = "${wp.label} · ${wp.instruction}"
+                                        },
+                                        label = { Text(wp.label) },
+                                    )
+                                }
+                            }
+                        }
+                    } else {
+                        val audits = uiState.activeScene?.kitchenAudit.orEmpty()
+                        if (audits.isNotEmpty()) {
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                items(audits) { item ->
+                                    FilterChip(
+                                        selected = false,
+                                        onClick = {
+                                            cameraNode.position = Position(
+                                                item.cameraPosition.x.toFloat(),
+                                                item.cameraPosition.y.toFloat(),
+                                                item.cameraPosition.z.toFloat(),
+                                            )
+                                            cameraNode.lookAt(
+                                                Position(
+                                                    item.position.x.toFloat(),
+                                                    item.position.y.toFloat(),
+                                                    item.position.z.toFloat(),
+                                                )
+                                            )
+                                            activeBannerText = "${item.areaName} (${item.score}/100) · ${item.summary}"
+                                        },
+                                        label = { Text("${item.areaName} · ${item.score}") },
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -235,21 +329,21 @@ fun SpatialForgeScreen(
                         Text(
                             text = "Tris: ${budget.totalTriangles} · Payload: ${budget.totalBytes / 1024} KB (-${budget.savingsVsHighPct}%)",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFF94A3B8),
+                            color = Color(0xFFA1A1AA),
                         )
                     }
                 }
             }
         }
 
-        // 3. Bottom Bar: Natural-Language Spatial Focus + Colab AI Generation SSE Progress
+        // 3. Bottom Bar: Natural-Language Store Query + Colab A100 SSE Stream
         Surface(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .padding(14.dp),
-            color = Color(0xDD111827),
-            shape = RoundedCornerShape(16.dp),
+            color = Color(0xDD111113),
+            shape = RoundedCornerShape(14.dp),
         ) {
             Column(modifier = Modifier.padding(12.dp)) {
                 uiState.generationEvent?.let { ev ->
@@ -266,9 +360,18 @@ fun SpatialForgeScreen(
                     Spacer(Modifier.height(8.dp))
                 }
 
+                activeBannerText?.let { msg ->
+                    Text(
+                        text = msg,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color(0xFFFAFAFA),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                }
+
                 uiState.focusTarget?.let { focus ->
                     Text(
-                        text = "Focused · ${focus.objectName}",
+                        text = "Located · ${focus.objectName}",
                         style = MaterialTheme.typography.labelSmall,
                         color = Color(0xFFA1A1AA),
                     )
@@ -284,14 +387,14 @@ fun SpatialForgeScreen(
                         value = promptOrFocus,
                         onValueChange = { promptOrFocus = it },
                         modifier = Modifier.weight(1f),
-                        placeholder = { Text("Focus ('机械键盘') or Generate scene...") },
+                        placeholder = { Text("Ask store ('取餐口在哪' / '看看后厨')...") },
                         singleLine = true,
                     )
                     Button(onClick = { store.querySpatialFocus(promptOrFocus) }) {
-                        Text("Focus")
+                        Text("Locate")
                     }
                     Button(onClick = { store.generateScene(promptOrFocus) }) {
-                        Text("AI Gen")
+                        Text("Build")
                     }
                 }
             }
