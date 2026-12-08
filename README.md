@@ -5,7 +5,7 @@
 **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
 [![CI](https://img.shields.io/badge/CI-Python%20%7C%20Go%20%7C%20KMP%20%7C%20Web-18181b?style=flat-square)](.github/workflows/ci.yml)
-[![Colab Pro+ GPU](https://img.shields.io/badge/Colab%20Pro%2B-L4%2FA100%20Verified-18181b?style=flat-square)](docs/COLAB_PLAYBOOK.md)
+[![Colab Pro+ GPU](https://img.shields.io/badge/Colab%20Pro%2B-VGGT--1B%20%2B%20Qwen2.5--VL-18181b?style=flat-square)](docs/COLAB_PLAYBOOK.md)
 [![Go Edge Gateway](https://img.shields.io/badge/Go%20Gateway-6.6MB%20Binary-18181b?style=flat-square)](gateway-go/)
 [![KMP Core](https://img.shields.io/badge/KMP-Android%20%7C%20iOS%20%7C%20JVM%20%7C%20JS-18181b?style=flat-square)](shared/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-18181b?style=flat-square)](LICENSE)
@@ -13,6 +13,28 @@
 </div>
 
 **SpatialForge** is an end-to-cloud 3D offline store map engine that turns smartphone walkthrough videos into lightweight 3D store maps for **last-100m delivery rider navigation** (underground B1/B2 malls, dense urban-village alleys) and **consumer 3D open-kitchen hygiene inspection** — built with **$0 extra API cost** on Google Colab Pro+, a standalone **Go Edge Gateway**, and a **Kotlin Multiplatform** client core.
+
+---
+
+## Real Discontinuous Store Videos → Interactive 3D Portals (Colab GPU · Meta VGGT-1B)
+
+Real Bilibili/Douyin store-tour clips are edited with abrupt jump cuts where traditional COLMAP/3DGS fails. **SpatialForge** automatically splits discontinuous videos into continuous sub-shots (`detect_shot_boundaries`), blurs faces for privacy, runs **Meta `facebook/VGGT-1B`** multi-view 3D fusion on **Google Colab Pro+ GPU** (`Tesla T4 / L4 / A100`) to bake 3-tier textured `.glb` spatial portals + camera trajectories, and serves them as Matterport-style clickable 3D stations at **120 FPS** in WebGL2.
+
+<div align="center">
+  <img src="docs/media/real-video-3d-portals.gif" alt="Real Bilibili Videos Reconstructed into Interactive 3D Portals via Colab VGGT-1B" width="94%"/>
+  <br/><sub>Live WebGL2 browser renders of 3 Dec-2026 Bilibili store videos reconstructed into 9 interactive 3D `.glb` portals on Google Colab GPU (`0` console errors · `9–15 ms` load · `120 FPS`).</sub>
+</div>
+
+<div align="center">
+  <img src="docs/media/real_cases/real-to-3d-comparison.png" alt="Real Frame to Colab VGGT-1B Multi-View Depth to Live 3D Portal" width="96%"/>
+  <br/><sub><strong>Pipeline Comparison:</strong> Real Bilibili Frame (OpenCV Privacy-Masked) → Colab Tesla T4 <code>VGGT-1B</code> Multi-View Depth → Live Interactive Three.js 3D Portal.</sub>
+</div>
+
+| Reconstructed Real Store (27 `.glb` Portals) | Source (Dec 2026) | Auto Shots → 3D | Colab T4 VGGT-1B | HIGH Tier | LOW Tier (B1 Weak Signal) | Qwen2.5-VL Audit |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Shenzhen Urban-Village Baozi** | [`BV1Vkk9zaEwy`](https://www.bilibili.com/video/BV1Vkk9zaEwy) | `6 shots → 3` | `1.95–5.57s` | 265K tris (5.6 MB) | 30K tris (**-87.1%**) | **A · 95** (15 faces blurred) |
+| **Shanghai Huasheng St B1 Mall** | [`BV1F6kDzTE9n`](https://www.bilibili.com/video/BV1F6kDzTE9n) | `5 shots → 3` | `1.34–1.36s` | 146K tris (3.2 MB) | 16K tris (**-86.6%**) | **A · 96** (17 faces blurred) |
+| **Beijing Yaojiang Hutong Cafe** | [`BV1tqCMzwE81`](https://www.bilibili.com/video/BV1tqCMzwE81) | `3 shots → 3` | `1.34–1.42s` | 139K tris (3.2 MB) | 15K tris (**-86.6%**) | **A · 97** (10 faces blurred) |
 
 ---
 
@@ -61,7 +83,7 @@ All 5 cases below were tested end-to-end on real recent footage (`video_ingest.p
   <br/><sub><strong>Edited 1280×800 H.264 Demo Reel (25.7s):</strong> <a href="docs/media/spatialforge-demo.mp4"><code>docs/media/spatialforge-demo.mp4</code></a></sub>
 </div>
 
-| Store Scene (114 Verified `.glb`) | Floor · Pickup | Hygiene | HIGH (Consumer) | MID (Rider 4G/5G) | LOW (B1 Weak Signal) | Collisions |
+| Store Scene (141 Total Verified `.glb`) | Floor · Pickup | Hygiene | HIGH (Consumer) | MID (Rider 4G/5G) | LOW (B1 Weak Signal) | Collisions |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **B1 Specialty Coffee Bar** | `B1-W14 · A04` | **A · 98** | 3,211 KB (119K tris) | 916 KB (**-71.5%**) | 358 KB (**-88.9%**) | `3 → 0` |
 | **Tower B2 Open-Kitchen Bistro** | `B2-08 · B12` | **A · 97** | 3,137 KB (133K tris) | 974 KB (**-69.0%**) | 380 KB (**-87.9%**) | `1 → 0` |

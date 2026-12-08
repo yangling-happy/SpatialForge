@@ -5,7 +5,7 @@
 [English](README.md) · [简体中文](README.zh-CN.md) · **日本語**
 
 [![CI](https://img.shields.io/badge/CI-Python%20%7C%20Go%20%7C%20KMP%20%7C%20Web-18181b?style=flat-square)](.github/workflows/ci.yml)
-[![Colab Pro+ GPU](https://img.shields.io/badge/Colab%20Pro%2B-L4%2FA100%20実機検証済み-18181b?style=flat-square)](docs/COLAB_PLAYBOOK.md)
+[![Colab Pro+ GPU](https://img.shields.io/badge/Colab%20Pro%2B-VGGT--1B%20%2B%20Qwen2.5--VL-18181b?style=flat-square)](docs/COLAB_PLAYBOOK.md)
 [![Go Edge Gateway](https://img.shields.io/badge/Go%20Gateway-6.6MB%20Binary-18181b?style=flat-square)](gateway-go/)
 [![KMP Core](https://img.shields.io/badge/KMP-Android%20%7C%20iOS%20%7C%20JVM%20%7C%20JS-18181b?style=flat-square)](shared/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-18181b?style=flat-square)](LICENSE)
@@ -13,6 +13,27 @@
 </div>
 
 **SpatialForge** は、スマホの店舗動画から軽量な **3D実写店舗マップ** を構築するエッジ＆クラウド協調エンジンです。地下商業施設や密集路地での **配達員ラスト100m案内** と、消費者の **オープンキッチン3D衛生確認** を、**Google Colab Pro+（追加API費ゼロ）＋ Go エッジゲートウェイ ＋ Kotlin Multiplatform** で実現します。
+
+---
+
+## 不連続な店舗動画 → インタラクティブ 3D ポータル（Colab GPU · Meta VGGT-1B 実測）
+
+編集でカットが飛ぶ店舗動画では従来の COLMAP/3DGS が破綻します。**SpatialForge** は自動ショット分割（`detect_shot_boundaries`）＋顔ぼかし後、**Google Colab Pro+ GPU** 上で **Meta `facebook/VGGT-1B`** によるマルチビュー 3D メッシュ融合を実行し、3段階 LOD の `.glb` 空間ポータルを WebGL2（**120 FPS**）で配信します。
+
+<div align="center">
+  <img src="docs/media/real-video-3d-portals.gif" alt="Colab VGGT-1B 実写動画 3D ポータル再構築デモ" width="94%"/>
+  <br/><sub>2026年12月の Bilibili 実拍動画3本から Google Colab GPU 上で再構築した9ステーションの 3D <code>.glb</code> 実機描画（9–15 ms ロード・120 FPS）。</sub>
+</div>
+
+<div align="center">
+  <img src="docs/media/real_cases/real-to-3d-comparison.png" alt="実写フレームから Colab VGGT-1B 深度・3D ポータルへの比較" width="96%"/>
+</div>
+
+| 実拍再構築店舗（27 `.glb` ポータル） | 元動画（2026-12） | 自動分割 → 3D | Colab T4 VGGT-1B | HIGH | LOW（地下弱電波） | Qwen2.5-VL |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **深セン城中村 手作り肉まん店** | [`BV1Vkk9zaEwy`](https://www.bilibili.com/video/BV1Vkk9zaEwy) | `6 → 3駅` | `1.95–5.57s` | 265K面 (5.6 MB) | 30K面 (**-87.1%**) | **A · 95** |
+| **上海 華盛街 B1 地下商店街** | [`BV1F6kDzTE9n`](https://www.bilibili.com/video/BV1F6kDzTE9n) | `5 → 3駅` | `1.34–1.36s` | 146K面 (3.2 MB) | 16K面 (**-86.6%**) | **A · 96** |
+| **北京 姚江胡同カフェ** | [`BV1tqCMzwE81`](https://www.bilibili.com/video/BV1tqCMzwE81) | `3 → 3駅` | `1.34–1.42s` | 139K面 (3.2 MB) | 15K面 (**-86.6%**) | **A · 97** |
 
 ---
 
@@ -61,7 +82,7 @@
   <br/><sub><strong>編集済み 1280×800 H.264 デモ動画（25.7s）：</strong><a href="docs/media/spatialforge-demo.mp4"><code>docs/media/spatialforge-demo.mp4</code></a></sub>
 </div>
 
-| 3D 店舗シーン（検証済み `.glb` 114個） | フロア・受取口 | 衛生評価 | HIGH（消費者） | MID（配達員 4G/5G） | LOW（地下弱電波） | 干渉 |
+| 3D 店舗シーン（検証済み `.glb` 全141個） | フロア・受取口 | 衛生評価 | HIGH（消費者） | MID（配達員 4G/5G） | LOW（地下弱電波） | 干渉 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **B1 Specialty Coffee Bar** | `B1-W14 · A04` | **A · 98** | 3,211 KB | 916 KB (**-71.5%**) | 358 KB (**-88.9%**) | `3 → 0` |
 | **Tower B2 Open-Kitchen Bistro** | `B2-08 · B12` | **A · 97** | 3,137 KB | 974 KB (**-69.0%**) | 380 KB (**-87.9%**) | `1 → 0` |
