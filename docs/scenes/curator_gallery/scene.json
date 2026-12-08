@@ -1,0 +1,732 @@
+{
+  "scene_id": "curator_gallery",
+  "title": "Curator Studio Gallery",
+  "prompt": "极简苹果/美术馆风工业产品展厅：石板展桌、战损科幻头盔、大画幅相机、概念运动鞋、插花玻璃瓶、复古音响与丝绒休息沙发",
+  "lighting": "studio",
+  "created_at": "2026-12-08T02:16:41.809481+00:00",
+  "generator": "gltf-transform(meshopt+draco+webp)+SpatialForge-MultiTierAABB",
+  "room_bounds": {
+    "width": 5.6,
+    "height": 3.4,
+    "depth": 4.6
+  },
+  "objects": [
+    {
+      "id": "gallery_table",
+      "name": "Monolith Matte Slate Table",
+      "category": "table",
+      "prompt": "Architectural PBR Monolith Matte Slate Table",
+      "description": "Architectural furniture element: Monolith Matte Slate Table",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.06
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 2.0,
+        "height": 0.76,
+        "depth": 0.92
+      },
+      "tags": [
+        "table",
+        "slate",
+        "展桌"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/curator_gallery/gallery_table_high.glb",
+          "triangles": 180,
+          "vertices": 120,
+          "size_bytes": 9232,
+          "sha256": "ec1398afb8200d7f581824f618127dcd8233a0710644f68f9cc0f9d84d142d34",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/curator_gallery/gallery_table_mid.glb",
+          "triangles": 180,
+          "vertices": 120,
+          "size_bytes": 9232,
+          "sha256": "ec1398afb8200d7f581824f618127dcd8233a0710644f68f9cc0f9d84d142d34",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/curator_gallery/gallery_table_low.glb",
+          "triangles": 180,
+          "vertices": 120,
+          "size_bytes": 9232,
+          "sha256": "ec1398afb8200d7f581824f618127dcd8233a0710644f68f9cc0f9d84d142d34",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "plinth_left",
+      "name": "Gallery Plinth West",
+      "category": "pedestal",
+      "prompt": "Architectural PBR Gallery Plinth West",
+      "description": "Architectural furniture element: Gallery Plinth West",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": -1.4,
+          "y": 0.0,
+          "z": -0.28
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.48,
+        "height": 0.92,
+        "depth": 0.48
+      },
+      "tags": [
+        "plinth",
+        "pedestal",
+        "展柱"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/curator_gallery/plinth_left_high.glb",
+          "triangles": 48,
+          "vertices": 32,
+          "size_bytes": 3284,
+          "sha256": "52adad0fbbd94572ce07d0d6f45d75baa1e1e37c284902ace1cef9f308fd023f",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/curator_gallery/plinth_left_mid.glb",
+          "triangles": 48,
+          "vertices": 32,
+          "size_bytes": 3284,
+          "sha256": "52adad0fbbd94572ce07d0d6f45d75baa1e1e37c284902ace1cef9f308fd023f",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/curator_gallery/plinth_left_low.glb",
+          "triangles": 48,
+          "vertices": 32,
+          "size_bytes": 3284,
+          "sha256": "52adad0fbbd94572ce07d0d6f45d75baa1e1e37c284902ace1cef9f308fd023f",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "plinth_right",
+      "name": "Gallery Plinth East",
+      "category": "pedestal",
+      "prompt": "Architectural PBR Gallery Plinth East",
+      "description": "Architectural furniture element: Gallery Plinth East",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 1.4,
+          "y": 0.0,
+          "z": -0.18
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.48,
+        "height": 0.74,
+        "depth": 0.48
+      },
+      "tags": [
+        "plinth",
+        "pedestal",
+        "展柱"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/curator_gallery/plinth_right_high.glb",
+          "triangles": 48,
+          "vertices": 32,
+          "size_bytes": 3296,
+          "sha256": "49611a4f84d10392c4455e9eb758b0f74b9f66b5d8b085dbe6afb6c8d1424169",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/curator_gallery/plinth_right_mid.glb",
+          "triangles": 48,
+          "vertices": 32,
+          "size_bytes": 3296,
+          "sha256": "49611a4f84d10392c4455e9eb758b0f74b9f66b5d8b085dbe6afb6c8d1424169",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/curator_gallery/plinth_right_low.glb",
+          "triangles": 48,
+          "vertices": 32,
+          "size_bytes": 3296,
+          "sha256": "49611a4f84d10392c4455e9eb758b0f74b9f66b5d8b085dbe6afb6c8d1424169",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "center_riser",
+      "name": "Anodized Exhibition Riser",
+      "category": "riser",
+      "prompt": "Architectural PBR Anodized Exhibition Riser",
+      "description": "Architectural furniture element: Anodized Exhibition Riser",
+      "support_surface": "gallery_table",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.76,
+          "z": -0.08
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.56,
+        "height": 0.08,
+        "depth": 0.46
+      },
+      "tags": [
+        "riser",
+        "deck",
+        "展台"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/curator_gallery/center_riser_high.glb",
+          "triangles": 36,
+          "vertices": 24,
+          "size_bytes": 2760,
+          "sha256": "9eb14723aa8f313fad403773c74a6660234a34c821c04ce834bb516448ee340c",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/curator_gallery/center_riser_mid.glb",
+          "triangles": 36,
+          "vertices": 24,
+          "size_bytes": 2760,
+          "sha256": "9eb14723aa8f313fad403773c74a6660234a34c821c04ce834bb516448ee340c",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/curator_gallery/center_riser_low.glb",
+          "triangles": 36,
+          "vertices": 24,
+          "size_bytes": 2760,
+          "sha256": "9eb14723aa8f313fad403773c74a6660234a34c821c04ce834bb516448ee340c",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "mk4_helmet",
+      "name": "Sci-Fi Recon Helmet Artifact",
+      "category": "helmet",
+      "prompt": "AAA 2K PBR Sci-Fi Recon Helmet Artifact",
+      "description": "Photorealistic PBR asset: Sci-Fi Recon Helmet Artifact",
+      "support_surface": "center_riser",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.84,
+          "z": -0.08
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.46,
+        "height": 0.46,
+        "depth": 0.46
+      },
+      "tags": [
+        "helmet",
+        "artifact",
+        "头盔"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/curator_gallery/mk4_helmet_high.glb",
+          "triangles": 15452,
+          "vertices": 14356,
+          "size_bytes": 564596,
+          "sha256": "6903071d0e919c4a25aab6854c149996b094cfe958a86d8021472d471703d9b4",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/curator_gallery/mk4_helmet_mid.glb",
+          "triangles": 6488,
+          "vertices": 7539,
+          "size_bytes": 154932,
+          "sha256": "6063404d757435bae6a9fcf0fa41667938285078c51bfbd9fa018130ba18321c",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/curator_gallery/mk4_helmet_low.glb",
+          "triangles": 3849,
+          "vertices": 5369,
+          "size_bytes": 67156,
+          "sha256": "5a4a868f82131656f4cc89359bca2b9bea8a9988538ad2cb7ad7ab924b382e49",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "field_camera",
+      "name": "Medium-Format Collector Camera",
+      "category": "camera",
+      "prompt": "AAA 2K PBR Medium-Format Collector Camera",
+      "description": "Photorealistic PBR asset: Medium-Format Collector Camera",
+      "support_surface": "plinth_left",
+      "transform": {
+        "position": {
+          "x": -1.4,
+          "y": 0.92,
+          "z": -0.28
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.44,
+        "height": 0.44,
+        "depth": 0.42
+      },
+      "tags": [
+        "camera",
+        "lens",
+        "相机"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/curator_gallery/field_camera_high.glb",
+          "triangles": 20066,
+          "vertices": 21170,
+          "size_bytes": 790292,
+          "sha256": "29e8a36e45016be90ca7620c97159471df020d74b73bee2826b85eb2ab417e03",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/curator_gallery/field_camera_mid.glb",
+          "triangles": 8426,
+          "vertices": 11019,
+          "size_bytes": 163740,
+          "sha256": "a8bc91f5242fa596f265e655c7dd3824a2f2ecbb61d23c1bbe39c505e9a1bff2",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/curator_gallery/field_camera_low.glb",
+          "triangles": 5282,
+          "vertices": 7948,
+          "size_bytes": 68668,
+          "sha256": "6a5fd0cb5f9c0505bd1fcbf9b9d0db3a9bb99f3cb0f370079bea25caf47029aa",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "concept_sneaker",
+      "name": "Multi-Material Concept Sneaker",
+      "category": "footwear",
+      "prompt": "AAA 2K PBR Multi-Material Concept Sneaker",
+      "description": "Photorealistic PBR asset: Multi-Material Concept Sneaker",
+      "support_surface": "plinth_right",
+      "transform": {
+        "position": {
+          "x": 1.4,
+          "y": 0.74,
+          "z": -0.18
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.36,
+        "height": 0.2,
+        "depth": 0.24
+      },
+      "tags": [
+        "shoe",
+        "sneaker",
+        "运动鞋",
+        "鞋"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/curator_gallery/concept_sneaker_high.glb",
+          "triangles": 22700,
+          "vertices": 13540,
+          "size_bytes": 667236,
+          "sha256": "8dd00da44041ee228630ce736884e5a4a528b9e99f006a56b9835ac3985d8f59",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/curator_gallery/concept_sneaker_mid.glb",
+          "triangles": 9534,
+          "vertices": 6167,
+          "size_bytes": 143464,
+          "sha256": "d0bff99d72941ac086b3e782a920d32f09615bd00bf4adf7d96e22b62d67a382",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/curator_gallery/concept_sneaker_low.glb",
+          "triangles": 3632,
+          "vertices": 2677,
+          "size_bytes": 46848,
+          "sha256": "061778f623321935da692bbe90251058421603cd61353d077f8c9cfe78a4f2a6",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "studio_boombox",
+      "name": "Retro Acoustic Reference Deck",
+      "category": "audio_deck",
+      "prompt": "AAA 2K PBR Retro Acoustic Reference Deck",
+      "description": "Photorealistic PBR asset: Retro Acoustic Reference Deck",
+      "support_surface": "gallery_table",
+      "transform": {
+        "position": {
+          "x": -0.64,
+          "y": 0.76,
+          "z": -0.06
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.42,
+        "height": 0.28,
+        "depth": 0.22
+      },
+      "tags": [
+        "boombox",
+        "audio",
+        "音响"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/curator_gallery/studio_boombox_high.glb",
+          "triangles": 6036,
+          "vertices": 3575,
+          "size_bytes": 209564,
+          "sha256": "50d80228511382f8719d4d46521a9d4aa54cb4cd340c9558b159846a4579d4d7",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/curator_gallery/studio_boombox_mid.glb",
+          "triangles": 2534,
+          "vertices": 1572,
+          "size_bytes": 59900,
+          "sha256": "5c5135ebdbe79e1eb92b7d0287b9ea868b94edb0acc8733db50340b1a3017de8",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/curator_gallery/studio_boombox_low.glb",
+          "triangles": 965,
+          "vertices": 678,
+          "size_bytes": 19044,
+          "sha256": "ddcef8a54698532be86a20cd2c24d5a12f2d2a622d26f2da0774a2114ff8bd9c",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "botanical_vase",
+      "name": "Studio Glass Vase & Flowers",
+      "category": "botanical",
+      "prompt": "AAA 2K PBR Studio Glass Vase & Flowers",
+      "description": "Photorealistic PBR asset: Studio Glass Vase & Flowers",
+      "support_surface": "gallery_table",
+      "transform": {
+        "position": {
+          "x": 0.64,
+          "y": 0.76,
+          "z": -0.1
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.32,
+        "height": 0.46,
+        "depth": 0.32
+      },
+      "tags": [
+        "vase",
+        "flowers",
+        "花瓶"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/curator_gallery/botanical_vase_high.glb",
+          "triangles": 10218,
+          "vertices": 5877,
+          "size_bytes": 226924,
+          "sha256": "1bb4fc30dc576f0d08d39e6a7fd9ea130b425b9ac03f6bb89eb02d168f15cda2",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/curator_gallery/botanical_vase_mid.glb",
+          "triangles": 4290,
+          "vertices": 2735,
+          "size_bytes": 96032,
+          "sha256": "3335cdcb0a1c1314df87f78fae90ecb068a509f56ebd281b9d6605a5a3ed3562",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/curator_gallery/botanical_vase_low.glb",
+          "triangles": 1633,
+          "vertices": 1198,
+          "size_bytes": 43316,
+          "sha256": "14c5479c508f5c6e02d1ca888a92e8e72d22c11bb27a7ba479791ab5d4bace0c",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "porcelain_cup",
+      "name": "Porcelain Espresso Cup",
+      "category": "ceramic",
+      "prompt": "AAA 2K PBR Porcelain Espresso Cup",
+      "description": "Photorealistic PBR asset: Porcelain Espresso Cup",
+      "support_surface": "gallery_table",
+      "transform": {
+        "position": {
+          "x": 0.48,
+          "y": 0.76,
+          "z": 0.26
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.15,
+        "height": 0.11,
+        "depth": 0.15
+      },
+      "tags": [
+        "cup",
+        "teacup",
+        "茶杯"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/curator_gallery/porcelain_cup_high.glb",
+          "triangles": 28184,
+          "vertices": 14619,
+          "size_bytes": 342056,
+          "sha256": "a26fd73e2c7dac3f15f425ef033885003d8c9bc19090d617b4415e82ac9f9c1d",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/curator_gallery/porcelain_cup_mid.glb",
+          "triangles": 11836,
+          "vertices": 6318,
+          "size_bytes": 131020,
+          "sha256": "300efd88c41225d9f4a64e0d01f5b6e52a77c5261b8e181f59cd4f060645aed0",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/curator_gallery/porcelain_cup_low.glb",
+          "triangles": 4507,
+          "vertices": 2508,
+          "size_bytes": 53100,
+          "sha256": "ddd410b8541a8cc9b3569fad4097787f3a27027e05883cef8cad507ed37ecf20",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "gallery_sofa",
+      "name": "Velvet Exhibition Lounge Sofa",
+      "category": "sofa",
+      "prompt": "AAA 2K PBR Velvet Exhibition Lounge Sofa",
+      "description": "Photorealistic PBR asset: Velvet Exhibition Lounge Sofa",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -1.34
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 1.68,
+        "height": 0.8,
+        "depth": 0.86
+      },
+      "tags": [
+        "sofa",
+        "lounge",
+        "沙发"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/curator_gallery/gallery_sofa_high.glb",
+          "triangles": 4196,
+          "vertices": 3118,
+          "size_bytes": 516096,
+          "sha256": "b4682a7439d114ca8a2967b14d426031f4f868e0760fbb4f9d15e7b49ddbd2be",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/curator_gallery/gallery_sofa_mid.glb",
+          "triangles": 1760,
+          "vertices": 1496,
+          "size_bytes": 74644,
+          "sha256": "6f2d8447a8d26ff733242ced18640b585c3186d29ca5467a732f4f9041d4c01b",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/curator_gallery/gallery_sofa_low.glb",
+          "triangles": 669,
+          "vertices": 715,
+          "size_bytes": 22116,
+          "sha256": "52d79f23b3bb35c68babb673be935c17599f59cacb0a30418e84827852b7497e",
+          "draco_compressed": true
+        }
+      }
+    }
+  ],
+  "benchmark": {
+    "high_total_triangles": 107164,
+    "mid_total_triangles": 45180,
+    "low_total_triangles": 20849,
+    "high_total_bytes": 3335336,
+    "mid_total_bytes": 842304,
+    "low_total_bytes": 338820,
+    "mid_size_reduction_pct": 74.7,
+    "low_size_reduction_pct": 89.8,
+    "collisions_before_solver": 1,
+    "collisions_after_solver": 0
+  }
+}

@@ -1,0 +1,743 @@
+{
+  "scene_id": "tactical_foundry",
+  "title": "Tactical Armory Foundry",
+  "prompt": "写实工业战术整备车间：碳钢工作台、战损MK-IV战术头盔、复古音频电台、工业防爆箱、锻铁信标灯、金属水壶与战术护目镜",
+  "lighting": "mars_orbit",
+  "created_at": "2026-12-08T02:16:37.687389+00:00",
+  "generator": "gltf-transform(meshopt+draco+webp)+SpatialForge-MultiTierAABB",
+  "room_bounds": {
+    "width": 5.6,
+    "height": 3.4,
+    "depth": 4.6
+  },
+  "objects": [
+    {
+      "id": "tactical_bench",
+      "name": "Gunmetal Tactical Workbench",
+      "category": "table",
+      "prompt": "Architectural PBR Gunmetal Tactical Workbench",
+      "description": "Architectural furniture element: Gunmetal Tactical Workbench",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.06
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 2.06,
+        "height": 0.78,
+        "depth": 0.94
+      },
+      "tags": [
+        "workbench",
+        "desk",
+        "bench",
+        "工作台"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/tactical_foundry/tactical_bench_high.glb",
+          "triangles": 180,
+          "vertices": 120,
+          "size_bytes": 9288,
+          "sha256": "e2763788dee1cc554e1057f0976ed385ced1636d51010945ab34b3f9150df961",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/tactical_foundry/tactical_bench_mid.glb",
+          "triangles": 180,
+          "vertices": 120,
+          "size_bytes": 9288,
+          "sha256": "e2763788dee1cc554e1057f0976ed385ced1636d51010945ab34b3f9150df961",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/tactical_foundry/tactical_bench_low.glb",
+          "triangles": 180,
+          "vertices": 120,
+          "size_bytes": 9288,
+          "sha256": "e2763788dee1cc554e1057f0976ed385ced1636d51010945ab34b3f9150df961",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "equipment_crate",
+      "name": "Armored Field Equipment Case",
+      "category": "crate",
+      "prompt": "Architectural PBR Armored Field Equipment Case",
+      "description": "Architectural furniture element: Armored Field Equipment Case",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": -1.42,
+          "y": 0.0,
+          "z": -0.18
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.58,
+        "height": 0.5,
+        "depth": 0.46
+      },
+      "tags": [
+        "crate",
+        "case",
+        "box",
+        "装备箱"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/tactical_foundry/equipment_crate_high.glb",
+          "triangles": 84,
+          "vertices": 56,
+          "size_bytes": 4856,
+          "sha256": "426a3ea51b3a3674df7c2d7efe2efbb54ea386630b507bbf66febb5885fbee35",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/tactical_foundry/equipment_crate_mid.glb",
+          "triangles": 84,
+          "vertices": 56,
+          "size_bytes": 4856,
+          "sha256": "426a3ea51b3a3674df7c2d7efe2efbb54ea386630b507bbf66febb5885fbee35",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/tactical_foundry/equipment_crate_low.glb",
+          "triangles": 84,
+          "vertices": 56,
+          "size_bytes": 4856,
+          "sha256": "426a3ea51b3a3674df7c2d7efe2efbb54ea386630b507bbf66febb5885fbee35",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "foundry_pedestal",
+      "name": "Steel Inspection Plinth",
+      "category": "pedestal",
+      "prompt": "Architectural PBR Steel Inspection Plinth",
+      "description": "Architectural furniture element: Steel Inspection Plinth",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 1.42,
+          "y": 0.0,
+          "z": -0.26
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.48,
+        "height": 0.88,
+        "depth": 0.48
+      },
+      "tags": [
+        "pedestal",
+        "plinth",
+        "检测台"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/tactical_foundry/foundry_pedestal_high.glb",
+          "triangles": 48,
+          "vertices": 32,
+          "size_bytes": 3296,
+          "sha256": "0926e43252fd20fa99fd580284f15097a3b49aea0c904c674715c06ed97e2b22",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/tactical_foundry/foundry_pedestal_mid.glb",
+          "triangles": 48,
+          "vertices": 32,
+          "size_bytes": 3296,
+          "sha256": "0926e43252fd20fa99fd580284f15097a3b49aea0c904c674715c06ed97e2b22",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/tactical_foundry/foundry_pedestal_low.glb",
+          "triangles": 48,
+          "vertices": 32,
+          "size_bytes": 3296,
+          "sha256": "0926e43252fd20fa99fd580284f15097a3b49aea0c904c674715c06ed97e2b22",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "helmet_cradle",
+      "name": "Machined Alloy Helmet Cradle",
+      "category": "riser",
+      "prompt": "Architectural PBR Machined Alloy Helmet Cradle",
+      "description": "Architectural furniture element: Machined Alloy Helmet Cradle",
+      "support_surface": "tactical_bench",
+      "transform": {
+        "position": {
+          "x": 0.02,
+          "y": 0.78,
+          "z": -0.06
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.54,
+        "height": 0.09,
+        "depth": 0.46
+      },
+      "tags": [
+        "cradle",
+        "riser",
+        "支架"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/tactical_foundry/helmet_cradle_high.glb",
+          "triangles": 36,
+          "vertices": 24,
+          "size_bytes": 2724,
+          "sha256": "3d6581fe864bedc9949d63925a2ba4471a28060b3b207d18e7560710adf48911",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/tactical_foundry/helmet_cradle_mid.glb",
+          "triangles": 36,
+          "vertices": 24,
+          "size_bytes": 2724,
+          "sha256": "3d6581fe864bedc9949d63925a2ba4471a28060b3b207d18e7560710adf48911",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/tactical_foundry/helmet_cradle_low.glb",
+          "triangles": 36,
+          "vertices": 24,
+          "size_bytes": 2724,
+          "sha256": "3d6581fe864bedc9949d63925a2ba4471a28060b3b207d18e7560710adf48911",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "recon_helmet",
+      "name": "MK-IV Battle-Worn Recon Helmet",
+      "category": "helmet",
+      "prompt": "AAA 2K PBR MK-IV Battle-Worn Recon Helmet",
+      "description": "Photorealistic PBR asset: MK-IV Battle-Worn Recon Helmet",
+      "support_surface": "helmet_cradle",
+      "transform": {
+        "position": {
+          "x": 0.02,
+          "y": 0.87,
+          "z": -0.06
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.46,
+        "height": 0.46,
+        "depth": 0.46
+      },
+      "tags": [
+        "helmet",
+        "visor",
+        "recon",
+        "头盔",
+        "战术头盔"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/tactical_foundry/recon_helmet_high.glb",
+          "triangles": 15452,
+          "vertices": 14356,
+          "size_bytes": 564596,
+          "sha256": "5b6bc667fc5d837bd4cb912073950ceaf54a908a3897ca577c5cd2c92cd14964",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/tactical_foundry/recon_helmet_mid.glb",
+          "triangles": 6488,
+          "vertices": 7539,
+          "size_bytes": 154932,
+          "sha256": "682fe79011f499f4def512cade1507ec0e52db1f093b275553d980623da77409",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/tactical_foundry/recon_helmet_low.glb",
+          "triangles": 3849,
+          "vertices": 5369,
+          "size_bytes": 67152,
+          "sha256": "f8b1840b28245f4b847653d620dee574c2679730f246be30ebbef5c0c0e2b13c",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "field_audio_deck",
+      "name": "Weathered Field Comms Deck",
+      "category": "audio_deck",
+      "prompt": "AAA 2K PBR Weathered Field Comms Deck",
+      "description": "Photorealistic PBR asset: Weathered Field Comms Deck",
+      "support_surface": "tactical_bench",
+      "transform": {
+        "position": {
+          "x": -0.64,
+          "y": 0.78,
+          "z": -0.1
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.44,
+        "height": 0.3,
+        "depth": 0.24
+      },
+      "tags": [
+        "boombox",
+        "comms",
+        "radio",
+        "电台",
+        "音响"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/tactical_foundry/field_audio_deck_high.glb",
+          "triangles": 6036,
+          "vertices": 3575,
+          "size_bytes": 209568,
+          "sha256": "274beb69a3a3abee2c624abc1f4c908518dc9956e8da6afabc63cccaa08e7ba5",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/tactical_foundry/field_audio_deck_mid.glb",
+          "triangles": 2534,
+          "vertices": 1572,
+          "size_bytes": 59904,
+          "sha256": "ca8d49e5da5a38bdbf8f715f62645ad558ad24c229f99d813c43893f9754ad31",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/tactical_foundry/field_audio_deck_low.glb",
+          "triangles": 965,
+          "vertices": 678,
+          "size_bytes": 19044,
+          "sha256": "f3f1ee4d0108fdbdda92127b6eb3d13ff5753b1bad4d5b97e2a40d4c86ce06a2",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "titanium_canteen",
+      "name": "Brushed Titanium Hydro Canteen",
+      "category": "canteen",
+      "prompt": "AAA 2K PBR Brushed Titanium Hydro Canteen",
+      "description": "Photorealistic PBR asset: Brushed Titanium Hydro Canteen",
+      "support_surface": "tactical_bench",
+      "transform": {
+        "position": {
+          "x": 0.64,
+          "y": 0.78,
+          "z": 0.16
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.14,
+        "height": 0.3,
+        "depth": 0.14
+      },
+      "tags": [
+        "canteen",
+        "bottle",
+        "水壶"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/tactical_foundry/titanium_canteen_high.glb",
+          "triangles": 4510,
+          "vertices": 2549,
+          "size_bytes": 106544,
+          "sha256": "2e63ed0d47cbc1cdf0af6c829a64d97fe7ae7a3f0991f3ac6d29965bfd31a022",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/tactical_foundry/titanium_canteen_mid.glb",
+          "triangles": 1894,
+          "vertices": 1187,
+          "size_bytes": 30952,
+          "sha256": "7c8289adbe938208a2c05807da0137040ed151d068d7e2ab693864358ef81e31",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/tactical_foundry/titanium_canteen_low.glb",
+          "triangles": 721,
+          "vertices": 484,
+          "size_bytes": 13900,
+          "sha256": "2e75efd461f4bb15af674e497d384b6d82a0a27f6e135b8c809614342136ad08",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "ballistic_shades",
+      "name": "Tinted Tactical Eyewear",
+      "category": "accessory",
+      "prompt": "AAA 2K PBR Tinted Tactical Eyewear",
+      "description": "Photorealistic PBR asset: Tinted Tactical Eyewear",
+      "support_surface": "tactical_bench",
+      "transform": {
+        "position": {
+          "x": -0.54,
+          "y": 0.78,
+          "z": 0.24
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.19,
+        "height": 0.07,
+        "depth": 0.16
+      },
+      "tags": [
+        "eyewear",
+        "sunglasses",
+        "护目镜",
+        "墨镜"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/tactical_foundry/ballistic_shades_high.glb",
+          "triangles": 13396,
+          "vertices": 7420,
+          "size_bytes": 58120,
+          "sha256": "d8b8dfcdb85fecbaff530114d5dfd87ae254d0fa69137bb264c8c8bf038d1a85",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/tactical_foundry/ballistic_shades_mid.glb",
+          "triangles": 5620,
+          "vertices": 3307,
+          "size_bytes": 34044,
+          "sha256": "c384e6458dd3f8311eb49967fed238fff27d4ec184e576aed5ba7b0e155fc6cf",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/tactical_foundry/ballistic_shades_low.glb",
+          "triangles": 2139,
+          "vertices": 1390,
+          "size_bytes": 20180,
+          "sha256": "e255c2ecc1fc25fc8bcf245c5ff31acc2da4cd2e329bbd26b4d17f4384cee0ed",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "beacon_lantern",
+      "name": "Industrial Cast-Iron Beacon",
+      "category": "lantern",
+      "prompt": "AAA 2K PBR Industrial Cast-Iron Beacon",
+      "description": "Photorealistic PBR asset: Industrial Cast-Iron Beacon",
+      "support_surface": "foundry_pedestal",
+      "transform": {
+        "position": {
+          "x": 1.42,
+          "y": 0.88,
+          "z": -0.26
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.3,
+        "height": 0.58,
+        "depth": 0.3
+      },
+      "tags": [
+        "lantern",
+        "beacon",
+        "lamp",
+        "信标灯",
+        "灯"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/tactical_foundry/beacon_lantern_high.glb",
+          "triangles": 5394,
+          "vertices": 4145,
+          "size_bytes": 361936,
+          "sha256": "26e2398a7a31f3ca3727f6dbc6d6fd22a901876d3f037018943c3b38ba8365ae",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/tactical_foundry/beacon_lantern_mid.glb",
+          "triangles": 2366,
+          "vertices": 2201,
+          "size_bytes": 88276,
+          "sha256": "105c257a8eaf19d741062ce10f0e820651122cc7650efb5f76bc78df38af5579",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/tactical_foundry/beacon_lantern_low.glb",
+          "triangles": 978,
+          "vertices": 1228,
+          "size_bytes": 34788,
+          "sha256": "e316bf18d97656040d06d747ca07da88832201d2b4e37f3632c2559a97a67fac",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "field_boot",
+      "name": "Technical Field Runner Prototype",
+      "category": "footwear",
+      "prompt": "AAA 2K PBR Technical Field Runner Prototype",
+      "description": "Photorealistic PBR asset: Technical Field Runner Prototype",
+      "support_surface": "equipment_crate",
+      "transform": {
+        "position": {
+          "x": -1.42,
+          "y": 0.5,
+          "z": -0.18
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.36,
+        "height": 0.2,
+        "depth": 0.24
+      },
+      "tags": [
+        "shoe",
+        "boot",
+        "sneaker",
+        "鞋",
+        "战靴"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/tactical_foundry/field_boot_high.glb",
+          "triangles": 22700,
+          "vertices": 13540,
+          "size_bytes": 667236,
+          "sha256": "b908f0bbf886740d87f2559b12832e3a31af643ce2e9f73f8c57567e8ebe94af",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/tactical_foundry/field_boot_mid.glb",
+          "triangles": 9534,
+          "vertices": 6167,
+          "size_bytes": 143460,
+          "sha256": "65a9f71cf02c218303b8d5feae15861cd613b5f3a5ddd8b3346da5680b99b8a8",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/tactical_foundry/field_boot_low.glb",
+          "triangles": 3632,
+          "vertices": 2677,
+          "size_bytes": 46844,
+          "sha256": "2de24e3c17e311c2edc4b8c215439c935e96b34af047ef2f0e014a7bed47993e",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "operator_chair",
+      "name": "Foundry Operator Armchair",
+      "category": "chair",
+      "prompt": "AAA 2K PBR Foundry Operator Armchair",
+      "description": "Photorealistic PBR asset: Foundry Operator Armchair",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.12,
+          "y": 0.0,
+          "z": 0.96
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.76,
+        "height": 0.84,
+        "depth": 0.76
+      },
+      "tags": [
+        "chair",
+        "seat",
+        "椅子",
+        "操作椅"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/tactical_foundry/operator_chair_high.glb",
+          "triangles": 39936,
+          "vertices": 22379,
+          "size_bytes": 706360,
+          "sha256": "b3b79352585ae9655c3a43d549c1397448893f3a99236c25da6b773deae62bf5",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/tactical_foundry/operator_chair_mid.glb",
+          "triangles": 16769,
+          "vertices": 10036,
+          "size_bytes": 265400,
+          "sha256": "02d0ec8c83cd48dd1318e2db2014733537d5b1596f78cca9a9504131c655966a",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/tactical_foundry/operator_chair_low.glb",
+          "triangles": 6386,
+          "vertices": 4329,
+          "size_bytes": 83528,
+          "sha256": "01f27d2c13f9d27364d695e9b78adf0d84bdbb8ee55f2b0794277c1dfc9c29c2",
+          "draco_compressed": true
+        }
+      }
+    }
+  ],
+  "benchmark": {
+    "high_total_triangles": 107772,
+    "mid_total_triangles": 45553,
+    "low_total_triangles": 19018,
+    "high_total_bytes": 2694524,
+    "mid_total_bytes": 797132,
+    "low_total_bytes": 305600,
+    "mid_size_reduction_pct": 70.4,
+    "low_size_reduction_pct": 88.7,
+    "collisions_before_solver": 1,
+    "collisions_after_solver": 0
+  }
+}
