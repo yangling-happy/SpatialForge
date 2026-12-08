@@ -1,0 +1,1045 @@
+{
+  "scene_id": "office_bistro_kitchen",
+  "title": "Tower B2 Open-Kitchen Bistro",
+  "prompt": "写字楼 B2 明厨轻食店实景地图：高并发午高峰外卖窗口 B12、开放式不锈钢明厨备餐岛、冷链保温箱与骑手头盔暂存区",
+  "lighting": "mars_orbit",
+  "created_at": "2026-12-08T03:00:28.887158+00:00",
+  "generator": "SpatialForge-StoreMap(3DGS/glTF-Transform+Qwen2.5-VL+MultiTierAABB)",
+  "room_bounds": {
+    "width": 5.6,
+    "height": 3.4,
+    "depth": 4.6
+  },
+  "objects": [
+    {
+      "id": "bistro_counter",
+      "name": "Anodized Steel Order Counter",
+      "category": "service_counter",
+      "prompt": "Commercial 3A PBR Anodized Steel Order Counter",
+      "description": "Store architectural fixture: Anodized Steel Order Counter",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -0.02
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 2.02,
+        "height": 0.86,
+        "depth": 0.88
+      },
+      "tags": [
+        "counter",
+        "order",
+        "点餐台",
+        "前厅"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/office_bistro_kitchen/bistro_counter_high.glb",
+          "triangles": 192,
+          "vertices": 128,
+          "size_bytes": 9724,
+          "sha256": "b3f6a8219601ad6e3db8cfc8019ec56e9eeb9c69943bd8250e271f8e25cc6729",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/office_bistro_kitchen/bistro_counter_mid.glb",
+          "triangles": 192,
+          "vertices": 128,
+          "size_bytes": 9724,
+          "sha256": "b3f6a8219601ad6e3db8cfc8019ec56e9eeb9c69943bd8250e271f8e25cc6729",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/office_bistro_kitchen/bistro_counter_low.glb",
+          "triangles": 192,
+          "vertices": 128,
+          "size_bytes": 9724,
+          "sha256": "b3f6a8219601ad6e3db8cfc8019ec56e9eeb9c69943bd8250e271f8e25cc6729",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "open_kitchen_island",
+      "name": "Transparent Open Kitchen Prep Island",
+      "category": "kitchen_station",
+      "prompt": "Commercial 3A PBR Transparent Open Kitchen Prep Island",
+      "description": "Store architectural fixture: Transparent Open Kitchen Prep Island",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": -1.28
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 2.1,
+        "height": 0.86,
+        "depth": 0.66
+      },
+      "tags": [
+        "kitchen",
+        "open",
+        "prep",
+        "后厨",
+        "明厨",
+        "备餐"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/office_bistro_kitchen/open_kitchen_island_high.glb",
+          "triangles": 96,
+          "vertices": 64,
+          "size_bytes": 5220,
+          "sha256": "8d7b98b6c44941b92c4f119efb93ab6c84ec5593d897b96e58054bc18db3122d",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/office_bistro_kitchen/open_kitchen_island_mid.glb",
+          "triangles": 96,
+          "vertices": 64,
+          "size_bytes": 5220,
+          "sha256": "8d7b98b6c44941b92c4f119efb93ab6c84ec5593d897b96e58054bc18db3122d",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/office_bistro_kitchen/open_kitchen_island_low.glb",
+          "triangles": 96,
+          "vertices": 64,
+          "size_bytes": 5220,
+          "sha256": "8d7b98b6c44941b92c4f119efb93ab6c84ec5593d897b96e58054bc18db3122d",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "pickup_window_b12",
+      "name": "Express Rider Pickup Bay (B12)",
+      "category": "pickup_rack",
+      "prompt": "Commercial 3A PBR Express Rider Pickup Bay (B12)",
+      "description": "Store architectural fixture: Express Rider Pickup Bay (B12)",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": -1.52,
+          "y": 0.0,
+          "z": 0.2
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.66,
+        "height": 1.08,
+        "depth": 0.46
+      },
+      "tags": [
+        "pickup",
+        "b12",
+        "rider",
+        "取餐口",
+        "取餐窗",
+        "骑手"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/office_bistro_kitchen/pickup_window_b12_high.glb",
+          "triangles": 96,
+          "vertices": 64,
+          "size_bytes": 5172,
+          "sha256": "34bf5fc7964c617b8917d46491f451244ae2790d83ee639316db52e34e2676e6",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/office_bistro_kitchen/pickup_window_b12_mid.glb",
+          "triangles": 96,
+          "vertices": 64,
+          "size_bytes": 5172,
+          "sha256": "34bf5fc7964c617b8917d46491f451244ae2790d83ee639316db52e34e2676e6",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/office_bistro_kitchen/pickup_window_b12_low.glb",
+          "triangles": 96,
+          "vertices": 64,
+          "size_bytes": 5172,
+          "sha256": "34bf5fc7964c617b8917d46491f451244ae2790d83ee639316db52e34e2676e6",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "cold_chain_box",
+      "name": "Cold-Chain Salad Ingredient Vault",
+      "category": "crate",
+      "prompt": "Commercial 3A PBR Cold-Chain Salad Ingredient Vault",
+      "description": "Store architectural fixture: Cold-Chain Salad Ingredient Vault",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 1.52,
+          "y": 0.0,
+          "z": -1.16
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.58,
+        "height": 0.5,
+        "depth": 0.46
+      },
+      "tags": [
+        "cold",
+        "salad",
+        "crate",
+        "冷链",
+        "食材"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/office_bistro_kitchen/cold_chain_box_high.glb",
+          "triangles": 60,
+          "vertices": 40,
+          "size_bytes": 3600,
+          "sha256": "a60715ab9743292bac72868b7de97cc022317bbd02ea7c71896c5cbf5f8040f4",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/office_bistro_kitchen/cold_chain_box_mid.glb",
+          "triangles": 60,
+          "vertices": 40,
+          "size_bytes": 3600,
+          "sha256": "a60715ab9743292bac72868b7de97cc022317bbd02ea7c71896c5cbf5f8040f4",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/office_bistro_kitchen/cold_chain_box_low.glb",
+          "triangles": 60,
+          "vertices": 40,
+          "size_bytes": 3600,
+          "sha256": "a60715ab9743292bac72868b7de97cc022317bbd02ea7c71896c5cbf5f8040f4",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "pass_through_riser",
+      "name": "Stainless Meal Pass-Through Deck",
+      "category": "riser",
+      "prompt": "Commercial 3A PBR Stainless Meal Pass-Through Deck",
+      "description": "Store architectural fixture: Stainless Meal Pass-Through Deck",
+      "support_surface": "bistro_counter",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.86,
+          "z": -0.02
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.54,
+        "height": 0.08,
+        "depth": 0.44
+      },
+      "tags": [
+        "pass",
+        "riser",
+        "出餐口"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/office_bistro_kitchen/pass_through_riser_high.glb",
+          "triangles": 48,
+          "vertices": 32,
+          "size_bytes": 3328,
+          "sha256": "afb426dca33bb64fcd8971be6c7a4bf6abe8ca2f3c9bdc4d18307230f05d676b",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/office_bistro_kitchen/pass_through_riser_mid.glb",
+          "triangles": 48,
+          "vertices": 32,
+          "size_bytes": 3328,
+          "sha256": "afb426dca33bb64fcd8971be6c7a4bf6abe8ca2f3c9bdc4d18307230f05d676b",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/office_bistro_kitchen/pass_through_riser_low.glb",
+          "triangles": 48,
+          "vertices": 32,
+          "size_bytes": 3328,
+          "sha256": "afb426dca33bb64fcd8971be6c7a4bf6abe8ca2f3c9bdc4d18307230f05d676b",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "rider_helmet_prop",
+      "name": "Delivery Rider Helmet (Rest Bay)",
+      "category": "helmet",
+      "prompt": "Photorealistic store PBR asset: Delivery Rider Helmet (Rest Bay)",
+      "description": "Store prop: Delivery Rider Helmet (Rest Bay)",
+      "support_surface": "pickup_window_b12",
+      "transform": {
+        "position": {
+          "x": -1.52,
+          "y": 1.08,
+          "z": 0.2
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.4,
+        "height": 0.4,
+        "depth": 0.4
+      },
+      "tags": [
+        "helmet",
+        "rider",
+        "头盔",
+        "骑手",
+        "取餐口"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/office_bistro_kitchen/rider_helmet_prop_high.glb",
+          "triangles": 15452,
+          "vertices": 14356,
+          "size_bytes": 564592,
+          "sha256": "a392fa8579593f27fc1e89fa9d70502c02aefd03a82aa634fa060a1d125626d2",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/office_bistro_kitchen/rider_helmet_prop_mid.glb",
+          "triangles": 6488,
+          "vertices": 7539,
+          "size_bytes": 154932,
+          "sha256": "a8ca95015eeaab88d407b55c288bfb32df3ea819a70c5c15158d489d6723ffc8",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/office_bistro_kitchen/rider_helmet_prop_low.glb",
+          "triangles": 3849,
+          "vertices": 5369,
+          "size_bytes": 67152,
+          "sha256": "c01066c004fb0c4655621623e37a64305dca19e49c7d3087b528911551051051",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "order_caller_deck",
+      "name": "Peak-Hour Order Dispatch Terminal",
+      "category": "audio_deck",
+      "prompt": "Photorealistic store PBR asset: Peak-Hour Order Dispatch Terminal",
+      "description": "Store prop: Peak-Hour Order Dispatch Terminal",
+      "support_surface": "bistro_counter",
+      "transform": {
+        "position": {
+          "x": -0.64,
+          "y": 0.86,
+          "z": -0.06
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.42,
+        "height": 0.28,
+        "depth": 0.22
+      },
+      "tags": [
+        "dispatch",
+        "order",
+        "叫号机",
+        "点餐"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/office_bistro_kitchen/order_caller_deck_high.glb",
+          "triangles": 6036,
+          "vertices": 3575,
+          "size_bytes": 209564,
+          "sha256": "026331f5b5d0b87463efee5fbfc2cf031aeabf670fc6c637b04f31296cdad420",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/office_bistro_kitchen/order_caller_deck_mid.glb",
+          "triangles": 2534,
+          "vertices": 1572,
+          "size_bytes": 59900,
+          "sha256": "2a147aab28962d4896553750deb1f08d4f69ec97fda7e3f999ad367354f8631e",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/office_bistro_kitchen/order_caller_deck_low.glb",
+          "triangles": 965,
+          "vertices": 678,
+          "size_bytes": 19044,
+          "sha256": "c353be57f1a6cc2d9b91f32ecea00c92825403add0c1f3e96c0520ca63574293",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "soup_porcelain_bowl",
+      "name": "Sanitized Bistro Soup Bowl",
+      "category": "ceramic",
+      "prompt": "Photorealistic store PBR asset: Sanitized Bistro Soup Bowl",
+      "description": "Store prop: Sanitized Bistro Soup Bowl",
+      "support_surface": "pass_through_riser",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.94,
+          "z": -0.02
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.16,
+        "height": 0.12,
+        "depth": 0.16
+      },
+      "tags": [
+        "bowl",
+        "meal",
+        "餐具",
+        "出餐"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/office_bistro_kitchen/soup_porcelain_bowl_high.glb",
+          "triangles": 28184,
+          "vertices": 14619,
+          "size_bytes": 342000,
+          "sha256": "4247df3b6c7159dd2d8ddc9f274d148c65a184311a60f7fa80e099de3e015c47",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/office_bistro_kitchen/soup_porcelain_bowl_mid.glb",
+          "triangles": 11836,
+          "vertices": 6318,
+          "size_bytes": 130964,
+          "sha256": "6bdd4d9c22d53aed31ba225056bd5e7b32c28b3588e9c354c2250ed50ee99153",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/office_bistro_kitchen/soup_porcelain_bowl_low.glb",
+          "triangles": 4507,
+          "vertices": 2508,
+          "size_bytes": 53044,
+          "sha256": "06597993c44dde64c6c0fd9439b6af2dd510d58e724e82e3c1d71ba62b03179f",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "cold_press_bottle",
+      "name": "Cold-Pressed Beverage Carafe",
+      "category": "canteen",
+      "prompt": "Photorealistic store PBR asset: Cold-Pressed Beverage Carafe",
+      "description": "Store prop: Cold-Pressed Beverage Carafe",
+      "support_surface": "bistro_counter",
+      "transform": {
+        "position": {
+          "x": 0.64,
+          "y": 0.86,
+          "z": 0.14
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.14,
+        "height": 0.3,
+        "depth": 0.14
+      },
+      "tags": [
+        "beverage",
+        "bottle",
+        "饮品"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/office_bistro_kitchen/cold_press_bottle_high.glb",
+          "triangles": 4510,
+          "vertices": 2549,
+          "size_bytes": 106544,
+          "sha256": "54237f8d2033f311d53e2770c3afc2fd0881e01257fd2c3d1e70db9f0a839c7d",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/office_bistro_kitchen/cold_press_bottle_mid.glb",
+          "triangles": 1894,
+          "vertices": 1187,
+          "size_bytes": 30952,
+          "sha256": "39c503566c54546f4828998ba24fe0e2e936cf45faf9bf97ee86571ab9bc7c59",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/office_bistro_kitchen/cold_press_bottle_low.glb",
+          "triangles": 721,
+          "vertices": 484,
+          "size_bytes": 13900,
+          "sha256": "c989fbd14b7d15352134ca4bc1fd10a3fb7d2a28f1792fc398ec6b9ed921ac16",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "kitchen_herb_vase",
+      "name": "Fresh Kitchen Herb Display",
+      "category": "botanical",
+      "prompt": "Photorealistic store PBR asset: Fresh Kitchen Herb Display",
+      "description": "Store prop: Fresh Kitchen Herb Display",
+      "support_surface": "open_kitchen_island",
+      "transform": {
+        "position": {
+          "x": 0.52,
+          "y": 0.86,
+          "z": -1.26
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.32,
+        "height": 0.46,
+        "depth": 0.32
+      },
+      "tags": [
+        "herb",
+        "kitchen",
+        "绿植",
+        "后厨"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/office_bistro_kitchen/kitchen_herb_vase_high.glb",
+          "triangles": 10218,
+          "vertices": 5877,
+          "size_bytes": 226920,
+          "sha256": "a2004b4ee96a61d995ff5ecc14acefe6c90ec4908ea22690869b6e8a2f18a93d",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/office_bistro_kitchen/kitchen_herb_vase_mid.glb",
+          "triangles": 4290,
+          "vertices": 2735,
+          "size_bytes": 96032,
+          "sha256": "2f87d9c79719a89e71328fd9dbc691611b76562ffdcca32c6b77004a2f9d47e1",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/office_bistro_kitchen/kitchen_herb_vase_low.glb",
+          "triangles": 1633,
+          "vertices": 1198,
+          "size_bytes": 43316,
+          "sha256": "03f17bdd2ebbd086697f993db12d9eae0a3e5dddd11e5c04a5b735a558cbe8d2",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "kitchen_beacon_lamp",
+      "name": "Kitchen Inspection Work Lamp",
+      "category": "lantern",
+      "prompt": "Photorealistic store PBR asset: Kitchen Inspection Work Lamp",
+      "description": "Store prop: Kitchen Inspection Work Lamp",
+      "support_surface": "open_kitchen_island",
+      "transform": {
+        "position": {
+          "x": -0.54,
+          "y": 0.86,
+          "z": -1.26
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.28,
+        "height": 0.54,
+        "depth": 0.28
+      },
+      "tags": [
+        "lamp",
+        "kitchen",
+        "后厨",
+        "照明"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/office_bistro_kitchen/kitchen_beacon_lamp_high.glb",
+          "triangles": 5394,
+          "vertices": 4145,
+          "size_bytes": 361936,
+          "sha256": "1e33b0fd1f38594bbe117691f52cf102394cc9a1f541fdc60a643c083d0e5a4f",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/office_bistro_kitchen/kitchen_beacon_lamp_mid.glb",
+          "triangles": 2366,
+          "vertices": 2201,
+          "size_bytes": 88276,
+          "sha256": "cdde395f34ea1898ed8d1e1210d2cb5e70664df190988109bbd26d5875ceae6a",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/office_bistro_kitchen/kitchen_beacon_lamp_low.glb",
+          "triangles": 978,
+          "vertices": 1228,
+          "size_bytes": 34792,
+          "sha256": "ff6dca9670940ca64e05355548b196dd0362f77691fcdc71c26e7f120e7a1e96",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "rider_footwear_case",
+      "name": "Anti-Slip Kitchen Gear Showcase",
+      "category": "footwear",
+      "prompt": "Photorealistic store PBR asset: Anti-Slip Kitchen Gear Showcase",
+      "description": "Store prop: Anti-Slip Kitchen Gear Showcase",
+      "support_surface": "cold_chain_box",
+      "transform": {
+        "position": {
+          "x": 1.52,
+          "y": 0.5,
+          "z": -1.16
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.34,
+        "height": 0.2,
+        "depth": 0.24
+      },
+      "tags": [
+        "gear",
+        "shoe",
+        "防滑",
+        "装备"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/office_bistro_kitchen/rider_footwear_case_high.glb",
+          "triangles": 22700,
+          "vertices": 13540,
+          "size_bytes": 667240,
+          "sha256": "a6774f42cdc2d5958fc0d8b58f54799987e7169f4851171f774092310eb897a9",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/office_bistro_kitchen/rider_footwear_case_mid.glb",
+          "triangles": 9534,
+          "vertices": 6167,
+          "size_bytes": 143464,
+          "sha256": "3611e4a8857222955e8980db89d86ddb34e744b245c91cd29ced4abc750dbbf3",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/office_bistro_kitchen/rider_footwear_case_low.glb",
+          "triangles": 3632,
+          "vertices": 2677,
+          "size_bytes": 46848,
+          "sha256": "791bd1ce7824700ee004c7ab15bdab6773ef337e2c70fbe636b9e361ed27de02",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "bistro_chair",
+      "name": "Quick-Dine Seating Chair",
+      "category": "chair",
+      "prompt": "Photorealistic store PBR asset: Quick-Dine Seating Chair",
+      "description": "Store prop: Quick-Dine Seating Chair",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.78,
+          "y": 0.0,
+          "z": 1.04
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.72,
+        "height": 0.82,
+        "depth": 0.72
+      },
+      "tags": [
+        "chair",
+        "dining",
+        "堂食"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/office_bistro_kitchen/bistro_chair_high.glb",
+          "triangles": 39936,
+          "vertices": 22379,
+          "size_bytes": 706360,
+          "sha256": "cc5272071913234954cd09973fc59f0f8c1d643e869a5ff956934a56e6f7d3a3",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/office_bistro_kitchen/bistro_chair_mid.glb",
+          "triangles": 16769,
+          "vertices": 10036,
+          "size_bytes": 265400,
+          "sha256": "fe547ad86a1bacfdac3746c9535b4da1109ffa0b32a638111ed2190d95ad26ec",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/office_bistro_kitchen/bistro_chair_low.glb",
+          "triangles": 6386,
+          "vertices": 4329,
+          "size_bytes": 83528,
+          "sha256": "b16bbc8cd059129a9caca6be2ca0535799bfcfc31db56e48d4278fad4457c83c",
+          "draco_compressed": true
+        }
+      }
+    }
+  ],
+  "benchmark": {
+    "high_total_triangles": 132922,
+    "mid_total_triangles": 56203,
+    "low_total_triangles": 23163,
+    "high_total_bytes": 3212200,
+    "mid_total_bytes": 996964,
+    "low_total_bytes": 388668,
+    "mid_size_reduction_pct": 69.0,
+    "low_size_reduction_pct": 87.9,
+    "collisions_before_solver": 1,
+    "collisions_after_solver": 0
+  },
+  "store_meta": {
+    "store_name": "Tower B2 Open-Kitchen Bistro",
+    "store_name_zh": "写字楼明厨轻食店 · CBD B2-08",
+    "mall_zone": "CBD Tower B Food Court",
+    "floor_tag": "B2-08",
+    "category": "Open-Kitchen Healthy Bistro",
+    "pickup_window_code": "B12",
+    "hygiene_grade": "A",
+    "hygiene_score": 97,
+    "avg_pickup_sec": 24
+  },
+  "navigation_route": {
+    "route_id": "route_office_bistro",
+    "entry_label": "B2 办公电梯厅",
+    "pickup_label": "外卖快取窗 B12",
+    "total_distance_m": 19.4,
+    "estimated_walk_sec": 24,
+    "waypoints": [
+      {
+        "id": "wb_1",
+        "step_index": 1,
+        "label": "① B2 电梯厅口",
+        "instruction": "从 B2 货梯/客梯出来后左转进入轻食档口走廊",
+        "position": {
+          "x": 1.8,
+          "y": 0.04,
+          "z": 1.85
+        },
+        "look_at": {
+          "x": 0.2,
+          "y": 1.05,
+          "z": 0.6
+        },
+        "distance_from_start_m": 0.0,
+        "zone": "corridor"
+      },
+      {
+        "id": "wb_2",
+        "step_index": 2,
+        "label": "② 档口前通道",
+        "instruction": "沿前厅走廊直行经过堂食座椅区",
+        "position": {
+          "x": 0.35,
+          "y": 0.04,
+          "z": 1.35
+        },
+        "look_at": {
+          "x": -0.8,
+          "y": 1.05,
+          "z": 0.25
+        },
+        "distance_from_start_m": 6.8,
+        "zone": "dining"
+      },
+      {
+        "id": "wb_3",
+        "step_index": 3,
+        "label": "③ 左侧取餐指示",
+        "instruction": "绕过点餐台左端，可见骑手头盔暂存与 B12 取餐窗",
+        "position": {
+          "x": -0.95,
+          "y": 0.04,
+          "z": 1.12
+        },
+        "look_at": {
+          "x": -1.52,
+          "y": 1.05,
+          "z": 0.2
+        },
+        "distance_from_start_m": 13.5,
+        "zone": "pickup"
+      },
+      {
+        "id": "wb_4",
+        "step_index": 4,
+        "label": "④ 抵达窗口 B12",
+        "instruction": "到达外卖快取窗 B12，扫码核销取餐（午高峰免排队）",
+        "position": {
+          "x": -1.52,
+          "y": 0.04,
+          "z": 0.62
+        },
+        "look_at": {
+          "x": -1.52,
+          "y": 1.1,
+          "z": 0.18
+        },
+        "distance_from_start_m": 19.4,
+        "zone": "pickup"
+      }
+    ]
+  },
+  "kitchen_audit": [
+    {
+      "id": "bistro_kitchen",
+      "area_name": "开放式明厨备餐岛",
+      "status": "verified",
+      "score": 97,
+      "summary": "全不锈钢备餐台面与独立照明，操作过程全程透明可见",
+      "target_object_id": "open_kitchen_island",
+      "position": {
+        "x": 0.0,
+        "y": 1.12,
+        "z": -1.28
+      },
+      "camera_position": {
+        "x": -0.85,
+        "y": 1.68,
+        "z": -0.12
+      },
+      "inspected_at": "2026-12-08"
+    },
+    {
+      "id": "bistro_pickup",
+      "area_name": "午高峰骑手快取窗 B12",
+      "status": "verified",
+      "score": 98,
+      "summary": "左侧独立动线与骑手暂存架，平均出餐等待 24 秒",
+      "target_object_id": "pickup_window_b12",
+      "position": {
+        "x": -1.52,
+        "y": 1.1,
+        "z": 0.2
+      },
+      "camera_position": {
+        "x": -1.82,
+        "y": 1.55,
+        "z": 1.35
+      },
+      "inspected_at": "2026-12-08"
+    },
+    {
+      "id": "bistro_cold",
+      "area_name": "轻食冷链生鲜箱",
+      "status": "verified",
+      "score": 96,
+      "summary": "冷链食材密封分区存放，配备温湿度巡检记录",
+      "target_object_id": "cold_chain_box",
+      "position": {
+        "x": 1.52,
+        "y": 0.55,
+        "z": -1.16
+      },
+      "camera_position": {
+        "x": 1.8,
+        "y": 1.32,
+        "z": 0.05
+      },
+      "inspected_at": "2026-12-08"
+    },
+    {
+      "id": "bistro_pass",
+      "area_name": "无接触出餐台",
+      "status": "verified",
+      "score": 97,
+      "summary": "前厅点餐与出餐分区明确，餐具高温消毒后上架",
+      "target_object_id": "pass_through_riser",
+      "position": {
+        "x": 0.0,
+        "y": 0.98,
+        "z": -0.02
+      },
+      "camera_position": {
+        "x": 1.1,
+        "y": 1.48,
+        "z": 1.65
+      },
+      "inspected_at": "2026-12-08"
+    }
+  ]
+}

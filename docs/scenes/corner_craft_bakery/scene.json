@@ -1,0 +1,937 @@
+{
+  "scene_id": "corner_craft_bakery",
+  "title": "Artisan Craft Bakery",
+  "prompt": "街角精酿烘焙工坊实景地图：临街 1F 入口、石板烘焙展台、开放式现烤后厨、快递骑手闪取窗 C02 与休息区",
+  "lighting": "studio",
+  "created_at": "2026-12-08T03:00:33.100247+00:00",
+  "generator": "SpatialForge-StoreMap(3DGS/glTF-Transform+Qwen2.5-VL+MultiTierAABB)",
+  "room_bounds": {
+    "width": 5.6,
+    "height": 3.4,
+    "depth": 4.6
+  },
+  "objects": [
+    {
+      "id": "bakery_bar",
+      "name": "Honed Slate Artisan Bakery Counter",
+      "category": "service_counter",
+      "prompt": "Commercial 3A PBR Honed Slate Artisan Bakery Counter",
+      "description": "Store architectural fixture: Honed Slate Artisan Bakery Counter",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.045
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 1.96,
+        "height": 0.84,
+        "depth": 0.88
+      },
+      "tags": [
+        "bakery",
+        "counter",
+        "展台",
+        "烘焙"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/corner_craft_bakery/bakery_bar_high.glb",
+          "triangles": 192,
+          "vertices": 128,
+          "size_bytes": 9724,
+          "sha256": "bc0fcf25e265160aad45df694be1e2dd98cc750d57978dcbcea8895143404864",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/corner_craft_bakery/bakery_bar_mid.glb",
+          "triangles": 192,
+          "vertices": 128,
+          "size_bytes": 9724,
+          "sha256": "bc0fcf25e265160aad45df694be1e2dd98cc750d57978dcbcea8895143404864",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/corner_craft_bakery/bakery_bar_low.glb",
+          "triangles": 192,
+          "vertices": 128,
+          "size_bytes": 9724,
+          "sha256": "bc0fcf25e265160aad45df694be1e2dd98cc750d57978dcbcea8895143404864",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "baking_kitchen",
+      "name": "Open Baking & Cooling Kitchen Bench",
+      "category": "kitchen_station",
+      "prompt": "Commercial 3A PBR Open Baking & Cooling Kitchen Bench",
+      "description": "Store architectural fixture: Open Baking & Cooling Kitchen Bench",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.12,
+          "y": 0.0,
+          "z": -1.26
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 2.06,
+        "height": 0.86,
+        "depth": 0.64
+      },
+      "tags": [
+        "baking",
+        "kitchen",
+        "后厨",
+        "现烤",
+        "明厨"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/corner_craft_bakery/baking_kitchen_high.glb",
+          "triangles": 96,
+          "vertices": 64,
+          "size_bytes": 5224,
+          "sha256": "29d06d5220f03645a570bbd66f365e9f6a815812079903039d7f750c3e1a243d",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/corner_craft_bakery/baking_kitchen_mid.glb",
+          "triangles": 96,
+          "vertices": 64,
+          "size_bytes": 5224,
+          "sha256": "29d06d5220f03645a570bbd66f365e9f6a815812079903039d7f750c3e1a243d",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/corner_craft_bakery/baking_kitchen_low.glb",
+          "triangles": 96,
+          "vertices": 64,
+          "size_bytes": 5224,
+          "sha256": "29d06d5220f03645a570bbd66f365e9f6a815812079903039d7f750c3e1a243d",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "express_rack_c02",
+      "name": "Express Pickup Rack (C02)",
+      "category": "pickup_rack",
+      "prompt": "Commercial 3A PBR Express Pickup Rack (C02)",
+      "description": "Store architectural fixture: Express Pickup Rack (C02)",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 1.48,
+          "y": 0.0,
+          "z": 0.16
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.64,
+        "height": 1.06,
+        "depth": 0.44
+      },
+      "tags": [
+        "pickup",
+        "c02",
+        "rider",
+        "取餐口",
+        "取餐架",
+        "骑手"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/corner_craft_bakery/express_rack_c02_high.glb",
+          "triangles": 96,
+          "vertices": 64,
+          "size_bytes": 5356,
+          "sha256": "45fd38f307d041a457f8d5b07afbf5c1681a1d850d1e17ccd5c88bc7c69b85ee",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/corner_craft_bakery/express_rack_c02_mid.glb",
+          "triangles": 96,
+          "vertices": 64,
+          "size_bytes": 5356,
+          "sha256": "45fd38f307d041a457f8d5b07afbf5c1681a1d850d1e17ccd5c88bc7c69b85ee",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/corner_craft_bakery/express_rack_c02_low.glb",
+          "triangles": 96,
+          "vertices": 64,
+          "size_bytes": 5356,
+          "sha256": "45fd38f307d041a457f8d5b07afbf5c1681a1d850d1e17ccd5c88bc7c69b85ee",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "pastry_riser",
+      "name": "Stone Pastry Presentation Riser",
+      "category": "riser",
+      "prompt": "Commercial 3A PBR Stone Pastry Presentation Riser",
+      "description": "Store architectural fixture: Stone Pastry Presentation Riser",
+      "support_surface": "bakery_bar",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.84,
+          "z": -0.02
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.56,
+        "height": 0.08,
+        "depth": 0.44
+      },
+      "tags": [
+        "pastry",
+        "riser",
+        "展示台"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/corner_craft_bakery/pastry_riser_high.glb",
+          "triangles": 48,
+          "vertices": 32,
+          "size_bytes": 3548,
+          "sha256": "c94f3482a28a228431ef051127e468a8995fb985d8e421b7bb7ab9c44e4fce9c",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/corner_craft_bakery/pastry_riser_mid.glb",
+          "triangles": 48,
+          "vertices": 32,
+          "size_bytes": 3548,
+          "sha256": "c94f3482a28a228431ef051127e468a8995fb985d8e421b7bb7ab9c44e4fce9c",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/corner_craft_bakery/pastry_riser_low.glb",
+          "triangles": 48,
+          "vertices": 32,
+          "size_bytes": 3548,
+          "sha256": "c94f3482a28a228431ef051127e468a8995fb985d8e421b7bb7ab9c44e4fce9c",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "artisan_cup",
+      "name": "Handcrafted Tasting Cup",
+      "category": "ceramic",
+      "prompt": "Photorealistic store PBR asset: Handcrafted Tasting Cup",
+      "description": "Store prop: Handcrafted Tasting Cup",
+      "support_surface": "pastry_riser",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.92,
+          "z": -0.02
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.16,
+        "height": 0.12,
+        "depth": 0.16
+      },
+      "tags": [
+        "cup",
+        "tasting",
+        "杯子",
+        "烘焙"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/corner_craft_bakery/artisan_cup_high.glb",
+          "triangles": 28184,
+          "vertices": 14619,
+          "size_bytes": 342056,
+          "sha256": "aafe7470ed63dcbd95837769db97528fcdc9fbc0ec7db52f04f440371e8b0d78",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/corner_craft_bakery/artisan_cup_mid.glb",
+          "triangles": 11836,
+          "vertices": 6318,
+          "size_bytes": 131020,
+          "sha256": "95ea450d6734bc0f1e3350bc1a4ba192af9fbe40d0aaedc6fde010ac19d329a4",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/corner_craft_bakery/artisan_cup_low.glb",
+          "triangles": 4507,
+          "vertices": 2508,
+          "size_bytes": 53100,
+          "sha256": "5d0a2b421bce3a417119aa5c796cad988253b8a113600473029fd6b1bf8753f1",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "bakery_florals",
+      "name": "Fresh Courtyard Glass Vase",
+      "category": "botanical",
+      "prompt": "Photorealistic store PBR asset: Fresh Courtyard Glass Vase",
+      "description": "Store prop: Fresh Courtyard Glass Vase",
+      "support_surface": "bakery_bar",
+      "transform": {
+        "position": {
+          "x": -0.64,
+          "y": 0.84,
+          "z": -0.08
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.34,
+        "height": 0.48,
+        "depth": 0.34
+      },
+      "tags": [
+        "vase",
+        "flowers",
+        "花瓶"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/corner_craft_bakery/bakery_florals_high.glb",
+          "triangles": 10218,
+          "vertices": 5877,
+          "size_bytes": 226920,
+          "sha256": "bf2f59de0f349b1d119150755813d1df2b6f6bead127f8b3262b63d7d1ea6d9c",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/corner_craft_bakery/bakery_florals_mid.glb",
+          "triangles": 4290,
+          "vertices": 2735,
+          "size_bytes": 96028,
+          "sha256": "725f27aae428ee8750d890cba4055d3f79b1050a8afeca246bc40b858c0dea10",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/corner_craft_bakery/bakery_florals_low.glb",
+          "triangles": 1633,
+          "vertices": 1198,
+          "size_bytes": 43312,
+          "sha256": "e64a671116e8d67399ebcdf74f1f5678f9ee45a94eba9f7d6a56219edd673098",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "customer_shades",
+      "name": "Window-Seat Sunglasses Prop",
+      "category": "accessory",
+      "prompt": "Photorealistic store PBR asset: Window-Seat Sunglasses Prop",
+      "description": "Store prop: Window-Seat Sunglasses Prop",
+      "support_surface": "bakery_bar",
+      "transform": {
+        "position": {
+          "x": 0.6,
+          "y": 0.84,
+          "z": 0.2
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.18,
+        "height": 0.07,
+        "depth": 0.16
+      },
+      "tags": [
+        "sunglasses",
+        "墨镜"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/corner_craft_bakery/customer_shades_high.glb",
+          "triangles": 13396,
+          "vertices": 7420,
+          "size_bytes": 58124,
+          "sha256": "0fbe092fd8474886499f6df530f1a92d100e4b036e236dbb3cab9ffa6ef48bb0",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/corner_craft_bakery/customer_shades_mid.glb",
+          "triangles": 5620,
+          "vertices": 3307,
+          "size_bytes": 34048,
+          "sha256": "15a92b24a301584a1d503b7652edb2147393e784a802646e8425719f87a1538e",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/corner_craft_bakery/customer_shades_low.glb",
+          "triangles": 2139,
+          "vertices": 1390,
+          "size_bytes": 20180,
+          "sha256": "79ffe345610fdf78aebf1f5f80ee4ad0b2d2b0c54b3c3ef9753678abc7d33895",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "bakery_camera",
+      "name": "Heritage Storefront Film Camera",
+      "category": "camera",
+      "prompt": "Photorealistic store PBR asset: Heritage Storefront Film Camera",
+      "description": "Store prop: Heritage Storefront Film Camera",
+      "support_surface": "baking_kitchen",
+      "transform": {
+        "position": {
+          "x": -0.54,
+          "y": 0.86,
+          "z": -1.24
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.42,
+        "height": 0.4,
+        "depth": 0.38
+      },
+      "tags": [
+        "camera",
+        "kitchen",
+        "后厨",
+        "相机"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/corner_craft_bakery/bakery_camera_high.glb",
+          "triangles": 20066,
+          "vertices": 21170,
+          "size_bytes": 790288,
+          "sha256": "0e43a021de4f7d0051c2c82a9bfdde2dab2cd617f91f2b018f5c5da16c0ad0fd",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/corner_craft_bakery/bakery_camera_mid.glb",
+          "triangles": 8426,
+          "vertices": 11019,
+          "size_bytes": 163736,
+          "sha256": "d6c4cf3195272f4c8ab925269c3f2b250fe61eb12a2d88cd1818236a850fe6f4",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/corner_craft_bakery/bakery_camera_low.glb",
+          "triangles": 5282,
+          "vertices": 7948,
+          "size_bytes": 68664,
+          "sha256": "7cce3da83303b5d00ee2a079a1a577f196f549524a0c703416cc648bcd482eea",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "bakery_carafe",
+      "name": "Filtered Water & Syrup Carafe",
+      "category": "canteen",
+      "prompt": "Photorealistic store PBR asset: Filtered Water & Syrup Carafe",
+      "description": "Store prop: Filtered Water & Syrup Carafe",
+      "support_surface": "baking_kitchen",
+      "transform": {
+        "position": {
+          "x": 0.48,
+          "y": 0.86,
+          "z": -1.24
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.14,
+        "height": 0.3,
+        "depth": 0.14
+      },
+      "tags": [
+        "carafe",
+        "kitchen",
+        "后厨",
+        "原料"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/corner_craft_bakery/bakery_carafe_high.glb",
+          "triangles": 4510,
+          "vertices": 2549,
+          "size_bytes": 106544,
+          "sha256": "54237f8d2033f311d53e2770c3afc2fd0881e01257fd2c3d1e70db9f0a839c7d",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/corner_craft_bakery/bakery_carafe_mid.glb",
+          "triangles": 1894,
+          "vertices": 1187,
+          "size_bytes": 30952,
+          "sha256": "39c503566c54546f4828998ba24fe0e2e936cf45faf9bf97ee86571ab9bc7c59",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/corner_craft_bakery/bakery_carafe_low.glb",
+          "triangles": 721,
+          "vertices": 484,
+          "size_bytes": 13900,
+          "sha256": "c989fbd14b7d15352134ca4bc1fd10a3fb7d2a28f1792fc398ec6b9ed921ac16",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "c02_beacon",
+      "name": "C02 Express Window Lantern",
+      "category": "lantern",
+      "prompt": "Photorealistic store PBR asset: C02 Express Window Lantern",
+      "description": "Store prop: C02 Express Window Lantern",
+      "support_surface": "express_rack_c02",
+      "transform": {
+        "position": {
+          "x": 1.48,
+          "y": 1.06,
+          "z": 0.16
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.28,
+        "height": 0.52,
+        "depth": 0.28
+      },
+      "tags": [
+        "lantern",
+        "c02",
+        "取餐口",
+        "灯"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/corner_craft_bakery/c02_beacon_high.glb",
+          "triangles": 5394,
+          "vertices": 4145,
+          "size_bytes": 361940,
+          "sha256": "0504009426a7e9b5e8b1e03fa385761e10233028df023966e0491dad71ec8ee6",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/corner_craft_bakery/c02_beacon_mid.glb",
+          "triangles": 2366,
+          "vertices": 2201,
+          "size_bytes": 88276,
+          "sha256": "6e42a418ccf9404671b9e1c4cd943ee339d5956b38259978b17163a27754af9c",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/corner_craft_bakery/c02_beacon_low.glb",
+          "triangles": 978,
+          "vertices": 1228,
+          "size_bytes": 34792,
+          "sha256": "a20a9fcc58a33e4ff36e95bf436c5eb4141d77ab1b8eac768dd7477c2218fffa",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "bakery_sofa",
+      "name": "Courtyard Waiting Sofa",
+      "category": "sofa",
+      "prompt": "Photorealistic store PBR asset: Courtyard Waiting Sofa",
+      "description": "Store prop: Courtyard Waiting Sofa",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": -1.68,
+          "y": 0.0,
+          "z": -0.825
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 1.48,
+        "height": 0.78,
+        "depth": 0.8
+      },
+      "tags": [
+        "sofa",
+        "堂食",
+        "休息区"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/corner_craft_bakery/bakery_sofa_high.glb",
+          "triangles": 4196,
+          "vertices": 3118,
+          "size_bytes": 516156,
+          "sha256": "3196e9f22ad7faecab2a32fa45e8ed5281f457f787e46008f87121d4b00f303f",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/corner_craft_bakery/bakery_sofa_mid.glb",
+          "triangles": 1760,
+          "vertices": 1496,
+          "size_bytes": 74704,
+          "sha256": "8151044bac655a1ec4d1bdc277736c7ebdcb0b8250a830526fe9239d804a28a8",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/corner_craft_bakery/bakery_sofa_low.glb",
+          "triangles": 669,
+          "vertices": 715,
+          "size_bytes": 22176,
+          "sha256": "05ac1ffe7fb547f2ede8c7a8e7907fa08b676c76747f03cd0ffa402362b0c16b",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "bakery_chair",
+      "name": "Street-View Lounge Chair",
+      "category": "chair",
+      "prompt": "Photorealistic store PBR asset: Street-View Lounge Chair",
+      "description": "Store prop: Street-View Lounge Chair",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": -0.7,
+          "y": 0.0,
+          "z": 1.05
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.72,
+        "height": 0.82,
+        "depth": 0.72
+      },
+      "tags": [
+        "chair",
+        "堂食",
+        "座位"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/corner_craft_bakery/bakery_chair_high.glb",
+          "triangles": 39936,
+          "vertices": 22379,
+          "size_bytes": 706356,
+          "sha256": "9faa90aacfb9f8e02ed4e201264956c7f1b5344a81f0ad74aa0bff59ecdb4703",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/corner_craft_bakery/bakery_chair_mid.glb",
+          "triangles": 16769,
+          "vertices": 10036,
+          "size_bytes": 265400,
+          "sha256": "03cbb922565b3e6e3ace5dcad226bd7cdfdae26f299c2e2f6c1c19618f43a254",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/corner_craft_bakery/bakery_chair_low.glb",
+          "triangles": 6386,
+          "vertices": 4329,
+          "size_bytes": 83528,
+          "sha256": "0b5f43a2069627f4778901e05abddb66ee0d1ff6a5574b4e8a12e7a311cdfbf2",
+          "draco_compressed": true
+        }
+      }
+    }
+  ],
+  "benchmark": {
+    "high_total_triangles": 126332,
+    "mid_total_triangles": 53393,
+    "low_total_triangles": 22747,
+    "high_total_bytes": 3132236,
+    "mid_total_bytes": 908016,
+    "low_total_bytes": 363504,
+    "mid_size_reduction_pct": 71.0,
+    "low_size_reduction_pct": 88.4,
+    "collisions_before_solver": 3,
+    "collisions_after_solver": 0
+  },
+  "store_meta": {
+    "store_name": "Artisan Craft Bakery",
+    "store_name_zh": "街角精酿烘焙工坊 · 南院 1F-03",
+    "mall_zone": "South Courtyard Street",
+    "floor_tag": "1F-03",
+    "category": "Artisan Bakery & Roastery",
+    "pickup_window_code": "C02",
+    "hygiene_grade": "A",
+    "hygiene_score": 99,
+    "avg_pickup_sec": 17
+  },
+  "navigation_route": {
+    "route_id": "route_corner_bakery",
+    "entry_label": "南院临街正门",
+    "pickup_label": "骑手闪取窗 C02",
+    "total_distance_m": 14.6,
+    "estimated_walk_sec": 17,
+    "waypoints": [
+      {
+        "id": "wc_1",
+        "step_index": 1,
+        "label": "① 临街 1F 入口",
+        "instruction": "南院临街玻璃门进入，右侧即为闪取通道",
+        "position": {
+          "x": 0.25,
+          "y": 0.04,
+          "z": 1.78
+        },
+        "look_at": {
+          "x": 0.85,
+          "y": 1.05,
+          "z": 0.45
+        },
+        "distance_from_start_m": 0.0,
+        "zone": "entrance"
+      },
+      {
+        "id": "wc_2",
+        "step_index": 2,
+        "label": "② 展台东侧通道",
+        "instruction": "沿石板烘焙展台右侧直行 6 米",
+        "position": {
+          "x": 1.08,
+          "y": 0.04,
+          "z": 1.18
+        },
+        "look_at": {
+          "x": 1.48,
+          "y": 1.05,
+          "z": 0.16
+        },
+        "distance_from_start_m": 7.4,
+        "zone": "dining"
+      },
+      {
+        "id": "wc_3",
+        "step_index": 3,
+        "label": "③ 抵达闪取窗 C02",
+        "instruction": "抵达骑手闪取架 C02，现烤包装已贴封签可直接带走",
+        "position": {
+          "x": 1.48,
+          "y": 0.04,
+          "z": 0.56
+        },
+        "look_at": {
+          "x": 1.48,
+          "y": 1.08,
+          "z": 0.16
+        },
+        "distance_from_start_m": 14.6,
+        "zone": "pickup"
+      }
+    ]
+  },
+  "kitchen_audit": [
+    {
+      "id": "bakery_kitchen_a",
+      "area_name": "开放式现烤冷却后厨",
+      "status": "verified",
+      "score": 99,
+      "summary": "透明玻璃隔断、不锈钢冷却台面与空气净化系统运行良好",
+      "target_object_id": "baking_kitchen",
+      "position": {
+        "x": 0.0,
+        "y": 1.12,
+        "z": -1.26
+      },
+      "camera_position": {
+        "x": 0.82,
+        "y": 1.65,
+        "z": -0.12
+      },
+      "inspected_at": "2026-12-08"
+    },
+    {
+      "id": "bakery_c02_a",
+      "area_name": "骑手闪取架 C02",
+      "status": "verified",
+      "score": 99,
+      "summary": "临街直达动线 17 秒取餐，食安封签率 100%",
+      "target_object_id": "express_rack_c02",
+      "position": {
+        "x": 1.48,
+        "y": 1.08,
+        "z": 0.16
+      },
+      "camera_position": {
+        "x": 1.82,
+        "y": 1.5,
+        "z": 1.28
+      },
+      "inspected_at": "2026-12-08"
+    },
+    {
+      "id": "bakery_bar_a",
+      "area_name": "石板烘焙陈列展台",
+      "status": "verified",
+      "score": 98,
+      "summary": "防尘展台与恒湿保存，堂食照明自然柔和",
+      "target_object_id": "bakery_bar",
+      "position": {
+        "x": 0.0,
+        "y": 0.96,
+        "z": -0.02
+      },
+      "camera_position": {
+        "x": 1.25,
+        "y": 1.48,
+        "z": 1.75
+      },
+      "inspected_at": "2026-12-08"
+    }
+  ]
+}

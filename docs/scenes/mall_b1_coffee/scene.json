@@ -1,0 +1,1075 @@
+{
+  "scene_id": "mall_b1_coffee",
+  "title": "B1 Specialty Coffee Bar",
+  "prompt": "商场 B1 精品咖啡馆实景三维地图：西区通道门头入口、胡桃木点餐水吧、骑手专属取餐架 A04、透明开放式后厨与消毒备餐区",
+  "lighting": "zen_daylight",
+  "created_at": "2026-12-08T03:00:24.459243+00:00",
+  "generator": "SpatialForge-StoreMap(3DGS/glTF-Transform+Qwen2.5-VL+MultiTierAABB)",
+  "room_bounds": {
+    "width": 5.6,
+    "height": 3.4,
+    "depth": 4.6
+  },
+  "objects": [
+    {
+      "id": "espresso_bar",
+      "name": "Walnut Espresso & Order Bar",
+      "category": "service_counter",
+      "prompt": "Commercial 3A PBR Walnut Espresso & Order Bar",
+      "description": "Store architectural fixture: Walnut Espresso & Order Bar",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.03
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 1.98,
+        "height": 0.86,
+        "depth": 0.86
+      },
+      "tags": [
+        "bar",
+        "counter",
+        "order",
+        "吧台",
+        "点餐台",
+        "咖啡"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/mall_b1_coffee/espresso_bar_high.glb",
+          "triangles": 192,
+          "vertices": 128,
+          "size_bytes": 9732,
+          "sha256": "10587256171096fabaef2ca3c424222894d713be5f9bcf3e7dd34815e204b1ce",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/mall_b1_coffee/espresso_bar_mid.glb",
+          "triangles": 192,
+          "vertices": 128,
+          "size_bytes": 9732,
+          "sha256": "10587256171096fabaef2ca3c424222894d713be5f9bcf3e7dd34815e204b1ce",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/mall_b1_coffee/espresso_bar_low.glb",
+          "triangles": 192,
+          "vertices": 128,
+          "size_bytes": 9732,
+          "sha256": "10587256171096fabaef2ca3c424222894d713be5f9bcf3e7dd34815e204b1ce",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "open_kitchen_bench",
+      "name": "Stainless Open Kitchen & Prep Bench",
+      "category": "kitchen_station",
+      "prompt": "Commercial 3A PBR Stainless Open Kitchen & Prep Bench",
+      "description": "Store architectural fixture: Stainless Open Kitchen & Prep Bench",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.105,
+          "y": 0.0,
+          "z": -1.26
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 2.06,
+        "height": 0.86,
+        "depth": 0.64
+      },
+      "tags": [
+        "kitchen",
+        "prep",
+        "hygiene",
+        "后厨",
+        "明厨",
+        "操作台",
+        "消毒"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/mall_b1_coffee/open_kitchen_bench_high.glb",
+          "triangles": 96,
+          "vertices": 64,
+          "size_bytes": 5224,
+          "sha256": "29d06d5220f03645a570bbd66f365e9f6a815812079903039d7f750c3e1a243d",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/mall_b1_coffee/open_kitchen_bench_mid.glb",
+          "triangles": 96,
+          "vertices": 64,
+          "size_bytes": 5224,
+          "sha256": "29d06d5220f03645a570bbd66f365e9f6a815812079903039d7f750c3e1a243d",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/mall_b1_coffee/open_kitchen_bench_low.glb",
+          "triangles": 96,
+          "vertices": 64,
+          "size_bytes": 5224,
+          "sha256": "29d06d5220f03645a570bbd66f365e9f6a815812079903039d7f750c3e1a243d",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "rider_pickup_rack",
+      "name": "Rider Express Pickup Shelf (A04)",
+      "category": "pickup_rack",
+      "prompt": "Commercial 3A PBR Rider Express Pickup Shelf (A04)",
+      "description": "Store architectural fixture: Rider Express Pickup Shelf (A04)",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 1.5,
+          "y": 0.0,
+          "z": 0.22
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.64,
+        "height": 1.06,
+        "depth": 0.44
+      },
+      "tags": [
+        "pickup",
+        "rider",
+        "delivery",
+        "a04",
+        "取餐口",
+        "取餐架",
+        "骑手"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/mall_b1_coffee/rider_pickup_rack_high.glb",
+          "triangles": 96,
+          "vertices": 64,
+          "size_bytes": 5552,
+          "sha256": "ac112c068f8782a3c059c0b2ee91b6a03d0902bf129fd0ab35585643a1dd47ba",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/mall_b1_coffee/rider_pickup_rack_mid.glb",
+          "triangles": 96,
+          "vertices": 64,
+          "size_bytes": 5552,
+          "sha256": "ac112c068f8782a3c059c0b2ee91b6a03d0902bf129fd0ab35585643a1dd47ba",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/mall_b1_coffee/rider_pickup_rack_low.glb",
+          "triangles": 96,
+          "vertices": 64,
+          "size_bytes": 5552,
+          "sha256": "ac112c068f8782a3c059c0b2ee91b6a03d0902bf129fd0ab35585643a1dd47ba",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "cold_supply_crate",
+      "name": "Cold-Chain Milk & Bean Storage",
+      "category": "crate",
+      "prompt": "Commercial 3A PBR Cold-Chain Milk & Bean Storage",
+      "description": "Store architectural fixture: Cold-Chain Milk & Bean Storage",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 1.52,
+          "y": 0.0,
+          "z": -1.24
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.54,
+        "height": 0.48,
+        "depth": 0.44
+      },
+      "tags": [
+        "cold",
+        "storage",
+        "crate",
+        "冷链",
+        "原料"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/mall_b1_coffee/cold_supply_crate_high.glb",
+          "triangles": 60,
+          "vertices": 40,
+          "size_bytes": 3840,
+          "sha256": "e146aa2a0f739a415235a20acb2ced84cfb86985c2122a73939db39afedb53a0",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/mall_b1_coffee/cold_supply_crate_mid.glb",
+          "triangles": 60,
+          "vertices": 40,
+          "size_bytes": 3840,
+          "sha256": "e146aa2a0f739a415235a20acb2ced84cfb86985c2122a73939db39afedb53a0",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/mall_b1_coffee/cold_supply_crate_low.glb",
+          "triangles": 60,
+          "vertices": 40,
+          "size_bytes": 3840,
+          "sha256": "e146aa2a0f739a415235a20acb2ced84cfb86985c2122a73939db39afedb53a0",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "bar_display_riser",
+      "name": "Espresso Craft Display Riser",
+      "category": "riser",
+      "prompt": "Commercial 3A PBR Espresso Craft Display Riser",
+      "description": "Store architectural fixture: Espresso Craft Display Riser",
+      "support_surface": "espresso_bar",
+      "transform": {
+        "position": {
+          "x": -0.16,
+          "y": 0.86,
+          "z": -0.02
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.54,
+        "height": 0.08,
+        "depth": 0.44
+      },
+      "tags": [
+        "riser",
+        "display",
+        "展示台"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/mall_b1_coffee/bar_display_riser_high.glb",
+          "triangles": 48,
+          "vertices": 32,
+          "size_bytes": 3524,
+          "sha256": "6e959ed397fd16ecc366ad53542970ffe4ff07e0be503f33a080db62eb46fbdc",
+          "draco_compressed": false
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/mall_b1_coffee/bar_display_riser_mid.glb",
+          "triangles": 48,
+          "vertices": 32,
+          "size_bytes": 3524,
+          "sha256": "6e959ed397fd16ecc366ad53542970ffe4ff07e0be503f33a080db62eb46fbdc",
+          "draco_compressed": false
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/mall_b1_coffee/bar_display_riser_low.glb",
+          "triangles": 48,
+          "vertices": 32,
+          "size_bytes": 3524,
+          "sha256": "6e959ed397fd16ecc366ad53542970ffe4ff07e0be503f33a080db62eb46fbdc",
+          "draco_compressed": false
+        }
+      }
+    },
+    {
+      "id": "pour_over_cup",
+      "name": "Porcelain Pour-Over Tasting Cup",
+      "category": "ceramic",
+      "prompt": "Photorealistic store PBR asset: Porcelain Pour-Over Tasting Cup",
+      "description": "Store prop: Porcelain Pour-Over Tasting Cup",
+      "support_surface": "bar_display_riser",
+      "transform": {
+        "position": {
+          "x": -0.16,
+          "y": 0.94,
+          "z": -0.02
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.16,
+        "height": 0.12,
+        "depth": 0.16
+      },
+      "tags": [
+        "cup",
+        "coffee",
+        "teacup",
+        "咖啡杯",
+        "手冲"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/mall_b1_coffee/pour_over_cup_high.glb",
+          "triangles": 28184,
+          "vertices": 14619,
+          "size_bytes": 342052,
+          "sha256": "19348647f4da76174f745460e77ea7e8b88bd75161f44ef8fa9cea317274ddb3",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/mall_b1_coffee/pour_over_cup_mid.glb",
+          "triangles": 11836,
+          "vertices": 6318,
+          "size_bytes": 131020,
+          "sha256": "88e3fa7568af01ce5339664ce6d5f0014837acb672468d932d3a8923e49be8f1",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/mall_b1_coffee/pour_over_cup_low.glb",
+          "triangles": 4507,
+          "vertices": 2508,
+          "size_bytes": 53100,
+          "sha256": "d0697ac491295e6ea8b77611e3f5a0f9d43c7e5b6fba94936c2bce81e7696c2d",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "bar_florals",
+      "name": "Fresh Botanical Counter Vase",
+      "category": "botanical",
+      "prompt": "Photorealistic store PBR asset: Fresh Botanical Counter Vase",
+      "description": "Store prop: Fresh Botanical Counter Vase",
+      "support_surface": "espresso_bar",
+      "transform": {
+        "position": {
+          "x": 0.62,
+          "y": 0.86,
+          "z": -0.08
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.32,
+        "height": 0.46,
+        "depth": 0.32
+      },
+      "tags": [
+        "vase",
+        "flowers",
+        "花瓶",
+        "环境"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/mall_b1_coffee/bar_florals_high.glb",
+          "triangles": 10218,
+          "vertices": 5877,
+          "size_bytes": 226924,
+          "sha256": "c67f4feead9493929ba164f2df81da61741f951b5c502dc511410e3b4cee245f",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/mall_b1_coffee/bar_florals_mid.glb",
+          "triangles": 4290,
+          "vertices": 2735,
+          "size_bytes": 96032,
+          "sha256": "89900d111d3d21ec8ce17287947a6a074c876670cbc65a17effc757f76e7261f",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/mall_b1_coffee/bar_florals_low.glb",
+          "triangles": 1633,
+          "vertices": 1198,
+          "size_bytes": 43316,
+          "sha256": "573a2ec6312e0b3dc8791e17fcc7ad9e934cd2165ae119f4efb20fd29929f744",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "roaster_heritage_cam",
+      "name": "Vintage Roastery Archive Camera",
+      "category": "camera",
+      "prompt": "Photorealistic store PBR asset: Vintage Roastery Archive Camera",
+      "description": "Store prop: Vintage Roastery Archive Camera",
+      "support_surface": "espresso_bar",
+      "transform": {
+        "position": {
+          "x": -0.68,
+          "y": 0.86,
+          "z": -0.08
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.4,
+        "height": 0.38,
+        "depth": 0.36
+      },
+      "tags": [
+        "camera",
+        "decor",
+        "门头",
+        "展示"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/mall_b1_coffee/roaster_heritage_cam_high.glb",
+          "triangles": 20066,
+          "vertices": 21170,
+          "size_bytes": 790292,
+          "sha256": "96beeb574495f70bbd55fe5d81f53520809136b2b03f9cea3f294caf2aa9fafe",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/mall_b1_coffee/roaster_heritage_cam_mid.glb",
+          "triangles": 8426,
+          "vertices": 11019,
+          "size_bytes": 163740,
+          "sha256": "2354972fdab0f93b65d12ff33850f537b1e3583d6dec098784bc7cac9e85c0bc",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/mall_b1_coffee/roaster_heritage_cam_low.glb",
+          "triangles": 5282,
+          "vertices": 7948,
+          "size_bytes": 68668,
+          "sha256": "f098742df4529ff89166d875917b49585d75f061469bef1b6b6f5efd6f45c487",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "kitchen_carafe",
+      "name": "Sanitized Stainless Milk Carafe",
+      "category": "canteen",
+      "prompt": "Photorealistic store PBR asset: Sanitized Stainless Milk Carafe",
+      "description": "Store prop: Sanitized Stainless Milk Carafe",
+      "support_surface": "open_kitchen_bench",
+      "transform": {
+        "position": {
+          "x": -0.42,
+          "y": 0.86,
+          "z": -1.24
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.14,
+        "height": 0.3,
+        "depth": 0.14
+      },
+      "tags": [
+        "carafe",
+        "kitchen",
+        "sanitized",
+        "后厨",
+        "奶缸",
+        "消毒"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/mall_b1_coffee/kitchen_carafe_high.glb",
+          "triangles": 4510,
+          "vertices": 2549,
+          "size_bytes": 106540,
+          "sha256": "38687fe26463a46a0314080b14fffb7446a92fe81cca0efd03a8fd0f1b0d615e",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/mall_b1_coffee/kitchen_carafe_mid.glb",
+          "triangles": 1894,
+          "vertices": 1187,
+          "size_bytes": 30952,
+          "sha256": "7faa795a396741ee7a0c96664c1f26c855df3affa32fabf97cfc424d1f579660",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/mall_b1_coffee/kitchen_carafe_low.glb",
+          "triangles": 721,
+          "vertices": 484,
+          "size_bytes": 13896,
+          "sha256": "d670519d87f01887387cad4f0b08116c7c7a70cf93fd2c66562d33403b8ac621",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "kitchen_order_chime",
+      "name": "Kitchen Order Dispatch Speaker",
+      "category": "audio_deck",
+      "prompt": "Photorealistic store PBR asset: Kitchen Order Dispatch Speaker",
+      "description": "Store prop: Kitchen Order Dispatch Speaker",
+      "support_surface": "open_kitchen_bench",
+      "transform": {
+        "position": {
+          "x": 0.38,
+          "y": 0.86,
+          "z": -1.24
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.4,
+        "height": 0.26,
+        "depth": 0.22
+      },
+      "tags": [
+        "speaker",
+        "order",
+        "kitchen",
+        "叫号",
+        "出餐",
+        "后厨"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/mall_b1_coffee/kitchen_order_chime_high.glb",
+          "triangles": 6036,
+          "vertices": 3575,
+          "size_bytes": 209568,
+          "sha256": "6432503c93a4994c9a9451d5d8d7ae250ba127ce102f17bb8e7a9b3fbe057557",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/mall_b1_coffee/kitchen_order_chime_mid.glb",
+          "triangles": 2534,
+          "vertices": 1572,
+          "size_bytes": 59900,
+          "sha256": "9c21efb02c4a61111089872e82e603bef5b1c11e31ae1457bc2b8100a1fe6fd3",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/mall_b1_coffee/kitchen_order_chime_low.glb",
+          "triangles": 965,
+          "vertices": 678,
+          "size_bytes": 19044,
+          "sha256": "b736de989128cf10f5dfdadbed6f8394b69fc15d12f06d9947b403125a2fef8b",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "pickup_beacon_lamp",
+      "name": "Pickup Window Warm Signal Lamp",
+      "category": "lantern",
+      "prompt": "Photorealistic store PBR asset: Pickup Window Warm Signal Lamp",
+      "description": "Store prop: Pickup Window Warm Signal Lamp",
+      "support_surface": "rider_pickup_rack",
+      "transform": {
+        "position": {
+          "x": 1.5,
+          "y": 1.06,
+          "z": 0.22
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.28,
+        "height": 0.52,
+        "depth": 0.28
+      },
+      "tags": [
+        "lamp",
+        "pickup",
+        "取餐口",
+        "灯",
+        "取餐架"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/mall_b1_coffee/pickup_beacon_lamp_high.glb",
+          "triangles": 5394,
+          "vertices": 4145,
+          "size_bytes": 361936,
+          "sha256": "5bc8bb52eae930f6d3f94d85b36d3c558186426f32580105a49cfeb842bd0b7a",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/mall_b1_coffee/pickup_beacon_lamp_mid.glb",
+          "triangles": 2366,
+          "vertices": 2201,
+          "size_bytes": 88276,
+          "sha256": "371ab80cbf8b1d252e100a6b0739f28b09f47287c5878857983096e86f31c930",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/mall_b1_coffee/pickup_beacon_lamp_low.glb",
+          "triangles": 978,
+          "vertices": 1228,
+          "size_bytes": 34792,
+          "sha256": "10b51d03afa569f9f459f984975c7f8c909bd04931b3026e2759f0f24230e7af",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "lounge_sofa",
+      "name": "Customer Waiting Lounge Sofa",
+      "category": "sofa",
+      "prompt": "Photorealistic store PBR asset: Customer Waiting Lounge Sofa",
+      "description": "Store prop: Customer Waiting Lounge Sofa",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": -1.685,
+          "y": 0.0,
+          "z": -0.83
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 1.46,
+        "height": 0.78,
+        "depth": 0.8
+      },
+      "tags": [
+        "sofa",
+        "lounge",
+        "堂食",
+        "休息区",
+        "沙发"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/mall_b1_coffee/lounge_sofa_high.glb",
+          "triangles": 4196,
+          "vertices": 3118,
+          "size_bytes": 516152,
+          "sha256": "1459e0c2930f458930b93320f50456f74d4aba8d8b0addcbff1c5da048c551bd",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/mall_b1_coffee/lounge_sofa_mid.glb",
+          "triangles": 1760,
+          "vertices": 1496,
+          "size_bytes": 74700,
+          "sha256": "3c81af23ad68d16a0157e867676fd688daeb3590617884c550bb6c52cb31e19a",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/mall_b1_coffee/lounge_sofa_low.glb",
+          "triangles": 669,
+          "vertices": 715,
+          "size_bytes": 22172,
+          "sha256": "767b9a136f3e70b9d6e856de386309ec7804dec16b974985802f7075c39ba9c4",
+          "draco_compressed": true
+        }
+      }
+    },
+    {
+      "id": "dining_chair",
+      "name": "Customer Counter Armchair",
+      "category": "chair",
+      "prompt": "Photorealistic store PBR asset: Customer Counter Armchair",
+      "description": "Store prop: Customer Counter Armchair",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": -0.72,
+          "y": 0.0,
+          "z": 1.06
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 0.72,
+        "height": 0.82,
+        "depth": 0.72
+      },
+      "tags": [
+        "chair",
+        "dining",
+        "堂食",
+        "座位"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "url": "scenes/mall_b1_coffee/dining_chair_high.glb",
+          "triangles": 39936,
+          "vertices": 22379,
+          "size_bytes": 706360,
+          "sha256": "57ebdc9dc9d326b15f31fd34b473353fd227de25d9b96912e99b9f5c0ae283b0",
+          "draco_compressed": true
+        },
+        "mid": {
+          "tier": "mid",
+          "url": "scenes/mall_b1_coffee/dining_chair_mid.glb",
+          "triangles": 16769,
+          "vertices": 10036,
+          "size_bytes": 265400,
+          "sha256": "05e44d6e3259f4c7c38c86b738c6424933e5c48a371f73263546a593833c954f",
+          "draco_compressed": true
+        },
+        "low": {
+          "tier": "low",
+          "url": "scenes/mall_b1_coffee/dining_chair_low.glb",
+          "triangles": 6386,
+          "vertices": 4329,
+          "size_bytes": 83528,
+          "sha256": "a605b27944b6ef190bddfc5d8c258c894fdaf12fcfd1766cc1009d9da6d5e262",
+          "draco_compressed": true
+        }
+      }
+    }
+  ],
+  "benchmark": {
+    "high_total_triangles": 119032,
+    "mid_total_triangles": 50367,
+    "low_total_triangles": 21633,
+    "high_total_bytes": 3287696,
+    "mid_total_bytes": 937892,
+    "low_total_bytes": 366388,
+    "mid_size_reduction_pct": 71.5,
+    "low_size_reduction_pct": 88.9,
+    "collisions_before_solver": 3,
+    "collisions_after_solver": 0
+  },
+  "store_meta": {
+    "store_name": "B1 Specialty Coffee Bar",
+    "store_name_zh": "商场 B1 精品咖啡馆 · 合生汇西区",
+    "mall_zone": "West Atrium Corridor",
+    "floor_tag": "B1-W14",
+    "category": "Specialty Coffee & Bakery",
+    "pickup_window_code": "A04",
+    "hygiene_grade": "A",
+    "hygiene_score": 98,
+    "avg_pickup_sec": 20
+  },
+  "navigation_route": {
+    "route_id": "route_mall_b1_coffee",
+    "entry_label": "B1 西区扶梯口",
+    "pickup_label": "骑手专属取餐架 A04",
+    "total_distance_m": 16.8,
+    "estimated_walk_sec": 20,
+    "waypoints": [
+      {
+        "id": "wp_1",
+        "step_index": 1,
+        "label": "① B1 扶梯出口",
+        "instruction": "下至 B1 西区扶梯口，直行进入咖啡馆走廊",
+        "position": {
+          "x": -1.85,
+          "y": 0.04,
+          "z": 1.85
+        },
+        "look_at": {
+          "x": -0.6,
+          "y": 1.05,
+          "z": 0.8
+        },
+        "distance_from_start_m": 0.0,
+        "zone": "corridor"
+      },
+      {
+        "id": "wp_2",
+        "step_index": 2,
+        "label": "② 门店主入口",
+        "instruction": "穿过门口候餐区，沿胡桃木吧台外侧前行",
+        "position": {
+          "x": -0.55,
+          "y": 0.04,
+          "z": 1.35
+        },
+        "look_at": {
+          "x": 0.35,
+          "y": 1.05,
+          "z": 0.15
+        },
+        "distance_from_start_m": 5.4,
+        "zone": "entrance"
+      },
+      {
+        "id": "wp_3",
+        "step_index": 3,
+        "label": "③ 吧台转角",
+        "instruction": "无需在点餐台排队，直接右转绕行至东侧通道",
+        "position": {
+          "x": 0.72,
+          "y": 0.04,
+          "z": 1.18
+        },
+        "look_at": {
+          "x": 1.45,
+          "y": 1.02,
+          "z": 0.25
+        },
+        "distance_from_start_m": 10.6,
+        "zone": "dining"
+      },
+      {
+        "id": "wp_4",
+        "step_index": 4,
+        "label": "④ 骑手专窗通道",
+        "instruction": "前方 3 米右侧即为独立外带取餐架",
+        "position": {
+          "x": 1.48,
+          "y": 0.04,
+          "z": 0.92
+        },
+        "look_at": {
+          "x": 1.5,
+          "y": 1.05,
+          "z": 0.22
+        },
+        "distance_from_start_m": 14.2,
+        "zone": "pickup"
+      },
+      {
+        "id": "wp_5",
+        "step_index": 5,
+        "label": "⑤ 取餐架 A04",
+        "instruction": "抵达骑手专属取餐架 A04，核对单号即可秒取",
+        "position": {
+          "x": 1.5,
+          "y": 0.04,
+          "z": 0.58
+        },
+        "look_at": {
+          "x": 1.5,
+          "y": 1.08,
+          "z": 0.18
+        },
+        "distance_from_start_m": 16.8,
+        "zone": "pickup"
+      }
+    ]
+  },
+  "kitchen_audit": [
+    {
+      "id": "audit_prep",
+      "area_name": "明厨不锈钢操作台",
+      "status": "verified",
+      "score": 98,
+      "summary": "304 不锈钢台面整洁无积水，出餐区与堂食吧台动线分离",
+      "target_object_id": "open_kitchen_bench",
+      "position": {
+        "x": 0.0,
+        "y": 1.15,
+        "z": -1.26
+      },
+      "camera_position": {
+        "x": 0.85,
+        "y": 1.65,
+        "z": -0.15
+      },
+      "inspected_at": "2026-12-08"
+    },
+    {
+      "id": "audit_pickup",
+      "area_name": "骑手专属取餐架 A04",
+      "status": "verified",
+      "score": 97,
+      "summary": "独立三层货架保温出餐，与堂食顾客零交叉拥堵",
+      "target_object_id": "rider_pickup_rack",
+      "position": {
+        "x": 1.5,
+        "y": 1.08,
+        "z": 0.22
+      },
+      "camera_position": {
+        "x": 1.85,
+        "y": 1.52,
+        "z": 1.35
+      },
+      "inspected_at": "2026-12-08"
+    },
+    {
+      "id": "audit_cold",
+      "area_name": "冷链原料与奶品储存区",
+      "status": "verified",
+      "score": 96,
+      "summary": "密闭保温箱 4°C 恒温存放，原料离地规范",
+      "target_object_id": "cold_supply_crate",
+      "position": {
+        "x": 1.52,
+        "y": 0.55,
+        "z": -1.24
+      },
+      "camera_position": {
+        "x": 1.85,
+        "y": 1.35,
+        "z": -0.1
+      },
+      "inspected_at": "2026-12-08"
+    },
+    {
+      "id": "audit_dining",
+      "area_name": "水吧与堂食环境",
+      "status": "verified",
+      "score": 99,
+      "summary": "明亮通风、玻璃花艺与器皿洁净度高，无卫生死角",
+      "target_object_id": "espresso_bar",
+      "position": {
+        "x": 0.0,
+        "y": 0.95,
+        "z": -0.02
+      },
+      "camera_position": {
+        "x": 1.35,
+        "y": 1.5,
+        "z": 1.85
+      },
+      "inspected_at": "2026-12-08"
+    }
+  ]
+}
