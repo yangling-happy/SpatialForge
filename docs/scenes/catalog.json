@@ -29,7 +29,8 @@
         "low_size_reduction_pct": 88.9,
         "collisions_before_solver": 3,
         "collisions_after_solver": 0
-      }
+      },
+      "scene_type": "synthetic_store"
     },
     {
       "scene_id": "office_bistro_kitchen",
@@ -60,7 +61,8 @@
         "low_size_reduction_pct": 87.9,
         "collisions_before_solver": 1,
         "collisions_after_solver": 0
-      }
+      },
+      "scene_type": "synthetic_store"
     },
     {
       "scene_id": "corner_craft_bakery",
@@ -91,7 +93,110 @@
         "low_size_reduction_pct": 88.4,
         "collisions_before_solver": 3,
         "collisions_after_solver": 0
-      }
+      },
+      "scene_type": "synthetic_store"
+    },
+    {
+      "scene_id": "real_sz_baozi",
+      "scene_type": "real_video_portal",
+      "title": "[实拍3D] 深圳城中村手工包子",
+      "prompt": "真实 Bilibili 探店视频（2026-12-07）自动切镜 + Depth-Anything-V2 实景 3D 切片：城中村消防通道排队入口 → 开放式明厨包制区 → 竹笼出餐窗口",
+      "lighting": "zen_daylight",
+      "manifest_url": "scenes/real_sz_baozi/scene.json",
+      "object_count": 3,
+      "store_meta": {
+        "store_name": "Shenzhen Urban-Village Baozi (Real 3D Scan)",
+        "store_name_zh": "深圳城中村手工包子 · 实拍 3D 切片",
+        "mall_zone": "Shenzhen Urban Village Alley",
+        "floor_tag": "城中村 1F",
+        "category": "Real-Video Open-Kitchen Baozi",
+        "pickup_window_code": "蒸笼窗",
+        "hygiene_grade": "A",
+        "hygiene_score": 95,
+        "avg_pickup_sec": 35
+      },
+      "benchmark": {
+        "high_total_triangles": 113893,
+        "mid_total_triangles": 47833,
+        "low_total_triangles": 18219,
+        "high_total_bytes": 261348,
+        "mid_total_bytes": 174812,
+        "low_total_bytes": 77112,
+        "mid_size_reduction_pct": 33.1,
+        "low_size_reduction_pct": 70.5,
+        "collisions_before_solver": 0,
+        "collisions_after_solver": 0
+      },
+      "high_triangles": 265197,
+      "low_triangles": 29771
+    },
+    {
+      "scene_id": "real_sh_mall",
+      "scene_type": "real_video_portal",
+      "title": "[实拍3D] 上海华盛街地下街",
+      "prompt": "真实 Bilibili 探店视频（2026-12-07）自动切镜 + Depth-Anything-V2 实景 3D 切片：第一百货地面广场 → 人民广场站 7 号口 → 上海华盛街 B1 地下扶梯通道",
+      "lighting": "studio",
+      "manifest_url": "scenes/real_sh_mall/scene.json",
+      "object_count": 3,
+      "store_meta": {
+        "store_name": "Shanghai Huasheng Underground Mall (Real 3D Scan)",
+        "store_name_zh": "上海华盛街地下商业街 · 实拍 3D 切片",
+        "mall_zone": "People's Square B1 Exit 7",
+        "floor_tag": "B1-7号口",
+        "category": "Real-Video Underground Mall",
+        "pickup_window_code": "7号口B1",
+        "hygiene_grade": "A",
+        "hygiene_score": 96,
+        "avg_pickup_sec": 28
+      },
+      "benchmark": {
+        "high_total_triangles": 112052,
+        "mid_total_triangles": 47060,
+        "low_total_triangles": 17925,
+        "high_total_bytes": 504752,
+        "mid_total_bytes": 214636,
+        "low_total_bytes": 86244,
+        "mid_size_reduction_pct": 57.5,
+        "low_size_reduction_pct": 82.9,
+        "collisions_before_solver": 0,
+        "collisions_after_solver": 0
+      },
+      "high_triangles": 145897,
+      "low_triangles": 16391
+    },
+    {
+      "scene_id": "real_bj_hutong",
+      "scene_type": "real_video_portal",
+      "title": "[实拍3D] 北京姚江胡同咖啡",
+      "prompt": "真实 Bilibili 探店视频（2026-12-06）自动切镜 + Depth-Anything-V2 实景 3D 切片：初雪胡同窄巷入口 → 古建灰瓦胡同纵深 → 姚江胡同共生街区咖啡院落",
+      "lighting": "zen_daylight",
+      "manifest_url": "scenes/real_bj_hutong/scene.json",
+      "object_count": 3,
+      "store_meta": {
+        "store_name": "Beijing Yaojiang Hutong Coffee (Real 3D Scan)",
+        "store_name_zh": "北京姚江胡同咖啡院落 · 实拍 3D 切片",
+        "mall_zone": "Yaojiang Hutong Courtyard",
+        "floor_tag": "姚江胡同",
+        "category": "Real-Video Hutong Specialty Cafe",
+        "pickup_window_code": "共生院落",
+        "hygiene_grade": "A",
+        "hygiene_score": 97,
+        "avg_pickup_sec": 22
+      },
+      "benchmark": {
+        "high_total_triangles": 108827,
+        "mid_total_triangles": 45705,
+        "low_total_triangles": 17411,
+        "high_total_bytes": 611104,
+        "mid_total_bytes": 234248,
+        "low_total_bytes": 92156,
+        "mid_size_reduction_pct": 61.7,
+        "low_size_reduction_pct": 84.9,
+        "collisions_before_solver": 0,
+        "collisions_after_solver": 0
+      },
+      "high_triangles": 138761,
+      "low_triangles": 15129
     }
   ]
 }

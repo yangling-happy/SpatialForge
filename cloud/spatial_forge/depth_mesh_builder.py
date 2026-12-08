@@ -76,9 +76,10 @@ def build_textured_depth_glb(
     gw = max(24, int(round(w0 * scale)))
     gh = max(24, int(round(h0 * scale)))
 
-    # Resize depth to vertex grid & normalize robustly (p2..p98)
+    # Resize depth to vertex grid & normalize robustly (p2..p98) with mild gamma to prevent outlier crushing
     d_min_raw, d_max_raw = float(np.percentile(d_arr, 2)), float(np.percentile(d_arr, 98))
     d_norm = np.clip((d_arr - d_min_raw) / max(d_max_raw - d_min_raw, 1e-6), 0.0, 1.0)
+    d_norm = np.power(d_norm, 0.82)
     d_grid_im = Image.fromarray((d_norm * 65535.0).astype(np.uint16)).resize(
         (gw, gh), Image.Resampling.BILINEAR
     )
@@ -176,7 +177,7 @@ def build_textured_depth_glb(
 
 
 def render_depth_colormap(depth_map: np.ndarray, output_png: Path, higher_is_closer: bool = True) -> None:
-    """Save a restrained architectural depth visualization PNG (cool slate -> warm ivory)."""
+    """Save a crisp architectural depth visualization PNG (deep slate -> steel blue -> teal -> warm amber -> ivory)."""
     d = np.asarray(depth_map, dtype=np.float32)
     if d.ndim == 3:
         d = d[:, :, 0]
@@ -184,10 +185,22 @@ def render_depth_colormap(depth_map: np.ndarray, output_png: Path, higher_is_clo
     norm = np.clip((d - lo) / max(hi - lo, 1e-6), 0.0, 1.0)
     if not higher_is_closer:
         norm = 1.0 - norm
-    # Smooth Apple-minimalist depth ramp: #111116 (far) -> #3b82f6 (mid) -> #f4f4f5 (near)
-    r = np.clip((17 + norm * 230) * (0.4 + 0.6 * norm), 0, 255).astype(np.uint8)
-    g = np.clip((19 + norm * 225) * (0.55 + 0.45 * norm), 0, 255).astype(np.uint8)
-    b = np.clip((26 + np.sin(norm * math.pi) * 140 + norm * 200), 0, 255).astype(np.uint8)
+    # Lift mid-tones so urban alleys & deep interiors remain clearly stratified
+    norm = np.power(norm, 0.72)
+    stops = np.array([0.0, 0.25, 0.55, 0.82, 1.0], dtype=np.float32)
+    colors = np.array(
+        [
+            [17, 24, 39],     # #111827 far background
+            [37, 99, 235],    # #2563eb mid-far architecture
+            [20, 184, 166],   # #14b8a6 mid-plane
+            [245, 158, 11],   # #f59e0b near subject
+            [250, 250, 249],  # #fafaf9 foreground highlight
+        ],
+        dtype=np.float32,
+    )
+    r = np.interp(norm, stops, colors[:, 0]).astype(np.uint8)
+    g = np.interp(norm, stops, colors[:, 1]).astype(np.uint8)
+    b = np.interp(norm, stops, colors[:, 2]).astype(np.uint8)
     rgb = np.stack([r, g, b], axis=-1)
     im = Image.fromarray(rgb).filter(ImageFilter.SMOOTH)
     output_png.parent.mkdir(parents=True, exist_ok=True)

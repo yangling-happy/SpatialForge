@@ -88,5 +88,51 @@
         "engineering_note": "Dense dynamic pedestrians + forward-only walk limit pure sequential SIFT; exhaustive matching / dynamic person masking recommended."
       }
     }
+  },
+  "real_3d_portal_reconstruction": {
+    "device": "Google Colab Pro+ (Tesla T4)",
+    "depth_model": "facebook/VGGT-1B (Multi-View Textured Surface Fusion)",
+    "reconstruction_pipeline": "Shot Boundary Detection -> OpenCV Privacy Blur -> Meta VGGT-1B Multi-View 3D Fusion -> 3-Tier Voxel Surfel-Splat GLB",
+    "stores": {
+      "real_sz_baozi": {
+        "source_bvid": "",
+        "upload_date": "2026-12-07",
+        "gpu": "Tesla T4",
+        "reconstruction_model": "facebook/VGGT-1B (Multi-View Textured Surface Fusion)",
+        "portals_reconstructed": 3,
+        "high_surfels_total": 265197,
+        "low_surfels_total": 29771,
+        "high_kb_total": 5648.5,
+        "low_kb_total": 731.0,
+        "avg_vggt_ms": 3432.6,
+        "max_vram_gb": 9.14
+      },
+      "real_sh_mall": {
+        "source_bvid": "",
+        "upload_date": "2026-12-07",
+        "gpu": "Tesla T4",
+        "reconstruction_model": "facebook/VGGT-1B (Multi-View Textured Surface Fusion)",
+        "portals_reconstructed": 3,
+        "high_surfels_total": 145897,
+        "low_surfels_total": 16391,
+        "high_kb_total": 3230.3,
+        "low_kb_total": 433.8,
+        "avg_vggt_ms": 1354.4,
+        "max_vram_gb": 8.0
+      },
+      "real_bj_hutong": {
+        "source_bvid": "",
+        "upload_date": "2026-12-06",
+        "gpu": "Tesla T4",
+        "reconstruction_model": "facebook/VGGT-1B (Multi-View Textured Surface Fusion)",
+        "portals_reconstructed": 3,
+        "high_surfels_total": 138761,
+        "low_surfels_total": 15129,
+        "high_kb_total": 3193.8,
+        "low_kb_total": 427.6,
+        "avg_vggt_ms": 1372.7,
+        "max_vram_gb": 7.96
+      }
+    }
   }
 }

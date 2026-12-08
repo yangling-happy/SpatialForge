@@ -1,0 +1,725 @@
+{
+  "scene_id": "real_sz_baozi",
+  "scene_type": "real_video_portal",
+  "title": "[实拍3D] 深圳城中村手工包子",
+  "prompt": "真实 Bilibili 探店视频（2026-12-07）自动切镜 + Depth-Anything-V2 实景 3D 切片：城中村消防通道排队入口 → 开放式明厨包制区 → 竹笼出餐窗口",
+  "lighting": "zen_daylight",
+  "created_at": "2026-12-08T09:58:01.080315+00:00",
+  "generator": "SpatialForge-RealPortal(depth-anything/Depth-Anything-V2-Base-hf+ShotSplit+FlyingPixelCull+glTF-Transform)",
+  "source_video_url": "https://www.bilibili.com/video/BV1Vkk9zaEwy",
+  "upload_date": "2026-12-07",
+  "detected_shots": 6,
+  "room_bounds": {
+    "width": 4.2,
+    "height": 3.2,
+    "depth": 4.2
+  },
+  "objects": [
+    {
+      "id": "portal_1",
+      "name": "① 城中村消防通道入口",
+      "category": "real_scan_slice",
+      "prompt": "高楼密集遮挡 GPS 漂移区域，以空调外机墙面与排队人流作为视觉定位锚点",
+      "description": "穿行城中村握手楼窄巷，沿黄色消防通道网格排队标识直行 12 米",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 3.2,
+        "height": 2.4,
+        "depth": 2.6
+      },
+      "tags": [
+        "消防通道禁停标识",
+        "白色握手楼立面",
+        "空调外机群",
+        "排队顾客长龙",
+        "corridor",
+        "① 城中村消防通道入口"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "triangles": 39240,
+          "vertices": 20058,
+          "size_bytes": 94272,
+          "sha256": "118f201f137c15569d9732cda806f33de34f46a8beacdb10719bf4f000ce955c",
+          "draco_compressed": true,
+          "url": "scenes/real_sz_baozi/station_1_high.glb"
+        },
+        "mid": {
+          "tier": "mid",
+          "triangles": 16480,
+          "vertices": 8520,
+          "size_bytes": 61248,
+          "sha256": "ab310f1be0df2fbe3a49865051b2ebe488023b0f53e067b481ad02e5fdaa3b71",
+          "draco_compressed": true,
+          "url": "scenes/real_sz_baozi/station_1_mid.glb"
+        },
+        "low": {
+          "tier": "low",
+          "triangles": 6277,
+          "vertices": 3322,
+          "size_bytes": 25536,
+          "sha256": "845630468612c0c9fa875f8048a918578fdb47de51f4a1bc7e0219a65867d472",
+          "draco_compressed": true,
+          "url": "scenes/real_sz_baozi/station_1_low.glb"
+        }
+      }
+    },
+    {
+      "id": "portal_2",
+      "name": "② 开放式明厨包制区",
+      "category": "real_scan_slice",
+      "prompt": "Qwen2.5-VL 核验：工作人员统一穿戴暗红围裙、帽子与口罩，不锈钢操作台洁净无杂物",
+      "description": "窗口正对透明明厨操作台，可直观查看手工现包工序",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 3.2,
+        "height": 2.4,
+        "depth": 2.6
+      },
+      "tags": [
+        "暗红色工作服与帽子口罩",
+        "不锈钢现包操作台",
+        "挂壁计时时钟",
+        "整洁瓷砖墙面",
+        "kitchen",
+        "② 开放式明厨包制区"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "triangles": 37084,
+          "vertices": 19439,
+          "size_bytes": 83120,
+          "sha256": "478a9e58c926eb9c587696c3a80667ec7e83b12967a91e81e5a4c11549ce5417",
+          "draco_compressed": true,
+          "url": "scenes/real_sz_baozi/station_2_high.glb"
+        },
+        "mid": {
+          "tier": "mid",
+          "triangles": 15575,
+          "vertices": 8437,
+          "size_bytes": 56344,
+          "sha256": "c6310176135e3c61cff8f1023dcf1d583a02f73a9c1e35ee08f48632d298912c",
+          "draco_compressed": true,
+          "url": "scenes/real_sz_baozi/station_2_mid.glb"
+        },
+        "low": {
+          "tier": "low",
+          "triangles": 5932,
+          "vertices": 3425,
+          "size_bytes": 26048,
+          "sha256": "13482ff0779115b0e30f27d0d4ba391e8cb35ee91e2c42f7e2494f0e3702ea3b",
+          "draco_compressed": true,
+          "url": "scenes/real_sz_baozi/station_2_low.glb"
+        }
+      }
+    },
+    {
+      "id": "portal_3",
+      "name": "③ 竹笼热蒸出餐窗口",
+      "category": "real_scan_slice",
+      "prompt": "明厨直出竹笼保温，现蒸青菜包/韭菜鸡蛋包分区清晰，卫生综合评分 95/100",
+      "description": "抵达竹制多层蒸笼出餐窗，向店员报单号核销即取",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 3.2,
+        "height": 2.4,
+        "depth": 2.6
+      },
+      "tags": [
+        "多层竹制蒸笼",
+        "透明防尘纸垫",
+        "现蒸包子分区",
+        "出餐打包台",
+        "pickup",
+        "③ 竹笼热蒸出餐窗口"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "triangles": 37569,
+          "vertices": 19561,
+          "size_bytes": 83956,
+          "sha256": "438bcf63f53ce58253c30921c37c372ffe5b204d714b4d7b6531342d2a3c1d28",
+          "draco_compressed": true,
+          "url": "scenes/real_sz_baozi/station_3_high.glb"
+        },
+        "mid": {
+          "tier": "mid",
+          "triangles": 15778,
+          "vertices": 8441,
+          "size_bytes": 57220,
+          "sha256": "d169f2e27b92ce64ae613a49c4e995e8876e77cab3c8a4a02725ffe86ec13ea8",
+          "draco_compressed": true,
+          "url": "scenes/real_sz_baozi/station_3_mid.glb"
+        },
+        "low": {
+          "tier": "low",
+          "triangles": 6010,
+          "vertices": 3406,
+          "size_bytes": 25528,
+          "sha256": "2b53f5b25523d2e78d0a62f47c66b93d00222d6606e18dd15e5e4dd8a5b136b5",
+          "draco_compressed": true,
+          "url": "scenes/real_sz_baozi/station_3_low.glb"
+        }
+      }
+    }
+  ],
+  "benchmark": {
+    "high_total_triangles": 113893,
+    "mid_total_triangles": 47833,
+    "low_total_triangles": 18219,
+    "high_total_bytes": 261348,
+    "mid_total_bytes": 174812,
+    "low_total_bytes": 77112,
+    "mid_size_reduction_pct": 33.1,
+    "low_size_reduction_pct": 70.5,
+    "collisions_before_solver": 0,
+    "collisions_after_solver": 0,
+    "gpu": "Tesla T4",
+    "reconstruction_model": "facebook/VGGT-1B (Multi-View Textured Surface Fusion)",
+    "dtype": "torch.float16",
+    "high_triangles": 265197,
+    "mid_triangles": 98160,
+    "low_triangles": 29771,
+    "high_bytes": 5784044,
+    "mid_bytes": 2292208,
+    "low_bytes": 748544,
+    "mid_bandwidth_savings_pct": 60.4,
+    "low_bandwidth_savings_pct": 87.1
+  },
+  "store_meta": {
+    "store_name": "Shenzhen Urban-Village Baozi (Real 3D Scan)",
+    "store_name_zh": "深圳城中村手工包子 · 实拍 3D 切片",
+    "mall_zone": "Shenzhen Urban Village Alley",
+    "floor_tag": "城中村 1F",
+    "category": "Real-Video Open-Kitchen Baozi",
+    "pickup_window_code": "蒸笼窗",
+    "hygiene_grade": "A",
+    "hygiene_score": 95,
+    "avg_pickup_sec": 35
+  },
+  "portals": [
+    {
+      "id": "portal_1",
+      "step_index": 1,
+      "label": "① 城中村消防通道入口",
+      "zone": "corridor",
+      "instruction": "穿行城中村握手楼窄巷，沿黄色消防通道网格排队标识直行 12 米",
+      "summary": "高楼密集遮挡 GPS 漂移区域，以空调外机墙面与排队人流作为视觉定位锚点",
+      "shot_frame_range": [
+        2,
+        28
+      ],
+      "faces_blurred": 0,
+      "depth_inference_ms": 5572.6,
+      "culled_flying_triangles": 6838,
+      "source_frame_url": "scenes/real_sz_baozi/station_1_rgb.jpg",
+      "depth_map_url": "scenes/real_sz_baozi/station_1_depth.png",
+      "vlm_landmarks": [
+        "消防通道禁停标识",
+        "白色握手楼立面",
+        "空调外机群",
+        "排队顾客长龙"
+      ],
+      "hygiene_score": 92,
+      "camera_position": {
+        "x": 0.858,
+        "y": 1.089,
+        "z": 5.84
+      },
+      "camera_target": {
+        "x": 0.0,
+        "y": 0.94,
+        "z": -0.0
+      },
+      "lods": {
+        "high": {
+          "vertices": 48672,
+          "triangles": 89262,
+          "culled_flying_triangles": 6838,
+          "fused_views": 2,
+          "size_bytes": 1955500,
+          "sha256": "f2f855f802833f354d7436c37f2e7c499d8bdec2b7a965ad756fb8c60541df51",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "high",
+          "url": "scenes/real_sz_baozi/station_1_high.glb"
+        },
+        "mid": {
+          "vertices": 18432,
+          "triangles": 33298,
+          "culled_flying_triangles": 2802,
+          "fused_views": 2,
+          "size_bytes": 785892,
+          "sha256": "83e950928b08d62da8891863d39c8f985450e2b508e86dab39eea99eb5fe79e8",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "mid",
+          "url": "scenes/real_sz_baozi/station_1_mid.glb"
+        },
+        "low": {
+          "vertices": 5832,
+          "triangles": 10306,
+          "culled_flying_triangles": 930,
+          "fused_views": 2,
+          "size_bytes": 260080,
+          "sha256": "750ba532c2a8c92b9300e49977db782076c6aeb61f8afd5c5ba3e946ab1901b8",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "low",
+          "url": "scenes/real_sz_baozi/station_1_low.glb"
+        }
+      },
+      "num_input_frames": 8,
+      "raw_points": 2146592,
+      "filtered_points": 89262,
+      "peak_vram_gb": 9.09,
+      "camera_trajectory": [
+        [
+          -0.021,
+          0.929,
+          3.898
+        ],
+        [
+          -0.067,
+          0.946,
+          3.458
+        ],
+        [
+          0.846,
+          0.879,
+          4.657
+        ],
+        [
+          1.134,
+          0.886,
+          4.819
+        ],
+        [
+          -0.043,
+          0.886,
+          4.86
+        ],
+        [
+          0.199,
+          0.886,
+          4.836
+        ],
+        [
+          0.331,
+          0.833,
+          4.747
+        ],
+        [
+          0.585,
+          0.844,
+          4.609
+        ]
+      ],
+      "fused_views": 2
+    },
+    {
+      "id": "portal_2",
+      "step_index": 2,
+      "label": "② 开放式明厨包制区",
+      "zone": "kitchen",
+      "instruction": "窗口正对透明明厨操作台，可直观查看手工现包工序",
+      "summary": "Qwen2.5-VL 核验：工作人员统一穿戴暗红围裙、帽子与口罩，不锈钢操作台洁净无杂物",
+      "shot_frame_range": [
+        29,
+        34
+      ],
+      "faces_blurred": 0,
+      "depth_inference_ms": 1953.1,
+      "culled_flying_triangles": 6878,
+      "source_frame_url": "scenes/real_sz_baozi/station_2_rgb.jpg",
+      "depth_map_url": "scenes/real_sz_baozi/station_2_depth.png",
+      "vlm_landmarks": [
+        "暗红色工作服与帽子口罩",
+        "不锈钢现包操作台",
+        "挂壁计时时钟",
+        "整洁瓷砖墙面"
+      ],
+      "hygiene_score": 96,
+      "camera_position": {
+        "x": -1.179,
+        "y": 2.044,
+        "z": 7.711
+      },
+      "camera_target": {
+        "x": 0.0,
+        "y": 1.885,
+        "z": 0.0
+      },
+      "lods": {
+        "high": {
+          "vertices": 48672,
+          "triangles": 89222,
+          "culled_flying_triangles": 6878,
+          "fused_views": 2,
+          "size_bytes": 1932412,
+          "sha256": "7387d0946fb6ff395025c6a0b1fba4bc3a0bd0b786a9a1067e05dccf914bbb45",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "high",
+          "url": "scenes/real_sz_baozi/station_2_high.glb"
+        },
+        "mid": {
+          "vertices": 18432,
+          "triangles": 33078,
+          "culled_flying_triangles": 3022,
+          "fused_views": 2,
+          "size_bytes": 764040,
+          "sha256": "f5ab7b11b8d681f01e813b7cf5608b1d2f9620edd462bcb50d4b8ec0c8d733cb",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "mid",
+          "url": "scenes/real_sz_baozi/station_2_mid.glb"
+        },
+        "low": {
+          "vertices": 5832,
+          "triangles": 9994,
+          "culled_flying_triangles": 1242,
+          "fused_views": 2,
+          "size_bytes": 248784,
+          "sha256": "5197d60affb0b023a3968c9c0671b9cfa0cb4d9d982fbf01697b5e88378e5e47",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "low",
+          "url": "scenes/real_sz_baozi/station_2_low.glb"
+        }
+      },
+      "num_input_frames": 6,
+      "raw_points": 1609944,
+      "filtered_points": 89222,
+      "peak_vram_gb": 8.48,
+      "camera_trajectory": [
+        [
+          -0.005,
+          1.905,
+          5.36
+        ],
+        [
+          -0.012,
+          1.887,
+          5.364
+        ],
+        [
+          -0.009,
+          1.884,
+          5.36
+        ],
+        [
+          0.038,
+          1.88,
+          5.357
+        ],
+        [
+          -0.039,
+          1.887,
+          5.347
+        ],
+        [
+          -0.172,
+          1.877,
+          5.378
+        ]
+      ],
+      "fused_views": 2
+    },
+    {
+      "id": "portal_3",
+      "step_index": 3,
+      "label": "③ 竹笼热蒸出餐窗口",
+      "zone": "pickup",
+      "instruction": "抵达竹制多层蒸笼出餐窗，向店员报单号核销即取",
+      "summary": "明厨直出竹笼保温，现蒸青菜包/韭菜鸡蛋包分区清晰，卫生综合评分 95/100",
+      "shot_frame_range": [
+        40,
+        52
+      ],
+      "faces_blurred": 0,
+      "depth_inference_ms": 2772.0,
+      "culled_flying_triangles": 9387,
+      "source_frame_url": "scenes/real_sz_baozi/station_3_rgb.jpg",
+      "depth_map_url": "scenes/real_sz_baozi/station_3_depth.png",
+      "vlm_landmarks": [
+        "多层竹制蒸笼",
+        "透明防尘纸垫",
+        "现蒸包子分区",
+        "出餐打包台"
+      ],
+      "hygiene_score": 95,
+      "camera_position": {
+        "x": 0.484,
+        "y": 0.798,
+        "z": 3.666
+      },
+      "camera_target": {
+        "x": 0.0,
+        "y": 0.635,
+        "z": -0.0
+      },
+      "lods": {
+        "high": {
+          "vertices": 48672,
+          "triangles": 86713,
+          "culled_flying_triangles": 9387,
+          "fused_views": 2,
+          "size_bytes": 1896132,
+          "sha256": "9d2661df71f4311fb2836a306ac55ade379f0676ea3a781379f938c05f80ce53",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "high",
+          "url": "scenes/real_sz_baozi/station_3_high.glb"
+        },
+        "mid": {
+          "vertices": 18432,
+          "triangles": 31784,
+          "culled_flying_triangles": 4316,
+          "fused_views": 2,
+          "size_bytes": 742276,
+          "sha256": "9a2bc0743ad5be0e234ff5c1fa2ac280f8fe328118fc336525829d8dc4f34f89",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "mid",
+          "url": "scenes/real_sz_baozi/station_3_mid.glb"
+        },
+        "low": {
+          "vertices": 5832,
+          "triangles": 9471,
+          "culled_flying_triangles": 1765,
+          "fused_views": 2,
+          "size_bytes": 239680,
+          "sha256": "9a8d50a3fa119406c142c8ff6b0b09fb78c9e646c1655cf5067cfe07546bce1a",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "low",
+          "url": "scenes/real_sz_baozi/station_3_low.glb"
+        }
+      },
+      "num_input_frames": 8,
+      "raw_points": 2146592,
+      "filtered_points": 86713,
+      "peak_vram_gb": 9.14,
+      "camera_trajectory": [
+        [
+          0.152,
+          0.61,
+          1.643
+        ],
+        [
+          0.014,
+          0.638,
+          1.641
+        ],
+        [
+          0.405,
+          0.676,
+          1.344
+        ],
+        [
+          0.42,
+          0.676,
+          1.338
+        ],
+        [
+          0.588,
+          0.667,
+          1.402
+        ],
+        [
+          0.603,
+          0.659,
+          1.389
+        ],
+        [
+          0.646,
+          0.658,
+          1.437
+        ],
+        [
+          0.09,
+          0.928,
+          -0.193
+        ]
+      ],
+      "fused_views": 2
+    }
+  ],
+  "navigation_route": {
+    "route_id": "route_real_sz_baozi",
+    "entry_label": "① 城中村消防通道入口",
+    "pickup_label": "③ 竹笼热蒸出餐窗口",
+    "total_distance_m": 25.0,
+    "estimated_walk_sec": 35,
+    "waypoints": [
+      {
+        "id": "portal_1",
+        "step_index": 1,
+        "label": "① 城中村消防通道入口",
+        "instruction": "穿行城中村握手楼窄巷，沿黄色消防通道网格排队标识直行 12 米",
+        "position": {
+          "x": 0.0,
+          "y": 0.04,
+          "z": 1.4
+        },
+        "look_at": {
+          "x": 0.0,
+          "y": 1.25,
+          "z": 0.0
+        },
+        "distance_from_start_m": 0.0,
+        "zone": "corridor"
+      },
+      {
+        "id": "portal_2",
+        "step_index": 2,
+        "label": "② 开放式明厨包制区",
+        "instruction": "窗口正对透明明厨操作台，可直观查看手工现包工序",
+        "position": {
+          "x": 0.0,
+          "y": 0.04,
+          "z": 0.7
+        },
+        "look_at": {
+          "x": 0.0,
+          "y": 1.25,
+          "z": 0.0
+        },
+        "distance_from_start_m": 12.5,
+        "zone": "kitchen"
+      },
+      {
+        "id": "portal_3",
+        "step_index": 3,
+        "label": "③ 竹笼热蒸出餐窗口",
+        "instruction": "抵达竹制多层蒸笼出餐窗，向店员报单号核销即取",
+        "position": {
+          "x": 0.0,
+          "y": 0.04,
+          "z": 0.0
+        },
+        "look_at": {
+          "x": 0.0,
+          "y": 1.25,
+          "z": 0.0
+        },
+        "distance_from_start_m": 25.0,
+        "zone": "pickup"
+      }
+    ]
+  },
+  "kitchen_audit": [
+    {
+      "id": "audit_portal_1",
+      "area_name": "① 城中村消防通道入口",
+      "status": "verified",
+      "score": 92,
+      "summary": "高楼密集遮挡 GPS 漂移区域，以空调外机墙面与排队人流作为视觉定位锚点",
+      "target_object_id": "portal_1",
+      "position": {
+        "x": 0.0,
+        "y": 1.25,
+        "z": 0.0
+      },
+      "camera_position": {
+        "x": 0.48,
+        "y": 1.55,
+        "z": 3.45
+      },
+      "inspected_at": "2026-12-07"
+    },
+    {
+      "id": "audit_portal_2",
+      "area_name": "② 开放式明厨包制区",
+      "status": "verified",
+      "score": 96,
+      "summary": "Qwen2.5-VL 核验：工作人员统一穿戴暗红围裙、帽子与口罩，不锈钢操作台洁净无杂物",
+      "target_object_id": "portal_2",
+      "position": {
+        "x": 0.0,
+        "y": 1.25,
+        "z": 0.0
+      },
+      "camera_position": {
+        "x": 0.48,
+        "y": 1.55,
+        "z": 3.45
+      },
+      "inspected_at": "2026-12-07"
+    },
+    {
+      "id": "audit_portal_3",
+      "area_name": "③ 竹笼热蒸出餐窗口",
+      "status": "verified",
+      "score": 95,
+      "summary": "明厨直出竹笼保温，现蒸青菜包/韭菜鸡蛋包分区清晰，卫生综合评分 95/100",
+      "target_object_id": "portal_3",
+      "position": {
+        "x": 0.0,
+        "y": 1.25,
+        "z": 0.0
+      },
+      "camera_position": {
+        "x": 0.48,
+        "y": 1.55,
+        "z": 3.45
+      },
+      "inspected_at": "2026-12-07"
+    }
+  ]
+}

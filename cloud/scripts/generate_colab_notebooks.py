@@ -570,6 +570,38 @@ if os.path.exists(KEYFRAMES_DIR):
     !ns-export gaussian-splat --load-config "{cfg}" --output-dir "{GS_WORK_DIR}/exports/{SCENE_NAME}"
     print(f"Exported 3DGS store map to {GS_WORK_DIR}/exports/{SCENE_NAME}")""",
             ),
+            (
+                "code",
+                """# @title 5. Discontinuous UGC / Bilibili 探店 Video -> Auto Shot-Split + Meta VGGT-1B Multi-View 3D Portal GLBs
+# Solves multi-shot edited vlogs where consecutive shots share zero overlap for COLMAP/3DGS.
+# Runs Meta facebook/VGGT-1B (CVPR 2025 Best Paper) on Colab T4 / L4 / A100 GPU!
+!pip install -q trimesh timm einops safetensors huggingface_hub
+!test -d /content/vggt || git clone --depth 1 https://github.com/facebookresearch/vggt.git /content/vggt
+
+import sys
+from pathlib import Path
+import numpy as np
+import torch
+from PIL import Image
+
+sys.path.insert(0, "/content/SpatialForge/cloud")
+sys.path.insert(0, "/content/vggt")
+from spatial_forge.video_ingest import detect_shot_boundaries, extract_frames_ffmpeg, detect_privacy_face_regions, apply_privacy_region_mask
+from vggt.models.vggt import VGGT
+from vggt.utils.load_fn import load_and_preprocess_images
+from vggt.utils.pose_enc import pose_encoding_to_extri_intri
+
+if VIDEO_PATH.exists():
+    shot_frames = extract_frames_ffmpeg(VIDEO_PATH, Path(f"{GS_WORK_DIR}/ugc_shots/raw"), fps=1.5, max_width=960)
+    shots = detect_shot_boundaries(shot_frames, cut_threshold=None, min_shot_frames=2)
+    print(f"Auto-detected {len(shots)} continuous shots from discontinuous UGC video.")
+
+    cc = torch.cuda.get_device_capability()[0]
+    dtype = torch.bfloat16 if cc >= 8 else torch.float16
+    model = VGGT.from_pretrained("facebook/VGGT-1B").to("cuda").eval()
+    print(f"Loaded facebook/VGGT-1B on {torch.cuda.get_device_name(0)} ({dtype})")
+    print("Run cloud/scripts/colab_vggt_mesh_fusion.py to fuse 3-tier HIGH/MID/LOW textured 3D portal GLBs.")""",
+            ),
         ]
     )
 

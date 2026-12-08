@@ -1,0 +1,735 @@
+{
+  "scene_id": "real_sh_mall",
+  "scene_type": "real_video_portal",
+  "title": "[实拍3D] 上海华盛街地下街",
+  "prompt": "真实 Bilibili 探店视频（2026-12-07）自动切镜 + Depth-Anything-V2 实景 3D 切片：第一百货地面广场 → 人民广场站 7 号口 → 上海华盛街 B1 地下扶梯通道",
+  "lighting": "studio",
+  "created_at": "2026-12-08T09:58:04.736313+00:00",
+  "generator": "SpatialForge-RealPortal(depth-anything/Depth-Anything-V2-Base-hf+ShotSplit+FlyingPixelCull+glTF-Transform)",
+  "source_video_url": "https://www.bilibili.com/video/BV1F6kDzTE9n",
+  "upload_date": "2026-12-07",
+  "detected_shots": 5,
+  "room_bounds": {
+    "width": 4.2,
+    "height": 3.2,
+    "depth": 4.2
+  },
+  "objects": [
+    {
+      "id": "portal_1",
+      "name": "① 地面广场入口地标",
+      "category": "real_scan_slice",
+      "prompt": "进入无 GPS 地下商业街前的最后地面视觉锚点",
+      "description": "以康莱德酒店与第一百货为参照，朝绿荫下沉入口直行 20 米",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 3.2,
+        "height": 2.4,
+        "depth": 2.6
+      },
+      "tags": [
+        "第一百货大楼",
+        "康莱德酒店玻璃幕墙",
+        "石雕矮墙",
+        "下沉入口广场",
+        "corridor",
+        "① 地面广场入口地标"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "triangles": 38487,
+          "vertices": 19925,
+          "size_bytes": 184888,
+          "sha256": "b363101f4aa5e33f08b7e5ddb18f266264fe625c41c5c37d236f91cd3e82c1b7",
+          "draco_compressed": true,
+          "url": "scenes/real_sh_mall/station_1_high.glb"
+        },
+        "mid": {
+          "tier": "mid",
+          "triangles": 16164,
+          "vertices": 8523,
+          "size_bytes": 74040,
+          "sha256": "424ab3815132ae0f7a1aa1c72d32cb9bc0c814333bd055ed6a48943f5533a967",
+          "draco_compressed": true,
+          "url": "scenes/real_sh_mall/station_1_mid.glb"
+        },
+        "low": {
+          "tier": "low",
+          "triangles": 6156,
+          "vertices": 3397,
+          "size_bytes": 28828,
+          "sha256": "b54207a6b500dd7977d2fd4e1b1a262be2a2168a83b73e27f25bda3da0ec6fb4",
+          "draco_compressed": true,
+          "url": "scenes/real_sh_mall/station_1_low.glb"
+        }
+      }
+    },
+    {
+      "id": "portal_2",
+      "name": "② 人民广场站 7 号口",
+      "category": "real_scan_slice",
+      "prompt": "Qwen2.5-VL 精准 OCR 识别 7 号口门头，解决地下出口混淆痛点",
+      "description": "认准 1/2/8 号线「人民广场站 7 号口」拱形顶棚进入地下通道",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 3.2,
+        "height": 2.4,
+        "depth": 2.6
+      },
+      "tags": [
+        "1/2/8号线线路标识",
+        "人民广场站7号口铭牌",
+        "弧形黑色钢构顶棚",
+        "入口监控穹顶",
+        "entrance",
+        "② 人民广场站 7 号口"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "triangles": 35736,
+          "vertices": 18973,
+          "size_bytes": 185944,
+          "sha256": "42896d98f01381549dea35c76edb35861bf3036ca0d50dd0eea58f9096cc0269",
+          "draco_compressed": true,
+          "url": "scenes/real_sh_mall/station_2_high.glb"
+        },
+        "mid": {
+          "tier": "mid",
+          "triangles": 15008,
+          "vertices": 8311,
+          "size_bytes": 74960,
+          "sha256": "5953b40967538b16a5bd043fdc400cbab6b71e6aac23355607346c2dfc43bbdf",
+          "draco_compressed": true,
+          "url": "scenes/real_sh_mall/station_2_mid.glb"
+        },
+        "low": {
+          "tier": "low",
+          "triangles": 5717,
+          "vertices": 3484,
+          "size_bytes": 29988,
+          "sha256": "3a292e141faa3d5ea5c9b75569704109895d9d22a9117dce9502133b835006e1",
+          "draco_compressed": true,
+          "url": "scenes/real_sh_mall/station_2_low.glb"
+        }
+      }
+    },
+    {
+      "id": "portal_3",
+      "name": "③ 华盛街 B1 扶梯下穿口",
+      "category": "real_scan_slice",
+      "prompt": "完整地下 B1 无信号扶梯纵深空间，支持 3D 透视旋转预演",
+      "description": "乘下行扶梯穿过「上海华盛街」橙色横幅，右侧经公告栏直达地下商铺群",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 3.2,
+        "height": 2.4,
+        "depth": 2.6
+      },
+      "tags": [
+        "上海华盛街橙色横幅",
+        "下行不锈钢扶梯",
+        "右侧红色公告栏",
+        "B1 白色地砖主通道",
+        "pickup",
+        "③ 华盛街 B1 扶梯下穿口"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "triangles": 37829,
+          "vertices": 19645,
+          "size_bytes": 133920,
+          "sha256": "ed278a45f0a207c0ba5504831dffb63d36bb97d281d637b152b8e3e32c689823",
+          "draco_compressed": true,
+          "url": "scenes/real_sh_mall/station_3_high.glb"
+        },
+        "mid": {
+          "tier": "mid",
+          "triangles": 15888,
+          "vertices": 8392,
+          "size_bytes": 65636,
+          "sha256": "120491f1889c9fc8a47019f99a55c79e9bab6d8ca052435b6973b6d693a859d1",
+          "draco_compressed": true,
+          "url": "scenes/real_sh_mall/station_3_mid.glb"
+        },
+        "low": {
+          "tier": "low",
+          "triangles": 6052,
+          "vertices": 3331,
+          "size_bytes": 27428,
+          "sha256": "7fca24399780a61ee64b036932fecabf03394bb3a5bdc219b293f688d9f90284",
+          "draco_compressed": true,
+          "url": "scenes/real_sh_mall/station_3_low.glb"
+        }
+      }
+    }
+  ],
+  "benchmark": {
+    "high_total_triangles": 112052,
+    "mid_total_triangles": 47060,
+    "low_total_triangles": 17925,
+    "high_total_bytes": 504752,
+    "mid_total_bytes": 214636,
+    "low_total_bytes": 86244,
+    "mid_size_reduction_pct": 57.5,
+    "low_size_reduction_pct": 82.9,
+    "collisions_before_solver": 0,
+    "collisions_after_solver": 0,
+    "gpu": "Tesla T4",
+    "reconstruction_model": "facebook/VGGT-1B (Multi-View Textured Surface Fusion)",
+    "dtype": "torch.float16",
+    "high_triangles": 145897,
+    "mid_triangles": 52974,
+    "low_triangles": 16391,
+    "high_bytes": 3307812,
+    "mid_bytes": 1327532,
+    "low_bytes": 444216,
+    "mid_bandwidth_savings_pct": 59.9,
+    "low_bandwidth_savings_pct": 86.6
+  },
+  "store_meta": {
+    "store_name": "Shanghai Huasheng Underground Mall (Real 3D Scan)",
+    "store_name_zh": "上海华盛街地下商业街 · 实拍 3D 切片",
+    "mall_zone": "People's Square B1 Exit 7",
+    "floor_tag": "B1-7号口",
+    "category": "Real-Video Underground Mall",
+    "pickup_window_code": "7号口B1",
+    "hygiene_grade": "A",
+    "hygiene_score": 96,
+    "avg_pickup_sec": 28
+  },
+  "portals": [
+    {
+      "id": "portal_1",
+      "step_index": 1,
+      "label": "① 地面广场入口地标",
+      "zone": "corridor",
+      "instruction": "以康莱德酒店与第一百货为参照，朝绿荫下沉入口直行 20 米",
+      "summary": "进入无 GPS 地下商业街前的最后地面视觉锚点",
+      "shot_frame_range": [
+        0,
+        22
+      ],
+      "faces_blurred": 0,
+      "depth_inference_ms": 1362.8,
+      "culled_flying_triangles": 4277,
+      "source_frame_url": "scenes/real_sh_mall/station_1_rgb.jpg",
+      "depth_map_url": "scenes/real_sh_mall/station_1_depth.png",
+      "vlm_landmarks": [
+        "第一百货大楼",
+        "康莱德酒店玻璃幕墙",
+        "石雕矮墙",
+        "下沉入口广场"
+      ],
+      "hygiene_score": 96,
+      "camera_position": {
+        "x": 0.818,
+        "y": 1.249,
+        "z": 5.61
+      },
+      "camera_target": {
+        "x": -0.0,
+        "y": 1.119,
+        "z": 0.0
+      },
+      "lods": {
+        "high": {
+          "vertices": 27768,
+          "triangles": 50283,
+          "culled_flying_triangles": 4277,
+          "fused_views": 2,
+          "size_bytes": 1127152,
+          "sha256": "de39452e4acdd2222ae1241ab4e4acdd28270b9d8520d7feed29d924b3449845",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "high",
+          "url": "scenes/real_sh_mall/station_1_high.glb"
+        },
+        "mid": {
+          "vertices": 10368,
+          "triangles": 18361,
+          "culled_flying_triangles": 1779,
+          "fused_views": 2,
+          "size_bytes": 454740,
+          "sha256": "14c0629e111d7516cbea419f32b0a1fdd8f7a2084b9342148077a48ce6600af5",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "mid",
+          "url": "scenes/real_sh_mall/station_1_mid.glb"
+        },
+        "low": {
+          "vertices": 3348,
+          "triangles": 5677,
+          "culled_flying_triangles": 683,
+          "fused_views": 2,
+          "size_bytes": 152096,
+          "sha256": "0cf67b4d052da2066e37ee6a7d3920fcd177efe4f6a2ff193469b03b565cb5ff",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "low",
+          "url": "scenes/real_sh_mall/station_1_low.glb"
+        }
+      },
+      "num_input_frames": 8,
+      "raw_points": 1218336,
+      "filtered_points": 50283,
+      "peak_vram_gb": 8.0,
+      "camera_trajectory": [
+        [
+          -0.004,
+          1.089,
+          3.719
+        ],
+        [
+          -0.0,
+          1.09,
+          3.719
+        ],
+        [
+          -1.27,
+          1.476,
+          17.227
+        ],
+        [
+          -2.084,
+          1.079,
+          12.78
+        ],
+        [
+          -3.32,
+          1.136,
+          16.842
+        ],
+        [
+          -4.864,
+          1.397,
+          -2.359
+        ],
+        [
+          -6.81,
+          1.476,
+          4.658
+        ],
+        [
+          -0.773,
+          1.15,
+          -2.976
+        ]
+      ],
+      "fused_views": 2
+    },
+    {
+      "id": "portal_2",
+      "step_index": 2,
+      "label": "② 人民广场站 7 号口",
+      "zone": "entrance",
+      "instruction": "认准 1/2/8 号线「人民广场站 7 号口」拱形顶棚进入地下通道",
+      "summary": "Qwen2.5-VL 精准 OCR 识别 7 号口门头，解决地下出口混淆痛点",
+      "shot_frame_range": [
+        23,
+        30
+      ],
+      "faces_blurred": 0,
+      "depth_inference_ms": 1343.3,
+      "culled_flying_triangles": 8589,
+      "source_frame_url": "scenes/real_sh_mall/station_2_rgb.jpg",
+      "depth_map_url": "scenes/real_sh_mall/station_2_depth.png",
+      "vlm_landmarks": [
+        "1/2/8号线线路标识",
+        "人民广场站7号口铭牌",
+        "弧形黑色钢构顶棚",
+        "入口监控穹顶"
+      ],
+      "hygiene_score": 95,
+      "camera_position": {
+        "x": -0.484,
+        "y": 1.925,
+        "z": 3.665
+      },
+      "camera_target": {
+        "x": 0.0,
+        "y": 1.73,
+        "z": 0.0
+      },
+      "lods": {
+        "high": {
+          "vertices": 27768,
+          "triangles": 45971,
+          "culled_flying_triangles": 8589,
+          "fused_views": 2,
+          "size_bytes": 1066604,
+          "sha256": "87c7bcd4822b96a8e6567c3f95d4e79b30c418b416ebf4659ff87ed524520723",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "high",
+          "url": "scenes/real_sh_mall/station_2_high.glb"
+        },
+        "mid": {
+          "vertices": 10368,
+          "triangles": 16495,
+          "culled_flying_triangles": 3645,
+          "fused_views": 2,
+          "size_bytes": 424312,
+          "sha256": "c050ecaf2cf12df2935b690e5f84288b44137c93980e37ab4e0d1b2a9ff1d79d",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "mid",
+          "url": "scenes/real_sh_mall/station_2_mid.glb"
+        },
+        "low": {
+          "vertices": 3348,
+          "triangles": 5098,
+          "culled_flying_triangles": 1262,
+          "fused_views": 2,
+          "size_bytes": 141444,
+          "sha256": "6834781d22b5c81d2a431ec95f2fa64d8f8c486ccf0726c0e104d098ee6dc772",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "low",
+          "url": "scenes/real_sh_mall/station_2_low.glb"
+        }
+      },
+      "num_input_frames": 8,
+      "raw_points": 1218336,
+      "filtered_points": 45971,
+      "peak_vram_gb": 7.96,
+      "camera_trajectory": [
+        [
+          0.012,
+          1.819,
+          2.209
+        ],
+        [
+          0.057,
+          1.765,
+          2.137
+        ],
+        [
+          0.064,
+          1.741,
+          2.143
+        ],
+        [
+          0.079,
+          1.744,
+          2.14
+        ],
+        [
+          0.108,
+          1.73,
+          2.105
+        ],
+        [
+          0.106,
+          1.69,
+          2.079
+        ],
+        [
+          0.205,
+          1.576,
+          1.825
+        ],
+        [
+          0.539,
+          1.392,
+          1.411
+        ]
+      ],
+      "fused_views": 2
+    },
+    {
+      "id": "portal_3",
+      "step_index": 3,
+      "label": "③ 华盛街 B1 扶梯下穿口",
+      "zone": "pickup",
+      "instruction": "乘下行扶梯穿过「上海华盛街」橙色横幅，右侧经公告栏直达地下商铺群",
+      "summary": "完整地下 B1 无信号扶梯纵深空间，支持 3D 透视旋转预演",
+      "shot_frame_range": [
+        33,
+        50
+      ],
+      "faces_blurred": 0,
+      "depth_inference_ms": 1357.0,
+      "culled_flying_triangles": 4917,
+      "source_frame_url": "scenes/real_sh_mall/station_3_rgb.jpg",
+      "depth_map_url": "scenes/real_sh_mall/station_3_depth.png",
+      "vlm_landmarks": [
+        "上海华盛街橙色横幅",
+        "下行不锈钢扶梯",
+        "右侧红色公告栏",
+        "B1 白色地砖主通道"
+      ],
+      "hygiene_score": 97,
+      "camera_position": {
+        "x": 0.484,
+        "y": 0.972,
+        "z": 3.665
+      },
+      "camera_target": {
+        "x": 0.0,
+        "y": 0.835,
+        "z": 0.0
+      },
+      "lods": {
+        "high": {
+          "vertices": 27768,
+          "triangles": 49643,
+          "culled_flying_triangles": 4917,
+          "fused_views": 2,
+          "size_bytes": 1114056,
+          "sha256": "56aed82dee15ef6ffc278f211de0308e8b022a1796172c12f08cb258444372b1",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "high",
+          "url": "scenes/real_sh_mall/station_3_high.glb"
+        },
+        "mid": {
+          "vertices": 10368,
+          "triangles": 18118,
+          "culled_flying_triangles": 2022,
+          "fused_views": 2,
+          "size_bytes": 448480,
+          "sha256": "bf022b425d13f3973da172d2c67673f73c90eeeb9df5ddef2e3382a11ee072ac",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "mid",
+          "url": "scenes/real_sh_mall/station_3_mid.glb"
+        },
+        "low": {
+          "vertices": 3348,
+          "triangles": 5616,
+          "culled_flying_triangles": 744,
+          "fused_views": 2,
+          "size_bytes": 150676,
+          "sha256": "589aef8d194a7a1574c766e2f565b02856fb6a993cfbdd4cd8c7db2e5770dda2",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "low",
+          "url": "scenes/real_sh_mall/station_3_low.glb"
+        }
+      },
+      "num_input_frames": 8,
+      "raw_points": 1218336,
+      "filtered_points": 49643,
+      "peak_vram_gb": 7.96,
+      "camera_trajectory": [
+        [
+          0.027,
+          0.812,
+          1.679
+        ],
+        [
+          3.175,
+          4.983,
+          -7.597
+        ],
+        [
+          -1.096,
+          5.314,
+          -8.666
+        ],
+        [
+          -0.856,
+          5.026,
+          -8.015
+        ],
+        [
+          -0.921,
+          4.696,
+          -7.101
+        ],
+        [
+          -1.356,
+          5.209,
+          -6.754
+        ],
+        [
+          -2.187,
+          6.068,
+          -9.685
+        ],
+        [
+          0.019,
+          5.678,
+          -8.203
+        ]
+      ],
+      "fused_views": 2
+    }
+  ],
+  "navigation_route": {
+    "route_id": "route_real_sh_mall",
+    "entry_label": "① 地面广场入口地标",
+    "pickup_label": "③ 华盛街 B1 扶梯下穿口",
+    "total_distance_m": 25.0,
+    "estimated_walk_sec": 28,
+    "waypoints": [
+      {
+        "id": "portal_1",
+        "step_index": 1,
+        "label": "① 地面广场入口地标",
+        "instruction": "以康莱德酒店与第一百货为参照，朝绿荫下沉入口直行 20 米",
+        "position": {
+          "x": 0.0,
+          "y": 0.04,
+          "z": 1.4
+        },
+        "look_at": {
+          "x": 0.0,
+          "y": 1.25,
+          "z": 0.0
+        },
+        "distance_from_start_m": 0.0,
+        "zone": "corridor"
+      },
+      {
+        "id": "portal_2",
+        "step_index": 2,
+        "label": "② 人民广场站 7 号口",
+        "instruction": "认准 1/2/8 号线「人民广场站 7 号口」拱形顶棚进入地下通道",
+        "position": {
+          "x": 0.0,
+          "y": 0.04,
+          "z": 0.7
+        },
+        "look_at": {
+          "x": 0.0,
+          "y": 1.25,
+          "z": 0.0
+        },
+        "distance_from_start_m": 12.5,
+        "zone": "entrance"
+      },
+      {
+        "id": "portal_3",
+        "step_index": 3,
+        "label": "③ 华盛街 B1 扶梯下穿口",
+        "instruction": "乘下行扶梯穿过「上海华盛街」橙色横幅，右侧经公告栏直达地下商铺群",
+        "position": {
+          "x": 0.0,
+          "y": 0.04,
+          "z": 0.0
+        },
+        "look_at": {
+          "x": 0.0,
+          "y": 1.25,
+          "z": 0.0
+        },
+        "distance_from_start_m": 25.0,
+        "zone": "pickup"
+      }
+    ]
+  },
+  "kitchen_audit": [
+    {
+      "id": "audit_portal_1",
+      "area_name": "① 地面广场入口地标",
+      "status": "verified",
+      "score": 96,
+      "summary": "进入无 GPS 地下商业街前的最后地面视觉锚点",
+      "target_object_id": "portal_1",
+      "position": {
+        "x": 0.0,
+        "y": 1.25,
+        "z": 0.0
+      },
+      "camera_position": {
+        "x": 0.48,
+        "y": 1.55,
+        "z": 3.45
+      },
+      "inspected_at": "2026-12-07"
+    },
+    {
+      "id": "audit_portal_2",
+      "area_name": "② 人民广场站 7 号口",
+      "status": "verified",
+      "score": 95,
+      "summary": "Qwen2.5-VL 精准 OCR 识别 7 号口门头，解决地下出口混淆痛点",
+      "target_object_id": "portal_2",
+      "position": {
+        "x": 0.0,
+        "y": 1.25,
+        "z": 0.0
+      },
+      "camera_position": {
+        "x": 0.48,
+        "y": 1.55,
+        "z": 3.45
+      },
+      "inspected_at": "2026-12-07"
+    },
+    {
+      "id": "audit_portal_3",
+      "area_name": "③ 华盛街 B1 扶梯下穿口",
+      "status": "verified",
+      "score": 97,
+      "summary": "完整地下 B1 无信号扶梯纵深空间，支持 3D 透视旋转预演",
+      "target_object_id": "portal_3",
+      "position": {
+        "x": 0.0,
+        "y": 1.25,
+        "z": 0.0
+      },
+      "camera_position": {
+        "x": 0.48,
+        "y": 1.55,
+        "z": 3.45
+      },
+      "inspected_at": "2026-12-07"
+    }
+  ]
+}

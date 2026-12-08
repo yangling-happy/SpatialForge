@@ -1,0 +1,735 @@
+{
+  "scene_id": "real_bj_hutong",
+  "scene_type": "real_video_portal",
+  "title": "[实拍3D] 北京姚江胡同咖啡",
+  "prompt": "真实 Bilibili 探店视频（2026-12-06）自动切镜 + Depth-Anything-V2 实景 3D 切片：初雪胡同窄巷入口 → 古建灰瓦胡同纵深 → 姚江胡同共生街区咖啡院落",
+  "lighting": "zen_daylight",
+  "created_at": "2026-12-08T09:58:08.491297+00:00",
+  "generator": "SpatialForge-RealPortal(depth-anything/Depth-Anything-V2-Base-hf+ShotSplit+FlyingPixelCull+glTF-Transform)",
+  "source_video_url": "https://www.bilibili.com/video/BV1tqCMzwE81",
+  "upload_date": "2026-12-06",
+  "detected_shots": 3,
+  "room_bounds": {
+    "width": 4.2,
+    "height": 3.2,
+    "depth": 4.2
+  },
+  "objects": [
+    {
+      "id": "portal_1",
+      "name": "① 初雪胡同外廊口",
+      "category": "real_scan_slice",
+      "prompt": "胡同窄巷路口视觉锚点，规避老城区多岔口 GPS 偏移",
+      "description": "从灰砖影壁与屋檐出口拐入雪后胡同支巷",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 3.2,
+        "height": 2.4,
+        "depth": 2.6
+      },
+      "tags": [
+        "传统灰砖雕花福字影壁",
+        "覆雪矮树",
+        "黄色共享单车",
+        "深色挑檐屋顶",
+        "corridor",
+        "① 初雪胡同外廊口"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "triangles": 35735,
+          "vertices": 19148,
+          "size_bytes": 193184,
+          "sha256": "54742eaac9a8eb00e13e78404fa686a1613f49c957a97a304596f36135e2b9c3",
+          "draco_compressed": true,
+          "url": "scenes/real_bj_hutong/station_1_high.glb"
+        },
+        "mid": {
+          "tier": "mid",
+          "triangles": 15008,
+          "vertices": 8367,
+          "size_bytes": 75548,
+          "sha256": "c92f7867a21bbb4a6f4bcda07cc8bb7e553a150dea7122db45cbf49352f744ec",
+          "draco_compressed": true,
+          "url": "scenes/real_bj_hutong/station_1_mid.glb"
+        },
+        "low": {
+          "tier": "low",
+          "triangles": 5717,
+          "vertices": 3508,
+          "size_bytes": 30308,
+          "sha256": "9669fcc0407ab623e7f3a0aed3ed233b57c3835b90f0d77496d7aad69022dae8",
+          "draco_compressed": true,
+          "url": "scenes/real_bj_hutong/station_1_low.glb"
+        }
+      }
+    },
+    {
+      "id": "portal_2",
+      "name": "② 琉璃厂胡同主街纵深",
+      "category": "real_scan_slice",
+      "prompt": "极具纵深感的真实胡同三维街景切片，道路、门廊与石狮层次分明",
+      "description": "沿石狮与朱红木廊直行 30 米，注意右侧老街商铺牌匾转入胡同",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 3.2,
+        "height": 2.4,
+        "depth": 2.6
+      },
+      "tags": [
+        "左侧石狮雕塑",
+        "朱红木质二层回廊",
+        "湿滑青石车道",
+        "右侧传统灯笼招牌",
+        "entrance",
+        "② 琉璃厂胡同主街纵深"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "triangles": 38234,
+          "vertices": 19775,
+          "size_bytes": 208748,
+          "sha256": "bc7c6ddc226539fa93036e112ba9fde58415d5bbe17f0656dd789d7823dda6b8",
+          "draco_compressed": true,
+          "url": "scenes/real_bj_hutong/station_2_high.glb"
+        },
+        "mid": {
+          "tier": "mid",
+          "triangles": 16058,
+          "vertices": 8472,
+          "size_bytes": 78468,
+          "sha256": "735ab88fe2451bf7f10fb3261fbe4afa833b6076d3507ba2ca625f1d709a6358",
+          "draco_compressed": true,
+          "url": "scenes/real_bj_hutong/station_2_mid.glb"
+        },
+        "low": {
+          "tier": "low",
+          "triangles": 6117,
+          "vertices": 3389,
+          "size_bytes": 29920,
+          "sha256": "abe58a57306cbc3ea15bc903aec77eb17d8c5f98131383124c3398180c077224",
+          "draco_compressed": true,
+          "url": "scenes/real_bj_hutong/station_2_low.glb"
+        }
+      }
+    },
+    {
+      "id": "portal_3",
+      "name": "③ 姚江胡同共生院落",
+      "category": "real_scan_slice",
+      "prompt": "实景还原院落铁艺外摆桌椅、街区地图展板与灰砖咖啡馆门头",
+      "description": "进入「姚江胡同共生街区」院落，绕过中央雪树即为精品咖啡取餐门廊",
+      "support_surface": "floor",
+      "transform": {
+        "position": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "rotation_deg": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "scale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        }
+      },
+      "bbox": {
+        "width": 3.2,
+        "height": 2.4,
+        "depth": 2.6
+      },
+      "tags": [
+        "姚江胡同共生街区地图板",
+        "院落中央雪树",
+        "铁艺户外咖啡桌椅",
+        "右侧灰砖咖啡馆入口",
+        "pickup",
+        "③ 姚江胡同共生院落"
+      ],
+      "lods": {
+        "high": {
+          "tier": "high",
+          "triangles": 34858,
+          "vertices": 18848,
+          "size_bytes": 209172,
+          "sha256": "f2c749961d733b5ab6275edd7a9491a408ffdd71ea7a7d6b7620c8388d1a265a",
+          "draco_compressed": true,
+          "url": "scenes/real_bj_hutong/station_3_high.glb"
+        },
+        "mid": {
+          "tier": "mid",
+          "triangles": 14639,
+          "vertices": 8439,
+          "size_bytes": 80232,
+          "sha256": "1940c1dd5142effe8b0f39b9322fe2a5dc25d41d5b828b47d7a172661e484695",
+          "draco_compressed": true,
+          "url": "scenes/real_bj_hutong/station_3_mid.glb"
+        },
+        "low": {
+          "tier": "low",
+          "triangles": 5577,
+          "vertices": 3688,
+          "size_bytes": 31928,
+          "sha256": "5fc07e3e98067041b074632435219739bf0ab786d41524d73e5406d0bded5144",
+          "draco_compressed": true,
+          "url": "scenes/real_bj_hutong/station_3_low.glb"
+        }
+      }
+    }
+  ],
+  "benchmark": {
+    "high_total_triangles": 108827,
+    "mid_total_triangles": 45705,
+    "low_total_triangles": 17411,
+    "high_total_bytes": 611104,
+    "mid_total_bytes": 234248,
+    "low_total_bytes": 92156,
+    "mid_size_reduction_pct": 61.7,
+    "low_size_reduction_pct": 84.9,
+    "collisions_before_solver": 0,
+    "collisions_after_solver": 0,
+    "gpu": "Tesla T4",
+    "reconstruction_model": "facebook/VGGT-1B (Multi-View Textured Surface Fusion)",
+    "dtype": "torch.float16",
+    "high_triangles": 138761,
+    "mid_triangles": 49893,
+    "low_triangles": 15129,
+    "high_bytes": 3270432,
+    "mid_bytes": 1328784,
+    "low_bytes": 437884,
+    "mid_bandwidth_savings_pct": 59.4,
+    "low_bandwidth_savings_pct": 86.6
+  },
+  "store_meta": {
+    "store_name": "Beijing Yaojiang Hutong Coffee (Real 3D Scan)",
+    "store_name_zh": "北京姚江胡同咖啡院落 · 实拍 3D 切片",
+    "mall_zone": "Yaojiang Hutong Courtyard",
+    "floor_tag": "姚江胡同",
+    "category": "Real-Video Hutong Specialty Cafe",
+    "pickup_window_code": "共生院落",
+    "hygiene_grade": "A",
+    "hygiene_score": 97,
+    "avg_pickup_sec": 22
+  },
+  "portals": [
+    {
+      "id": "portal_1",
+      "step_index": 1,
+      "label": "① 初雪胡同外廊口",
+      "zone": "corridor",
+      "instruction": "从灰砖影壁与屋檐出口拐入雪后胡同支巷",
+      "summary": "胡同窄巷路口视觉锚点，规避老城区多岔口 GPS 偏移",
+      "shot_frame_range": [
+        0,
+        10
+      ],
+      "faces_blurred": 0,
+      "depth_inference_ms": 1416.0,
+      "culled_flying_triangles": 9388,
+      "source_frame_url": "scenes/real_bj_hutong/station_1_rgb.jpg",
+      "depth_map_url": "scenes/real_bj_hutong/station_1_depth.png",
+      "vlm_landmarks": [
+        "传统灰砖雕花福字影壁",
+        "覆雪矮树",
+        "黄色共享单车",
+        "深色挑檐屋顶"
+      ],
+      "hygiene_score": 96,
+      "camera_position": {
+        "x": 0.535,
+        "y": 1.485,
+        "z": 3.957
+      },
+      "camera_target": {
+        "x": 0.0,
+        "y": 1.293,
+        "z": 0.0
+      },
+      "lods": {
+        "high": {
+          "vertices": 27768,
+          "triangles": 45172,
+          "culled_flying_triangles": 9388,
+          "fused_views": 2,
+          "size_bytes": 1074584,
+          "sha256": "3378706806a01d804af45bfe5bbefe4afeb089fb06cec40c13fb40bc8c365463",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "high",
+          "url": "scenes/real_bj_hutong/station_1_high.glb"
+        },
+        "mid": {
+          "vertices": 10368,
+          "triangles": 16210,
+          "culled_flying_triangles": 3930,
+          "fused_views": 2,
+          "size_bytes": 436260,
+          "sha256": "c95cec0c2f8a4332386738a1d42ecdcc3e04d5707d0bd625b5f4fcc2c7197cb5",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "mid",
+          "url": "scenes/real_bj_hutong/station_1_mid.glb"
+        },
+        "low": {
+          "vertices": 3348,
+          "triangles": 4887,
+          "culled_flying_triangles": 1473,
+          "fused_views": 2,
+          "size_bytes": 143596,
+          "sha256": "01d13f9893df51352c219c17071fbbd34a169f342a1af1c5ed37ecece487dc30",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "low",
+          "url": "scenes/real_bj_hutong/station_1_low.glb"
+        }
+      },
+      "num_input_frames": 8,
+      "raw_points": 1218336,
+      "filtered_points": 45172,
+      "peak_vram_gb": 7.96,
+      "camera_trajectory": [
+        [
+          -0.098,
+          1.328,
+          2.413
+        ],
+        [
+          -0.104,
+          1.325,
+          2.428
+        ],
+        [
+          -0.107,
+          1.328,
+          2.432
+        ],
+        [
+          -0.087,
+          1.33,
+          2.415
+        ],
+        [
+          -0.086,
+          1.328,
+          2.41
+        ],
+        [
+          -0.083,
+          1.328,
+          2.409
+        ],
+        [
+          -0.082,
+          1.331,
+          2.405
+        ],
+        [
+          -0.077,
+          1.33,
+          2.414
+        ]
+      ],
+      "fused_views": 2
+    },
+    {
+      "id": "portal_2",
+      "step_index": 2,
+      "label": "② 琉璃厂胡同主街纵深",
+      "zone": "entrance",
+      "instruction": "沿石狮与朱红木廊直行 30 米，注意右侧老街商铺牌匾转入胡同",
+      "summary": "极具纵深感的真实胡同三维街景切片，道路、门廊与石狮层次分明",
+      "shot_frame_range": [
+        12,
+        37
+      ],
+      "faces_blurred": 0,
+      "depth_inference_ms": 1341.2,
+      "culled_flying_triangles": 9089,
+      "source_frame_url": "scenes/real_bj_hutong/station_2_rgb.jpg",
+      "depth_map_url": "scenes/real_bj_hutong/station_2_depth.png",
+      "vlm_landmarks": [
+        "左侧石狮雕塑",
+        "朱红木质二层回廊",
+        "湿滑青石车道",
+        "右侧传统灯笼招牌"
+      ],
+      "hygiene_score": 97,
+      "camera_position": {
+        "x": -0.712,
+        "y": 1.064,
+        "z": 4.991
+      },
+      "camera_target": {
+        "x": 0.0,
+        "y": 0.912,
+        "z": 0.0
+      },
+      "lods": {
+        "high": {
+          "vertices": 27768,
+          "triangles": 45471,
+          "culled_flying_triangles": 9089,
+          "fused_views": 2,
+          "size_bytes": 1087352,
+          "sha256": "b38ed35fcce299b8e4d90f8ed29f67f22afc3aaee57da6a8a7befce057158f28",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "high",
+          "url": "scenes/real_bj_hutong/station_2_high.glb"
+        },
+        "mid": {
+          "vertices": 10368,
+          "triangles": 16356,
+          "culled_flying_triangles": 3784,
+          "fused_views": 2,
+          "size_bytes": 444636,
+          "sha256": "4f50d0b60c333030137be798a2f332042ccad0a23406e4a6b615b55b27e8c616",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "mid",
+          "url": "scenes/real_bj_hutong/station_2_mid.glb"
+        },
+        "low": {
+          "vertices": 3348,
+          "triangles": 4963,
+          "culled_flying_triangles": 1397,
+          "fused_views": 2,
+          "size_bytes": 145628,
+          "sha256": "47f75bcfda8e7a25b19e157edea0550a802ed77c91e0648c6d1497aa1b7e2721",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "low",
+          "url": "scenes/real_bj_hutong/station_2_low.glb"
+        }
+      },
+      "num_input_frames": 8,
+      "raw_points": 1218336,
+      "filtered_points": 45471,
+      "peak_vram_gb": 7.96,
+      "camera_trajectory": [
+        [
+          0.588,
+          1.016,
+          4.205
+        ],
+        [
+          0.485,
+          0.999,
+          4.087
+        ],
+        [
+          0.103,
+          0.904,
+          3.235
+        ],
+        [
+          -0.223,
+          0.879,
+          2.538
+        ],
+        [
+          0.141,
+          0.981,
+          3.616
+        ],
+        [
+          0.281,
+          0.948,
+          3.063
+        ],
+        [
+          2.901,
+          0.719,
+          -0.977
+        ],
+        [
+          4.361,
+          0.756,
+          -1.366
+        ]
+      ],
+      "fused_views": 2
+    },
+    {
+      "id": "portal_3",
+      "step_index": 3,
+      "label": "③ 姚江胡同共生院落",
+      "zone": "pickup",
+      "instruction": "进入「姚江胡同共生街区」院落，绕过中央雪树即为精品咖啡取餐门廊",
+      "summary": "实景还原院落铁艺外摆桌椅、街区地图展板与灰砖咖啡馆门头",
+      "shot_frame_range": [
+        38,
+        52
+      ],
+      "faces_blurred": 0,
+      "depth_inference_ms": 1360.8,
+      "culled_flying_triangles": 6442,
+      "source_frame_url": "scenes/real_bj_hutong/station_3_rgb.jpg",
+      "depth_map_url": "scenes/real_bj_hutong/station_3_depth.png",
+      "vlm_landmarks": [
+        "姚江胡同共生街区地图板",
+        "院落中央雪树",
+        "铁艺户外咖啡桌椅",
+        "右侧灰砖咖啡馆入口"
+      ],
+      "hygiene_score": 98,
+      "camera_position": {
+        "x": 0.489,
+        "y": 1.203,
+        "z": 3.695
+      },
+      "camera_target": {
+        "x": 0.0,
+        "y": 1.046,
+        "z": 0.0
+      },
+      "lods": {
+        "high": {
+          "vertices": 27768,
+          "triangles": 48118,
+          "culled_flying_triangles": 6442,
+          "fused_views": 2,
+          "size_bytes": 1108496,
+          "sha256": "6b2e9bcb35c43abfe6eb26ade03a069b6b0a0d7dfd0bfa7bc45a1e700755db48",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "high",
+          "url": "scenes/real_bj_hutong/station_3_high.glb"
+        },
+        "mid": {
+          "vertices": 10368,
+          "triangles": 17327,
+          "culled_flying_triangles": 2813,
+          "fused_views": 2,
+          "size_bytes": 447888,
+          "sha256": "4709bb579882099c30787c197fe0e2e62825fab0f97cb465d606f49e879bef29",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "mid",
+          "url": "scenes/real_bj_hutong/station_3_mid.glb"
+        },
+        "low": {
+          "vertices": 3348,
+          "triangles": 5279,
+          "culled_flying_triangles": 1081,
+          "fused_views": 2,
+          "size_bytes": 148660,
+          "sha256": "865aa82872ee3fd93472dfa8d157e027a4369582cef3b563352656b86c680a73",
+          "draco_compressed": false,
+          "primitive_mode": "TRIANGLES_MULTIVIEW_VGGT",
+          "tier": "low",
+          "url": "scenes/real_bj_hutong/station_3_low.glb"
+        }
+      },
+      "num_input_frames": 8,
+      "raw_points": 1218336,
+      "filtered_points": 48118,
+      "peak_vram_gb": 7.96,
+      "camera_trajectory": [
+        [
+          -0.485,
+          0.93,
+          3.681
+        ],
+        [
+          -0.317,
+          0.979,
+          3.173
+        ],
+        [
+          -0.004,
+          1.043,
+          2.223
+        ],
+        [
+          0.008,
+          1.056,
+          2.078
+        ],
+        [
+          0.199,
+          1.042,
+          1.353
+        ],
+        [
+          0.437,
+          1.095,
+          1.081
+        ],
+        [
+          0.938,
+          1.144,
+          0.607
+        ],
+        [
+          1.16,
+          1.25,
+          0.054
+        ]
+      ],
+      "fused_views": 2
+    }
+  ],
+  "navigation_route": {
+    "route_id": "route_real_bj_hutong",
+    "entry_label": "① 初雪胡同外廊口",
+    "pickup_label": "③ 姚江胡同共生院落",
+    "total_distance_m": 25.0,
+    "estimated_walk_sec": 22,
+    "waypoints": [
+      {
+        "id": "portal_1",
+        "step_index": 1,
+        "label": "① 初雪胡同外廊口",
+        "instruction": "从灰砖影壁与屋檐出口拐入雪后胡同支巷",
+        "position": {
+          "x": 0.0,
+          "y": 0.04,
+          "z": 1.4
+        },
+        "look_at": {
+          "x": 0.0,
+          "y": 1.25,
+          "z": 0.0
+        },
+        "distance_from_start_m": 0.0,
+        "zone": "corridor"
+      },
+      {
+        "id": "portal_2",
+        "step_index": 2,
+        "label": "② 琉璃厂胡同主街纵深",
+        "instruction": "沿石狮与朱红木廊直行 30 米，注意右侧老街商铺牌匾转入胡同",
+        "position": {
+          "x": 0.0,
+          "y": 0.04,
+          "z": 0.7
+        },
+        "look_at": {
+          "x": 0.0,
+          "y": 1.25,
+          "z": 0.0
+        },
+        "distance_from_start_m": 12.5,
+        "zone": "entrance"
+      },
+      {
+        "id": "portal_3",
+        "step_index": 3,
+        "label": "③ 姚江胡同共生院落",
+        "instruction": "进入「姚江胡同共生街区」院落，绕过中央雪树即为精品咖啡取餐门廊",
+        "position": {
+          "x": 0.0,
+          "y": 0.04,
+          "z": 0.0
+        },
+        "look_at": {
+          "x": 0.0,
+          "y": 1.25,
+          "z": 0.0
+        },
+        "distance_from_start_m": 25.0,
+        "zone": "pickup"
+      }
+    ]
+  },
+  "kitchen_audit": [
+    {
+      "id": "audit_portal_1",
+      "area_name": "① 初雪胡同外廊口",
+      "status": "verified",
+      "score": 96,
+      "summary": "胡同窄巷路口视觉锚点，规避老城区多岔口 GPS 偏移",
+      "target_object_id": "portal_1",
+      "position": {
+        "x": 0.0,
+        "y": 1.25,
+        "z": 0.0
+      },
+      "camera_position": {
+        "x": 0.48,
+        "y": 1.55,
+        "z": 3.45
+      },
+      "inspected_at": "2026-12-06"
+    },
+    {
+      "id": "audit_portal_2",
+      "area_name": "② 琉璃厂胡同主街纵深",
+      "status": "verified",
+      "score": 97,
+      "summary": "极具纵深感的真实胡同三维街景切片，道路、门廊与石狮层次分明",
+      "target_object_id": "portal_2",
+      "position": {
+        "x": 0.0,
+        "y": 1.25,
+        "z": 0.0
+      },
+      "camera_position": {
+        "x": 0.48,
+        "y": 1.55,
+        "z": 3.45
+      },
+      "inspected_at": "2026-12-06"
+    },
+    {
+      "id": "audit_portal_3",
+      "area_name": "③ 姚江胡同共生院落",
+      "status": "verified",
+      "score": 98,
+      "summary": "实景还原院落铁艺外摆桌椅、街区地图展板与灰砖咖啡馆门头",
+      "target_object_id": "portal_3",
+      "position": {
+        "x": 0.0,
+        "y": 1.25,
+        "z": 0.0
+      },
+      "camera_position": {
+        "x": 0.48,
+        "y": 1.55,
+        "z": 3.45
+      },
+      "inspected_at": "2026-12-06"
+    }
+  ]
+}
