@@ -1,22 +1,22 @@
 {
   "scene_id": "real_sh_mall",
   "title": "上海华盛街 B1 地下商业街 · 实拍抽象 3D 建筑",
-  "prompt": "Colab Qwen2.5-VL + Hunyuan3D-2mini 抽象重建上海人民广场 7 号口雨棚、橙色上海华盛街门头、双排下行不锈钢扶梯与地下 B1 商铺连廊建筑",
+  "prompt": "Colab A100 Hunyuan3D-2 UV 绿植盆栽与潮玩展示柜 + 精细重建上海人民广场 7 号口桁架雨棚、橙色上海华盛街扶梯与 B1 透明橱窗连廊",
   "lighting": "studio",
-  "created_at": "2026-12-08T12:45:37.654959+00:00",
-  "generator": "SpatialForge-RealVideo3D(Colab-Qwen2.5-VL+Hunyuan3D-2mini+PBR-Arch+glTF-Transform)",
+  "created_at": "2026-12-09T02:25:50.594683+00:00",
+  "generator": "SpatialForge-RealVideo3D-v2(Colab-A100-Hunyuan3D-2-UV+PBR-Arch+glTF-Transform)",
   "room_bounds": {
-    "width": 10.0,
-    "height": 4.2,
+    "width": 10.2,
+    "height": 4.4,
     "depth": 6.8
   },
   "objects": [
     {
       "id": "sh_terrazzo_plaza",
-      "name": "人民广场至 B1 商业连廊水磨石地面与盲道",
+      "name": "人民广场至 B1 水磨石盲道地面与倒角沙盘底座",
       "category": "architecture",
-      "prompt": "Abstracted 3D architecture from BV1F6kDzTE9n: 人民广场至 B1 商业连廊水磨石地面与盲道",
-      "description": "Colab Qwen2.5-VL 空间蓝图抽象重构的洁净 3A PBR 建筑体块（源自 B 站 BV1F6kDzTE9n）：人民广场至 B1 商业连廊水磨石地面与盲道",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1F6kDzTE9n: 人民广场至 B1 水磨石盲道地面与倒角沙盘底座",
+      "description": "Colab Qwen2.5-VL 空间蓝图重构精细 3A PBR 建筑与微缩内景（源自 B 站 BV1F6kDzTE9n）：人民广场至 B1 水磨石盲道地面与倒角沙盘底座",
       "support_surface": "floor",
       "transform": {
         "position": {
@@ -36,9 +36,9 @@
         }
       },
       "bbox": {
-        "width": 9.8,
-        "height": 0.16,
-        "depth": 6.4
+        "width": 10.0,
+        "height": 0.28,
+        "depth": 6.6
       },
       "tags": [
         "地面",
@@ -50,42 +50,42 @@
         "high": {
           "tier": "high",
           "url": "scenes/real_sh_mall/sh_terrazzo_plaza_high.glb",
-          "triangles": 14,
-          "vertices": 12,
-          "size_bytes": 91824,
-          "sha256": "54ac3d3397a9376c30d209f23e3b46b5fa38bc414854d8d20cfd4d853af2d591",
+          "triangles": 38,
+          "vertices": 28,
+          "size_bytes": 104512,
+          "sha256": "ba9222145839b2efc30ccd69e956a1aba4132a7acccf2bf93feee66c28848d75",
           "draco_compressed": true
         },
         "mid": {
           "tier": "mid",
           "url": "scenes/real_sh_mall/sh_terrazzo_plaza_mid.glb",
-          "triangles": 14,
-          "vertices": 12,
-          "size_bytes": 6252,
-          "sha256": "eaf6661cf35a4c0ead6b38a1e624cd4f5e3ad60c765c121a167d1bee0588033c",
+          "triangles": 22,
+          "vertices": 20,
+          "size_bytes": 12896,
+          "sha256": "f88a106c54a210fca5d10d6fb03037347a9144a49374bfef3ecbe0a5726f3782",
           "draco_compressed": true
         },
         "low": {
           "tier": "low",
           "url": "scenes/real_sh_mall/sh_terrazzo_plaza_low.glb",
-          "triangles": 6,
-          "vertices": 8,
-          "size_bytes": 3104,
-          "sha256": "35bee61fad035f7d3e88ade5998337470b5a0379af6112abd777de58c20d6511",
+          "triangles": 14,
+          "vertices": 16,
+          "size_bytes": 6596,
+          "sha256": "7ece0fcd232cc9888009a3d5e7b34c1ddc103811ddb39ae55365077887ab900c",
           "draco_compressed": true
         }
       }
     },
     {
       "id": "sh_metro_exit7_canopy",
-      "name": "人民广场站 7 号口钢结构玻璃雨棚",
+      "name": "人民广场站 7 号口拱形钢桁架玻璃雨棚",
       "category": "landmark",
-      "prompt": "Abstracted 3D architecture from BV1F6kDzTE9n: 人民广场站 7 号口钢结构玻璃雨棚",
-      "description": "Colab Qwen2.5-VL 空间蓝图抽象重构的洁净 3A PBR 建筑体块（源自 B 站 BV1F6kDzTE9n）：人民广场站 7 号口钢结构玻璃雨棚",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1F6kDzTE9n: 人民广场站 7 号口拱形钢桁架玻璃雨棚",
+      "description": "Colab Qwen2.5-VL 空间蓝图重构精细 3A PBR 建筑与微缩内景（源自 B 站 BV1F6kDzTE9n）：人民广场站 7 号口拱形钢桁架玻璃雨棚",
       "support_surface": "floor",
       "transform": {
         "position": {
-          "x": -3.245,
+          "x": -3.32,
           "y": 0.14,
           "z": 1.55
         },
@@ -101,9 +101,9 @@
         }
       },
       "bbox": {
-        "width": 3.45,
-        "height": 2.95,
-        "depth": 2.15
+        "width": 3.5,
+        "height": 3.12,
+        "depth": 2.2
       },
       "tags": [
         "7号口",
@@ -115,44 +115,44 @@
         "high": {
           "tier": "high",
           "url": "scenes/real_sh_mall/sh_metro_exit7_canopy_high.glb",
-          "triangles": 134,
-          "vertices": 92,
-          "size_bytes": 23808,
-          "sha256": "0af890dadd3ea5fc4e00e44f1c92cb3edf17eb0165268cd5115077ae97382e4c",
+          "triangles": 326,
+          "vertices": 380,
+          "size_bytes": 80568,
+          "sha256": "d5806aea6c499a7e2d8093bde76fe9c218611d17b5d57530c1fe60fa2f7d405c",
           "draco_compressed": true
         },
         "mid": {
           "tier": "mid",
           "url": "scenes/real_sh_mall/sh_metro_exit7_canopy_mid.glb",
-          "triangles": 134,
-          "vertices": 92,
-          "size_bytes": 17144,
-          "sha256": "83b8267421838409c38123b28322ea1bf7b6f659bc4ee68b713221bafefefd80",
+          "triangles": 326,
+          "vertices": 380,
+          "size_bytes": 48684,
+          "sha256": "366e6e0d2f87db86cb4975f1124294f04499b1d887cbd61e94324a85f89f8f6c",
           "draco_compressed": true
         },
         "low": {
           "tier": "low",
           "url": "scenes/real_sh_mall/sh_metro_exit7_canopy_low.glb",
-          "triangles": 94,
-          "vertices": 72,
-          "size_bytes": 12452,
-          "sha256": "bf32a777e48d15841ad1399ac76eb7cb139dbf1f83010eaac5c5eb5d9b997838",
+          "triangles": 270,
+          "vertices": 352,
+          "size_bytes": 27868,
+          "sha256": "516ee186bfd937400636f2104b95fcd91c0df2ff705e33fb19d377d63e246c5c",
           "draco_compressed": true
         }
       }
     },
     {
       "id": "sh_huasheng_escalator_bank",
-      "name": "「上海华盛街」橙色门头与双排下行扶梯",
+      "name": "「上海华盛街」橙色门头与双排发光下行扶梯",
       "category": "escalator",
-      "prompt": "Abstracted 3D architecture from BV1F6kDzTE9n: 「上海华盛街」橙色门头与双排下行扶梯",
-      "description": "Colab Qwen2.5-VL 空间蓝图抽象重构的洁净 3A PBR 建筑体块（源自 B 站 BV1F6kDzTE9n）：「上海华盛街」橙色门头与双排下行扶梯",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1F6kDzTE9n: 「上海华盛街」橙色门头与双排发光下行扶梯",
+      "description": "Colab Qwen2.5-VL 空间蓝图重构精细 3A PBR 建筑与微缩内景（源自 B 站 BV1F6kDzTE9n）：「上海华盛街」橙色门头与双排发光下行扶梯",
       "support_surface": "floor",
       "transform": {
         "position": {
-          "x": 0.4291,
+          "x": 0.4117,
           "y": 0.14,
-          "z": 0.495
+          "z": 0.5075
         },
         "rotation_deg": {
           "x": 0.0,
@@ -166,9 +166,9 @@
         }
       },
       "bbox": {
-        "width": 3.88,
-        "height": 3.35,
-        "depth": 3.55
+        "width": 3.96,
+        "height": 3.45,
+        "depth": 3.6
       },
       "tags": [
         "扶梯",
@@ -180,28 +180,28 @@
         "high": {
           "tier": "high",
           "url": "scenes/real_sh_mall/sh_huasheng_escalator_bank_high.glb",
-          "triangles": 698,
-          "vertices": 468,
-          "size_bytes": 56276,
-          "sha256": "ff6debe7a3c6efc9cccc8736b7034695737e892d85cf7e1250481ff5afce6ff9",
+          "triangles": 734,
+          "vertices": 572,
+          "size_bytes": 104908,
+          "sha256": "b2242af5dabe853b35685d529cb0f84d2b50ac1434a1bfa77687cefd792cc131",
           "draco_compressed": true
         },
         "mid": {
           "tier": "mid",
           "url": "scenes/real_sh_mall/sh_huasheng_escalator_bank_mid.glb",
-          "triangles": 474,
-          "vertices": 356,
-          "size_bytes": 48516,
-          "sha256": "93430965c47a0eb5183ac731ee3afd4606cab13d17f1a4cc5b05f6ba0ee6a756",
+          "triangles": 510,
+          "vertices": 460,
+          "size_bytes": 71236,
+          "sha256": "329f3976048e0a3ee8e2f1853e4a069a7084357150734bfadc803ac123e4acf2",
           "draco_compressed": true
         },
         "low": {
           "tier": "low",
           "url": "scenes/real_sh_mall/sh_huasheng_escalator_bank_low.glb",
-          "triangles": 298,
-          "vertices": 212,
-          "size_bytes": 26316,
-          "sha256": "97f38ace5f016cdc2b208e31be086be35dc4aaa66d4748190aa5068a920a82be",
+          "triangles": 314,
+          "vertices": 300,
+          "size_bytes": 30520,
+          "sha256": "e6e6e3e6af29481ab6642c9f535b3e63d18ef9d5911ebe40d2f5ff21227834d8",
           "draco_compressed": true
         }
       }
@@ -210,12 +210,12 @@
       "id": "sh_red_notice_board",
       "name": "扶梯口红色「B1 商铺公告栏」",
       "category": "signage",
-      "prompt": "Abstracted 3D architecture from BV1F6kDzTE9n: 扶梯口红色「B1 商铺公告栏」",
-      "description": "Colab Qwen2.5-VL 空间蓝图抽象重构的洁净 3A PBR 建筑体块（源自 B 站 BV1F6kDzTE9n）：扶梯口红色「B1 商铺公告栏」",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1F6kDzTE9n: 扶梯口红色「B1 商铺公告栏」",
+      "description": "Colab Qwen2.5-VL 空间蓝图重构精细 3A PBR 建筑与微缩内景（源自 B 站 BV1F6kDzTE9n）：扶梯口红色「B1 商铺公告栏」",
       "support_surface": "floor",
       "transform": {
         "position": {
-          "x": 2.958,
+          "x": 2.9731,
           "y": 0.14,
           "z": 1.35
         },
@@ -246,8 +246,8 @@
           "url": "scenes/real_sh_mall/sh_red_notice_board_high.glb",
           "triangles": 38,
           "vertices": 28,
-          "size_bytes": 13924,
-          "sha256": "4eb8bf11251c626d54926d2c0af617ebd340eb3ad3047cd5cbf394771d9c87e2",
+          "size_bytes": 14260,
+          "sha256": "5c26a594e0d08192e5d4f1e7635c5b62af82ce235e5aa4143d85ffabc21c1b95",
           "draco_compressed": true
         },
         "mid": {
@@ -255,8 +255,8 @@
           "url": "scenes/real_sh_mall/sh_red_notice_board_mid.glb",
           "triangles": 38,
           "vertices": 28,
-          "size_bytes": 12120,
-          "sha256": "e69253731c11044ce4e0d9ae1dc1c9efd1577c95b46b56f00dfe69c9e78eb21b",
+          "size_bytes": 12216,
+          "sha256": "769119efd21f7eda1d778a2413a03be47d03dcfd6c107206fa357813c0952d67",
           "draco_compressed": true
         },
         "low": {
@@ -264,22 +264,22 @@
           "url": "scenes/real_sh_mall/sh_red_notice_board_low.glb",
           "triangles": 38,
           "vertices": 28,
-          "size_bytes": 7136,
-          "sha256": "07ec9f22f182af56a0efe4ef33b73fd0be41851332bf402d713e3fdd5729ebd4",
+          "size_bytes": 7144,
+          "sha256": "266266a6961b275285825cee0fa50fd6461fbbd6f1463b74db3601e8f7bb7bdb",
           "draco_compressed": true
         }
       }
     },
     {
       "id": "sh_shop_left_pavilion",
-      "name": "华盛小亭 · B1-08 骑手快取商铺",
+      "name": "华盛小亭 · B1-08 凹陷玻璃明档商铺",
       "category": "pickup",
-      "prompt": "Abstracted 3D architecture from BV1F6kDzTE9n: 华盛小亭 · B1-08 骑手快取商铺",
-      "description": "Colab Qwen2.5-VL 空间蓝图抽象重构的洁净 3A PBR 建筑体块（源自 B 站 BV1F6kDzTE9n）：华盛小亭 · B1-08 骑手快取商铺",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1F6kDzTE9n: 华盛小亭 · B1-08 凹陷玻璃明档商铺",
+      "description": "Colab Qwen2.5-VL 空间蓝图重构精细 3A PBR 建筑与微缩内景（源自 B 站 BV1F6kDzTE9n）：华盛小亭 · B1-08 凹陷玻璃明档商铺",
       "support_surface": "floor",
       "transform": {
         "position": {
-          "x": -3.0131,
+          "x": -3.0349,
           "y": 0.14,
           "z": -2.05
         },
@@ -309,44 +309,44 @@
         "high": {
           "tier": "high",
           "url": "scenes/real_sh_mall/sh_shop_left_pavilion_high.glb",
-          "triangles": 62,
-          "vertices": 44,
-          "size_bytes": 17012,
-          "sha256": "3b2781dc4499c148b38227cea82c15aa754c584da253f1d0bc065e36c40ff74d",
+          "triangles": 136,
+          "vertices": 128,
+          "size_bytes": 149916,
+          "sha256": "348d4e7a5356035f96721c8b4538fc709eba4eab47b68d37d1356f5ad1682a23",
           "draco_compressed": true
         },
         "mid": {
           "tier": "mid",
           "url": "scenes/real_sh_mall/sh_shop_left_pavilion_mid.glb",
-          "triangles": 62,
-          "vertices": 44,
-          "size_bytes": 12636,
-          "sha256": "951cbf1a931e24f738bd3d78b56be68ca182b69ea2585cc963e4e78e2bef4b5e",
+          "triangles": 136,
+          "vertices": 128,
+          "size_bytes": 81208,
+          "sha256": "91ca15eae2faa919a860d74fac6fb32b08ae503bb8b7bc644e2af06bdbf36d53",
           "draco_compressed": true
         },
         "low": {
           "tier": "low",
           "url": "scenes/real_sh_mall/sh_shop_left_pavilion_low.glb",
-          "triangles": 46,
-          "vertices": 36,
-          "size_bytes": 8772,
-          "sha256": "9a0a0aec465dcf254becb76419a0eca221dd79a25e2dd93374b8c951960e23e2",
+          "triangles": 112,
+          "vertices": 116,
+          "size_bytes": 23636,
+          "sha256": "e81a2f68f2dc53f358e39329f993be7cdc13aed8a1fb18fea82ef28618cf61f2",
           "draco_compressed": true
         }
       }
     },
     {
       "id": "sh_shop_right_anime",
-      "name": "兔酱次元社 · B1-12 玻璃橱窗商铺",
+      "name": "兔酱次元社 · B1-12 潮玩展示柜透明橱窗",
       "category": "storefront",
-      "prompt": "Abstracted 3D architecture from BV1F6kDzTE9n: 兔酱次元社 · B1-12 玻璃橱窗商铺",
-      "description": "Colab Qwen2.5-VL 空间蓝图抽象重构的洁净 3A PBR 建筑体块（源自 B 站 BV1F6kDzTE9n）：兔酱次元社 · B1-12 玻璃橱窗商铺",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1F6kDzTE9n: 兔酱次元社 · B1-12 潮玩展示柜透明橱窗",
+      "description": "Colab Qwen2.5-VL 空间蓝图重构精细 3A PBR 建筑与微缩内景（源自 B 站 BV1F6kDzTE9n）：兔酱次元社 · B1-12 潮玩展示柜透明橱窗",
       "support_surface": "floor",
       "transform": {
         "position": {
           "x": 3.05,
           "y": 0.14,
-          "z": -2.195
+          "z": -2.2075
         },
         "rotation_deg": {
           "x": 0.0,
@@ -367,44 +367,45 @@
       "tags": [
         "兔酱次元社",
         "商铺",
-        "storefront"
+        "storefront",
+        "扭蛋机"
       ],
       "lods": {
         "high": {
           "tier": "high",
           "url": "scenes/real_sh_mall/sh_shop_right_anime_high.glb",
-          "triangles": 74,
-          "vertices": 52,
-          "size_bytes": 19408,
-          "sha256": "727f42a61fb37bb73300033ec718206b468255ae0ba824ead8a844ff14e4718a",
+          "triangles": 22158,
+          "vertices": 15203,
+          "size_bytes": 153240,
+          "sha256": "38603f0916f13654facd308fc990d7f51af4352c7653f07a72be6bfaa0e14937",
           "draco_compressed": true
         },
         "mid": {
           "tier": "mid",
           "url": "scenes/real_sh_mall/sh_shop_right_anime_mid.glb",
-          "triangles": 74,
-          "vertices": 52,
-          "size_bytes": 13196,
-          "sha256": "b97e5c5951f21ddfb267a39118fd4b1396af9074b21c9ed335afff4e1a47000d",
+          "triangles": 9398,
+          "vertices": 8459,
+          "size_bytes": 73000,
+          "sha256": "1e6e8f69b8e0f1d9b7b846c6f5571d5847051b7e87cce793a4fe7dda106fdf75",
           "draco_compressed": true
         },
         "low": {
           "tier": "low",
           "url": "scenes/real_sh_mall/sh_shop_right_anime_low.glb",
-          "triangles": 42,
-          "vertices": 36,
-          "size_bytes": 8948,
-          "sha256": "f6df9856781fc6f34e70f5188f4e0be3135980301a4c0a0d06173b114c7c0c58",
+          "triangles": 3602,
+          "vertices": 3840,
+          "size_bytes": 36208,
+          "sha256": "8af3ea97de20f3503a89401fbd87c78f041716ef6883d2b4f2ba3bfb0dffc3ac",
           "draco_compressed": true
         }
       }
     },
     {
       "id": "sh_arcade_ceiling_canopy",
-      "name": "地下商业街吊顶格栅与线性 LED 灯带",
+      "name": "B1 商业街铝格栅吊顶与悬吊导向灯箱",
       "category": "architecture",
-      "prompt": "Abstracted 3D architecture from BV1F6kDzTE9n: 地下商业街吊顶格栅与线性 LED 灯带",
-      "description": "Colab Qwen2.5-VL 空间蓝图抽象重构的洁净 3A PBR 建筑体块（源自 B 站 BV1F6kDzTE9n）：地下商业街吊顶格栅与线性 LED 灯带",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1F6kDzTE9n: B1 商业街铝格栅吊顶与悬吊导向灯箱",
+      "description": "Colab Qwen2.5-VL 空间蓝图重构精细 3A PBR 建筑与微缩内景（源自 B 站 BV1F6kDzTE9n）：B1 商业街铝格栅吊顶与悬吊导向灯箱",
       "support_surface": "floor",
       "transform": {
         "position": {
@@ -425,8 +426,8 @@
       },
       "bbox": {
         "width": 8.6,
-        "height": 3.52,
-        "depth": 2.4
+        "height": 3.62,
+        "depth": 2.45
       },
       "tags": [
         "吊顶",
@@ -437,28 +438,28 @@
         "high": {
           "tier": "high",
           "url": "scenes/real_sh_mall/sh_arcade_ceiling_canopy_high.glb",
-          "triangles": 96,
-          "vertices": 64,
-          "size_bytes": 6108,
-          "sha256": "4e158b4f791b1cb2dadc6aa34585f55b26db13d85d2b08b71c722dcf7b646667",
+          "triangles": 470,
+          "vertices": 856,
+          "size_bytes": 80900,
+          "sha256": "da1bd2e374f5cbaacf1a1168d053bf3030abbfe44b519cbbe4cc0aa8da2fcbcf",
           "draco_compressed": true
         },
         "mid": {
           "tier": "mid",
           "url": "scenes/real_sh_mall/sh_arcade_ceiling_canopy_mid.glb",
-          "triangles": 96,
-          "vertices": 64,
-          "size_bytes": 6108,
-          "sha256": "4e158b4f791b1cb2dadc6aa34585f55b26db13d85d2b08b71c722dcf7b646667",
+          "triangles": 470,
+          "vertices": 856,
+          "size_bytes": 48900,
+          "sha256": "5d99b454c893a0210888eb7dcd503c036f6fe19eef72eb0123e1fb1b46412167",
           "draco_compressed": true
         },
         "low": {
           "tier": "low",
           "url": "scenes/real_sh_mall/sh_arcade_ceiling_canopy_low.glb",
-          "triangles": 48,
-          "vertices": 40,
-          "size_bytes": 6028,
-          "sha256": "1b05aa22d7099c33d951d53556081519f68b900cb2a4f657ce1a2a6a342e480f",
+          "triangles": 422,
+          "vertices": 832,
+          "size_bytes": 28080,
+          "sha256": "97ef6593acb323227bd5fda3b70876dba7e6f758b2c93e4d420301f02ece046e",
           "draco_compressed": true
         }
       }
@@ -467,8 +468,8 @@
       "id": "sh_wayfinding_totem",
       "name": "B1 地下通道骑手取餐导视立柱",
       "category": "navigation",
-      "prompt": "Abstracted 3D architecture from BV1F6kDzTE9n: B1 地下通道骑手取餐导视立柱",
-      "description": "Colab Qwen2.5-VL 空间蓝图抽象重构的洁净 3A PBR 建筑体块（源自 B 站 BV1F6kDzTE9n）：B1 地下通道骑手取餐导视立柱",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1F6kDzTE9n: B1 地下通道骑手取餐导视立柱",
+      "description": "Colab Qwen2.5-VL 空间蓝图重构精细 3A PBR 建筑与微缩内景（源自 B 站 BV1F6kDzTE9n）：B1 地下通道骑手取餐导视立柱",
       "support_surface": "floor",
       "transform": {
         "position": {
@@ -503,8 +504,8 @@
           "url": "scenes/real_sh_mall/sh_wayfinding_totem_high.glb",
           "triangles": 14,
           "vertices": 12,
-          "size_bytes": 9264,
-          "sha256": "3e28d3bfcb97d125fe9702ed38920ee6d3f2a8ba36e04b6384b65bb3eddfa40c",
+          "size_bytes": 9432,
+          "sha256": "51f55b4e10c6ed156e9a997ed4c4c0a1f7d96bc80ee903a462a4e1680f6e9c50",
           "draco_compressed": true
         },
         "mid": {
@@ -512,8 +513,8 @@
           "url": "scenes/real_sh_mall/sh_wayfinding_totem_mid.glb",
           "triangles": 14,
           "vertices": 12,
-          "size_bytes": 8144,
-          "sha256": "552d2ae694627cdaed0bdb4fd8b1298dea258b61e78d9e131738ef9b98f83ad6",
+          "size_bytes": 8320,
+          "sha256": "661801e6b9be952dcf0593403fca02c4380ca5e82885abdee734bd77b34f1c97",
           "draco_compressed": true
         },
         "low": {
@@ -521,18 +522,18 @@
           "url": "scenes/real_sh_mall/sh_wayfinding_totem_low.glb",
           "triangles": 14,
           "vertices": 12,
-          "size_bytes": 4704,
-          "sha256": "99e45e08ff670a665b4dca845d10fa8839025ae5cbfc01ebb9db3f45becb09ba",
+          "size_bytes": 4800,
+          "sha256": "5fd96b4ad9baba6a161912fd6434a5f297ea7d0d67c1cf68d43a84b7c0fe4e3e",
           "draco_compressed": true
         }
       }
     },
     {
       "id": "sh_planter_1",
-      "name": "7 号口地面花岗岩绿植隔离带",
+      "name": "7 号口 A100 写实观赏绿植盆栽 #1",
       "category": "fixture",
-      "prompt": "Abstracted 3D architecture from BV1F6kDzTE9n: 7 号口地面花岗岩绿植隔离带",
-      "description": "Colab Qwen2.5-VL 空间蓝图抽象重构的洁净 3A PBR 建筑体块（源自 B 站 BV1F6kDzTE9n）：7 号口地面花岗岩绿植隔离带",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1F6kDzTE9n: 7 号口 A100 写实观赏绿植盆栽 #1",
+      "description": "Colab Qwen2.5-VL 空间蓝图重构精细 3A PBR 建筑与微缩内景（源自 B 站 BV1F6kDzTE9n）：7 号口 A100 写实观赏绿植盆栽 #1",
       "support_surface": "floor",
       "transform": {
         "position": {
@@ -552,9 +553,9 @@
         }
       },
       "bbox": {
-        "width": 1.45,
-        "height": 0.85,
-        "depth": 0.58
+        "width": 1.48,
+        "height": 1.52,
+        "depth": 0.64
       },
       "tags": [
         "绿植",
@@ -565,38 +566,38 @@
         "high": {
           "tier": "high",
           "url": "scenes/real_sh_mall/sh_planter_1_high.glb",
-          "triangles": 204,
-          "vertices": 110,
-          "size_bytes": 3704,
-          "sha256": "d73b4d125c0f738fcdfbd0a8ad4c36c75f6089405c0a779e16263c57b5a84570",
+          "triangles": 22024,
+          "vertices": 15949,
+          "size_bytes": 161984,
+          "sha256": "19658c49c5d5c0e607534301b6bbdcfb464dde95a3d93942180a9aeee4b59a9c",
           "draco_compressed": true
         },
         "mid": {
           "tier": "mid",
           "url": "scenes/real_sh_mall/sh_planter_1_mid.glb",
-          "triangles": 192,
-          "vertices": 104,
-          "size_bytes": 3872,
-          "sha256": "d85ab2b448513a978d38e7940f71c2a50324af784fe508bf9e7f987f7e1abf9e",
+          "triangles": 9264,
+          "vertices": 8863,
+          "size_bytes": 64964,
+          "sha256": "a9c4819091615d711f0ba272983969802da859e2e26abed49bc63ea86094e08c",
           "draco_compressed": true
         },
         "low": {
           "tier": "low",
           "url": "scenes/real_sh_mall/sh_planter_1_low.glb",
-          "triangles": 180,
-          "vertices": 98,
-          "size_bytes": 3844,
-          "sha256": "217b815491bbe86ff18729bfaecc80ebcc6e372c2b0e0c0e389df3819f8fd91f",
+          "triangles": 3544,
+          "vertices": 4405,
+          "size_bytes": 30040,
+          "sha256": "a02db4f0f6e3e3878bb70eb04b0806d6d99dbb2db345cbd3a7aa4e931b5147b7",
           "draco_compressed": true
         }
       }
     },
     {
       "id": "sh_planter_2",
-      "name": "B1 广场东侧花岗岩绿植带",
+      "name": "B1 广场东侧 A100 观赏绿植盆栽 #2",
       "category": "fixture",
-      "prompt": "Abstracted 3D architecture from BV1F6kDzTE9n: B1 广场东侧花岗岩绿植带",
-      "description": "Colab Qwen2.5-VL 空间蓝图抽象重构的洁净 3A PBR 建筑体块（源自 B 站 BV1F6kDzTE9n）：B1 广场东侧花岗岩绿植带",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1F6kDzTE9n: B1 广场东侧 A100 观赏绿植盆栽 #2",
+      "description": "Colab Qwen2.5-VL 空间蓝图重构精细 3A PBR 建筑与微缩内景（源自 B 站 BV1F6kDzTE9n）：B1 广场东侧 A100 观赏绿植盆栽 #2",
       "support_surface": "floor",
       "transform": {
         "position": {
@@ -616,9 +617,9 @@
         }
       },
       "bbox": {
-        "width": 1.45,
-        "height": 0.85,
-        "depth": 0.58
+        "width": 1.48,
+        "height": 1.52,
+        "depth": 0.64
       },
       "tags": [
         "绿植",
@@ -629,42 +630,42 @@
         "high": {
           "tier": "high",
           "url": "scenes/real_sh_mall/sh_planter_2_high.glb",
-          "triangles": 204,
-          "vertices": 110,
-          "size_bytes": 3704,
-          "sha256": "d73b4d125c0f738fcdfbd0a8ad4c36c75f6089405c0a779e16263c57b5a84570",
+          "triangles": 22024,
+          "vertices": 15949,
+          "size_bytes": 161984,
+          "sha256": "19658c49c5d5c0e607534301b6bbdcfb464dde95a3d93942180a9aeee4b59a9c",
           "draco_compressed": true
         },
         "mid": {
           "tier": "mid",
           "url": "scenes/real_sh_mall/sh_planter_2_mid.glb",
-          "triangles": 192,
-          "vertices": 104,
-          "size_bytes": 3872,
-          "sha256": "d85ab2b448513a978d38e7940f71c2a50324af784fe508bf9e7f987f7e1abf9e",
+          "triangles": 9264,
+          "vertices": 8863,
+          "size_bytes": 64964,
+          "sha256": "a9c4819091615d711f0ba272983969802da859e2e26abed49bc63ea86094e08c",
           "draco_compressed": true
         },
         "low": {
           "tier": "low",
           "url": "scenes/real_sh_mall/sh_planter_2_low.glb",
-          "triangles": 180,
-          "vertices": 98,
-          "size_bytes": 3844,
-          "sha256": "217b815491bbe86ff18729bfaecc80ebcc6e372c2b0e0c0e389df3819f8fd91f",
+          "triangles": 3544,
+          "vertices": 4405,
+          "size_bytes": 30040,
+          "sha256": "a02db4f0f6e3e3878bb70eb04b0806d6d99dbb2db345cbd3a7aa4e931b5147b7",
           "draco_compressed": true
         }
       }
     }
   ],
   "benchmark": {
-    "high_total_triangles": 1538,
-    "mid_total_triangles": 1290,
-    "low_total_triangles": 946,
-    "high_total_bytes": 245032,
-    "mid_total_bytes": 131860,
-    "low_total_bytes": 85148,
-    "mid_size_reduction_pct": 46.2,
-    "low_size_reduction_pct": 65.3,
+    "high_total_triangles": 67962,
+    "mid_total_triangles": 29442,
+    "low_total_triangles": 11874,
+    "high_total_bytes": 1021704,
+    "mid_total_bytes": 486388,
+    "low_total_bytes": 224932,
+    "mid_size_reduction_pct": 52.4,
+    "low_size_reduction_pct": 78.0,
     "collisions_before_solver": 3,
     "collisions_after_solver": 0
   },
@@ -690,7 +691,7 @@
         "id": "sh_wp_1",
         "step_index": 1,
         "label": "人民广场站 7 号口入口",
-        "instruction": "沿黄色盲道进入蓝色「人民广场站 7 号口」玻璃钢雨棚",
+        "instruction": "沿黄色盲道经花坛绿植进入「人民广场站 7 号口」拱形钢构雨棚",
         "position": {
           "x": -3.2,
           "y": 0.16,
@@ -708,7 +709,7 @@
         "id": "sh_wp_2",
         "step_index": 2,
         "label": "橙色「上海华盛街」扶梯口",
-        "instruction": "右转正对醒目橙色「上海华盛街」横幅，踏上双排不锈钢下行扶梯",
+        "instruction": "右转正对醒目橙色「上海华盛街」横幅，踏上双排发光不锈钢扶梯",
         "position": {
           "x": -0.9,
           "y": 0.16,
@@ -726,7 +727,7 @@
         "id": "sh_wp_3",
         "step_index": 3,
         "label": "B1 扶梯下穿落脚点",
-        "instruction": "下扶梯后注意右侧红框公告栏，地下无 GPS 沿线性灯带前行",
+        "instruction": "下扶梯后注意右侧红框公告栏，沿悬吊地铁导向灯箱前行",
         "position": {
           "x": 0.1,
           "y": 0.16,
@@ -744,7 +745,7 @@
         "id": "sh_wp_4",
         "step_index": 4,
         "label": "B1 导视立柱分岔口",
-        "instruction": "在中央导视柱处左转面向「华盛小亭 · B1-08」，右侧为「兔酱次元社」",
+        "instruction": "在中央导视柱处左转面向「华盛小亭 · B1-08」，右侧为「兔酱次元社」潮玩柜",
         "position": {
           "x": -1.1,
           "y": 0.16,
@@ -762,7 +763,7 @@
         "id": "sh_wp_5",
         "step_index": 5,
         "label": "华盛小亭骑手快取窗",
-        "instruction": "到达「华盛小亭」不锈钢取餐窗，3 秒核验取单",
+        "instruction": "到达「华盛小亭」透明明档不锈钢取餐窗，3 秒核验取单",
         "position": {
           "x": -2.85,
           "y": 0.16,
@@ -781,10 +782,10 @@
   "kitchen_audit": [
     {
       "id": "sh_audit_1",
-      "area_name": "7 号口地铁无缝地标锚定",
+      "area_name": "7 号口钢桁架雨棚地标锚定",
       "status": "verified",
       "score": 98,
-      "summary": "Colab Qwen2.5-VL 识别蓝白「人民广场站7号口」门牌，消除地表进地下定位跳变",
+      "summary": "Colab Qwen2.5-VL 识别「人民广场站7号口」门牌与写实绿植花坛，消除进站漂移",
       "target_object_id": "sh_metro_exit7_canopy",
       "position": {
         "x": -3.15,
@@ -800,15 +801,15 @@
     },
     {
       "id": "sh_audit_2",
-      "area_name": "华盛街下行扶梯安全动线",
+      "area_name": "华盛街发光扶梯安全动线",
       "status": "verified",
       "score": 97,
-      "summary": "双排不锈钢扶梯配黄色踏级警示边与透明护栏，骑手通行清晰直观",
+      "summary": "14 级防滑踏步与侧裙发光导引带、透明护栏清晰引导下行",
       "target_object_id": "sh_huasheng_escalator_bank",
       "position": {
         "x": 0.1,
-        "y": 2.75,
-        "z": 0.95
+        "y": 1.05,
+        "z": 1.55
       },
       "camera_position": {
         "x": 1.4,
@@ -819,10 +820,10 @@
     },
     {
       "id": "sh_audit_3",
-      "area_name": "华盛小亭取餐窗洁净度",
+      "area_name": "华盛小亭透明明档洁净度",
       "status": "verified",
-      "score": 95,
-      "summary": "全玻璃透明橱窗与不锈钢外摆取餐台分区明确，无杂物堆积",
+      "score": 96,
+      "summary": "凹陷式玻璃橱窗内实木吧台、收银端与墙面灯箱菜单清晰整洁",
       "target_object_id": "sh_shop_left_pavilion",
       "position": {
         "x": -2.95,
@@ -838,20 +839,20 @@
     },
     {
       "id": "sh_audit_4",
-      "area_name": "B1 商业街照明与应急导视",
+      "area_name": "兔酱次元社潮玩展示与导视",
       "status": "verified",
-      "score": 94,
-      "summary": "连廊顶部连续 LED 灯槽与中央导视柱提供高可读性寻路环境",
-      "target_object_id": "sh_wayfinding_totem",
+      "score": 95,
+      "summary": "格栅吊顶、悬吊灯箱及 B1 潮玩扭蛋机玻璃展示柜陈列有序",
+      "target_object_id": "sh_shop_right_anime",
       "position": {
-        "x": 0.1,
-        "y": 1.75,
-        "z": -2.18
+        "x": 3.05,
+        "y": 1.45,
+        "z": -1.35
       },
       "camera_position": {
-        "x": 1.6,
-        "y": 1.8,
-        "z": 0.4
+        "x": 2.2,
+        "y": 1.75,
+        "z": 1.1
       },
       "inspected_at": "2026-12-08"
     }
@@ -862,7 +863,11 @@
   "upload_date": "2026-12-07",
   "auto_shots_detected": 5,
   "faces_blurred_total": 17,
-  "colab_heroes_used": [],
+  "colab_heroes_used": [
+    "sh_shop_right_anime<-hero_sh_gacha_showcase.glb",
+    "sh_planter_1<-hero_sh_planter_tree.glb",
+    "sh_planter_2<-hero_sh_planter_tree.glb"
+  ],
   "source_keyframes": [
     {
       "id": "ref_1",
@@ -879,7 +884,7 @@
         "y": 1.4,
         "z": 1.1
       },
-      "vlm_note": "Qwen2.5-VL 提取：人民广场站 7 号口钢结构玻璃雨棚与蓝底导视牌"
+      "vlm_note": "Qwen2.5-VL + A100：人民广场站 7 号口拱形钢桁架玻璃雨棚、盲道与写实观赏绿植盆栽"
     },
     {
       "id": "ref_2",
@@ -896,24 +901,24 @@
         "y": 1.4,
         "z": -0.2
       },
-      "vlm_note": "Qwen2.5-VL 提取：标志性橙色「上海华盛街」横幅、双排不锈钢下行扶梯与红框公告栏"
+      "vlm_note": "Qwen2.5-VL 提取：标志性橙色「上海华盛街」横幅、双排发光不锈钢扶梯与红框公告栏"
     },
     {
       "id": "ref_3",
-      "label": "③ 地下 B1 商铺连廊与取餐口",
+      "label": "③ 地下 B1 商铺连廊与橱窗",
       "image_url": "scenes/real_sh_mall/station_2_rgb.jpg",
-      "target_object_id": "sh_shop_left_pavilion",
+      "target_object_id": "sh_shop_right_anime",
       "camera_position": {
-        "x": -1.8,
-        "y": 1.85,
-        "z": 2.4
+        "x": 2.55,
+        "y": 1.68,
+        "z": 0.62
       },
       "camera_target": {
-        "x": -2.8,
-        "y": 1.4,
-        "z": -2.0
+        "x": 3.05,
+        "y": 1.48,
+        "z": -2.05
       },
-      "vlm_note": "Qwen2.5-VL 提取：华盛小亭骑手快取口、兔酱次元社玻璃橱窗与 B1 吊顶灯带"
+      "vlm_note": "Colab A100 Hunyuan3D-2 UV：兔酱次元社 B1 透明橱窗内置扭蛋盲盒展柜与吊顶格栅灯箱"
     }
   ]
 }

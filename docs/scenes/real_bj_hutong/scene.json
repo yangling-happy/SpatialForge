@@ -1,22 +1,22 @@
 {
   "scene_id": "real_bj_hutong",
   "title": "北京姚江胡同初雪咖啡院落 · 实拍抽象 3D 建筑",
-  "prompt": "Colab Qwen2.5-VL + Hunyuan3D-2mini 抽象重建北京琉璃厂初雪胡同朱红二层木回廊、青石狮、姚江胡同共生院门、雪树与灰砖玻璃咖啡馆建筑",
+  "prompt": "Colab A100 Hunyuan3D-2 UV 石狮、高挑枝干雪树、宫灯与意式咖啡机 + 中式筒瓦正脊吻兽坡顶古建胡同与透视木廊咖啡院落",
   "lighting": "mars_orbit",
-  "created_at": "2026-12-08T12:45:40.882656+00:00",
-  "generator": "SpatialForge-RealVideo3D(Colab-Qwen2.5-VL+Hunyuan3D-2mini+PBR-Arch+glTF-Transform)",
+  "created_at": "2026-12-09T02:25:56.907588+00:00",
+  "generator": "SpatialForge-RealVideo3D-v2(Colab-A100-Hunyuan3D-2-UV+PBR-Arch+glTF-Transform)",
   "room_bounds": {
-    "width": 10.4,
-    "height": 5.2,
-    "depth": 7.0
+    "width": 10.8,
+    "height": 5.8,
+    "depth": 7.2
   },
   "objects": [
     {
       "id": "bj_snow_cobble_alley",
-      "name": "覆雪青石板胡同主街与共生院落地坪",
+      "name": "覆雪湿滑青石板胡同与倒角沙盘底座",
       "category": "architecture",
-      "prompt": "Abstracted 3D architecture from BV1tqCMzwE81: 覆雪青石板胡同主街与共生院落地坪",
-      "description": "Colab Qwen2.5-VL 空间蓝图抽象重构的洁净 3A PBR 建筑体块（源自 B 站 BV1tqCMzwE81）：覆雪青石板胡同主街与共生院落地坪",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1tqCMzwE81: 覆雪湿滑青石板胡同与倒角沙盘底座",
+      "description": "Colab Qwen2.5-VL 空间蓝图重构精细 3A PBR 建筑与微缩内景（源自 B 站 BV1tqCMzwE81）：覆雪湿滑青石板胡同与倒角沙盘底座",
       "support_surface": "floor",
       "transform": {
         "position": {
@@ -36,9 +36,9 @@
         }
       },
       "bbox": {
-        "width": 9.6,
-        "height": 0.14,
-        "depth": 6.6
+        "width": 10.6,
+        "height": 0.28,
+        "depth": 6.8
       },
       "tags": [
         "胡同",
@@ -50,44 +50,44 @@
         "high": {
           "tier": "high",
           "url": "scenes/real_bj_hutong/bj_snow_cobble_alley_high.glb",
-          "triangles": 14,
-          "vertices": 12,
-          "size_bytes": 93096,
-          "sha256": "7ac15222be1c929c14f0cd5012225bb993b8b41c087510872813cb7386c1ab20",
+          "triangles": 38,
+          "vertices": 28,
+          "size_bytes": 123680,
+          "sha256": "03949951e6cc2eae8e92353c38710596097fc9dfb37f09d74691468d777dc78a",
           "draco_compressed": true
         },
         "mid": {
           "tier": "mid",
           "url": "scenes/real_bj_hutong/bj_snow_cobble_alley_mid.glb",
-          "triangles": 14,
-          "vertices": 12,
-          "size_bytes": 15192,
-          "sha256": "f99c14bf26d73b67969fc0aeaab6e7e60185ce0a21b5eb5f78cf7ef33c4cbf34",
+          "triangles": 22,
+          "vertices": 20,
+          "size_bytes": 33020,
+          "sha256": "6d5e3e141d2aa86cae502213331357f65947dfed4c0fe54e8dc60a4c156ccf8c",
           "draco_compressed": true
         },
         "low": {
           "tier": "low",
           "url": "scenes/real_bj_hutong/bj_snow_cobble_alley_low.glb",
-          "triangles": 6,
-          "vertices": 8,
-          "size_bytes": 5900,
-          "sha256": "932264ee1255e20839241d7261b421f4cb212688bd72fd195b2b5b71b5459411",
+          "triangles": 14,
+          "vertices": 16,
+          "size_bytes": 11900,
+          "sha256": "357da02997020ac5d9a98d601f6c75cb7822fdfdd2865078992be2c647b96200",
           "draco_compressed": true
         }
       }
     },
     {
       "id": "bj_crimson_colonnade",
-      "name": "琉璃厂朱红二层木回廊与覆雪灰瓦建筑",
+      "name": "琉璃厂朱红二层木回廊、镂空栏杆与筒瓦坡顶",
       "category": "architecture",
-      "prompt": "Abstracted 3D architecture from BV1tqCMzwE81: 琉璃厂朱红二层木回廊与覆雪灰瓦建筑",
-      "description": "Colab Qwen2.5-VL 空间蓝图抽象重构的洁净 3A PBR 建筑体块（源自 B 站 BV1tqCMzwE81）：琉璃厂朱红二层木回廊与覆雪灰瓦建筑",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1tqCMzwE81: 琉璃厂朱红二层木回廊、镂空栏杆与筒瓦坡顶",
+      "description": "Colab Qwen2.5-VL 空间蓝图重构精细 3A PBR 建筑与微缩内景（源自 B 站 BV1tqCMzwE81）：琉璃厂朱红二层木回廊、镂空栏杆与筒瓦坡顶",
       "support_surface": "floor",
       "transform": {
         "position": {
-          "x": -2.35,
+          "x": -2.38,
           "y": 0.12,
-          "z": -1.85
+          "z": -2.2075
         },
         "rotation_deg": {
           "x": 0.0,
@@ -101,9 +101,9 @@
         }
       },
       "bbox": {
-        "width": 4.75,
-        "height": 4.75,
-        "depth": 2.45
+        "width": 5.82,
+        "height": 5.75,
+        "depth": 2.7
       },
       "tags": [
         "回廊",
@@ -115,44 +115,44 @@
         "high": {
           "tier": "high",
           "url": "scenes/real_bj_hutong/bj_crimson_colonnade_high.glb",
-          "triangles": 816,
-          "vertices": 454,
-          "size_bytes": 58216,
-          "sha256": "4cc69c1f9caf6cb5e604a3c33b1afbd9a620fd03cfeae836a426b84cf264ffd7",
+          "triangles": 50998,
+          "vertices": 38785,
+          "size_bytes": 689888,
+          "sha256": "663ed9c39c22d01100d9274b6315d89e511a24377526e68f0fb634aa9b5938d8",
           "draco_compressed": true
         },
         "mid": {
           "tier": "mid",
           "url": "scenes/real_bj_hutong/bj_crimson_colonnade_mid.glb",
-          "triangles": 602,
-          "vertices": 347,
-          "size_bytes": 36516,
-          "sha256": "2960b738ba97b2b502a9fead98d61e4693d2c0ca081cab777751c7e4f0798791",
+          "triangles": 23030,
+          "vertices": 22647,
+          "size_bytes": 388500,
+          "sha256": "fa76498b73d7351a9c67a291691b4797d197d2ba7b40c5d1322b34dffa0326d9",
           "draco_compressed": true
         },
         "low": {
           "tier": "low",
           "url": "scenes/real_bj_hutong/bj_crimson_colonnade_low.glb",
-          "triangles": 466,
-          "vertices": 279,
-          "size_bytes": 24144,
-          "sha256": "27127cae88431717da85c1fa18b1fe900c1256df57013c08f7b0e9ad12a01e6d",
+          "triangles": 10266,
+          "vertices": 12590,
+          "size_bytes": 201284,
+          "sha256": "95908dc37bcf61702166d7df521bcee1f68d2661c8485672322b3260ae8579c4",
           "draco_compressed": true
         }
       }
     },
     {
       "id": "bj_stone_lion_l",
-      "name": "琉璃厂入口左青石狮雕塑",
+      "name": "A100 精雕覆雪青石狮雕塑（左）",
       "category": "landmark",
-      "prompt": "Abstracted 3D architecture from BV1tqCMzwE81: 琉璃厂入口左青石狮雕塑",
-      "description": "Colab Tesla T4 Hunyuan3D-2mini 生成写实 3D 主体（源自 B 站 BV1tqCMzwE81）：琉璃厂入口左青石狮雕塑",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1tqCMzwE81: A100 精雕覆雪青石狮雕塑（左）",
+      "description": "Colab A100 Hunyuan3D-2 UV 贴图写实主体（源自 B 站 BV1tqCMzwE81）：A100 精雕覆雪青石狮雕塑（左）",
       "support_surface": "floor",
       "transform": {
         "position": {
-          "x": -3.85,
+          "x": -4.15,
           "y": 0.12,
-          "z": 0.25
+          "z": 0.42
         },
         "rotation_deg": {
           "x": 0.0,
@@ -166,9 +166,9 @@
         }
       },
       "bbox": {
-        "width": 0.76,
-        "height": 1.38,
-        "depth": 0.76
+        "width": 0.78,
+        "height": 1.44,
+        "depth": 0.78
       },
       "tags": [
         "石狮",
@@ -179,44 +179,44 @@
         "high": {
           "tier": "high",
           "url": "scenes/real_bj_hutong/bj_stone_lion_l_high.glb",
-          "triangles": 24000,
-          "vertices": 12008,
-          "size_bytes": 101300,
-          "sha256": "6b156c7fe5a383f0e6a9158f92f2e86952425d549813938122b730b41de3d09f",
+          "triangles": 24036,
+          "vertices": 17351,
+          "size_bytes": 187168,
+          "sha256": "c12fe14db0e9e68bbddf6dbd01a34ffbbceb679c8830255cdd17539652328202",
           "draco_compressed": true
         },
         "mid": {
           "tier": "mid",
           "url": "scenes/real_bj_hutong/bj_stone_lion_l_mid.glb",
-          "triangles": 10080,
-          "vertices": 5046,
-          "size_bytes": 46924,
-          "sha256": "6f3dfcf2e3ec49936d51ae23388b92df8a7742a7d2f20cef454950f2a709bd10",
+          "triangles": 10116,
+          "vertices": 9351,
+          "size_bytes": 74008,
+          "sha256": "c495795df510f279fd8dbc8babf864db86987db411619a1ea077ddca7bcab029",
           "draco_compressed": true
         },
         "low": {
           "tier": "low",
           "url": "scenes/real_bj_hutong/bj_stone_lion_l_low.glb",
-          "triangles": 3840,
-          "vertices": 1926,
-          "size_bytes": 20068,
-          "sha256": "e587d57e0271b8d5ffe53a3e6c0d3cedbfed21f95993d803d95c8037c845bb24",
+          "triangles": 3876,
+          "vertices": 4419,
+          "size_bytes": 33488,
+          "sha256": "5812f80163bdc4f0d9da4f4fdbea7ccef317c7f28a16ebae2417eaa64768e566",
           "draco_compressed": true
         }
       }
     },
     {
       "id": "bj_stone_lion_r",
-      "name": "琉璃厂入口右青石狮雕塑",
+      "name": "A100 精雕覆雪青石狮雕塑（右）",
       "category": "landmark",
-      "prompt": "Abstracted 3D architecture from BV1tqCMzwE81: 琉璃厂入口右青石狮雕塑",
-      "description": "Colab Tesla T4 Hunyuan3D-2mini 生成写实 3D 主体（源自 B 站 BV1tqCMzwE81）：琉璃厂入口右青石狮雕塑",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1tqCMzwE81: A100 精雕覆雪青石狮雕塑（右）",
+      "description": "Colab A100 Hunyuan3D-2 UV 贴图写实主体（源自 B 站 BV1tqCMzwE81）：A100 精雕覆雪青石狮雕塑（右）",
       "support_surface": "floor",
       "transform": {
         "position": {
-          "x": -2.25,
+          "x": -2.55,
           "y": 0.12,
-          "z": 0.25
+          "z": 0.42
         },
         "rotation_deg": {
           "x": 0.0,
@@ -230,9 +230,9 @@
         }
       },
       "bbox": {
-        "width": 0.76,
-        "height": 1.38,
-        "depth": 0.76
+        "width": 0.78,
+        "height": 1.44,
+        "depth": 0.78
       },
       "tags": [
         "石狮",
@@ -243,44 +243,44 @@
         "high": {
           "tier": "high",
           "url": "scenes/real_bj_hutong/bj_stone_lion_r_high.glb",
-          "triangles": 24000,
-          "vertices": 12008,
-          "size_bytes": 101300,
-          "sha256": "6b156c7fe5a383f0e6a9158f92f2e86952425d549813938122b730b41de3d09f",
+          "triangles": 24036,
+          "vertices": 17351,
+          "size_bytes": 187168,
+          "sha256": "c12fe14db0e9e68bbddf6dbd01a34ffbbceb679c8830255cdd17539652328202",
           "draco_compressed": true
         },
         "mid": {
           "tier": "mid",
           "url": "scenes/real_bj_hutong/bj_stone_lion_r_mid.glb",
-          "triangles": 10080,
-          "vertices": 5046,
-          "size_bytes": 46924,
-          "sha256": "6f3dfcf2e3ec49936d51ae23388b92df8a7742a7d2f20cef454950f2a709bd10",
+          "triangles": 10116,
+          "vertices": 9351,
+          "size_bytes": 74008,
+          "sha256": "c495795df510f279fd8dbc8babf864db86987db411619a1ea077ddca7bcab029",
           "draco_compressed": true
         },
         "low": {
           "tier": "low",
           "url": "scenes/real_bj_hutong/bj_stone_lion_r_low.glb",
-          "triangles": 3840,
-          "vertices": 1926,
-          "size_bytes": 20068,
-          "sha256": "e587d57e0271b8d5ffe53a3e6c0d3cedbfed21f95993d803d95c8037c845bb24",
+          "triangles": 3876,
+          "vertices": 4419,
+          "size_bytes": 33488,
+          "sha256": "5812f80163bdc4f0d9da4f4fdbea7ccef317c7f28a16ebae2417eaa64768e566",
           "draco_compressed": true
         }
       }
     },
     {
       "id": "bj_hutong_archway",
-      "name": "「姚江胡同共生街区」青砖雕花院门",
+      "name": "「姚江胡同共生街区」砖雕灰瓦拱形院门",
       "category": "landmark",
-      "prompt": "Abstracted 3D architecture from BV1tqCMzwE81: 「姚江胡同共生街区」青砖雕花院门",
-      "description": "Colab Qwen2.5-VL 空间蓝图抽象重构的洁净 3A PBR 建筑体块（源自 B 站 BV1tqCMzwE81）：「姚江胡同共生街区」青砖雕花院门",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1tqCMzwE81: 「姚江胡同共生街区」砖雕灰瓦拱形院门",
+      "description": "Colab Qwen2.5-VL 空间蓝图重构精细 3A PBR 建筑与微缩内景（源自 B 站 BV1tqCMzwE81）：「姚江胡同共生街区」砖雕灰瓦拱形院门",
       "support_surface": "floor",
       "transform": {
         "position": {
-          "x": 1.15,
+          "x": 0.0204,
           "y": 0.12,
-          "z": 1.85
+          "z": 2.02
         },
         "rotation_deg": {
           "x": 0.0,
@@ -294,9 +294,9 @@
         }
       },
       "bbox": {
-        "width": 3.45,
-        "height": 3.58,
-        "depth": 0.96
+        "width": 3.76,
+        "height": 4.05,
+        "depth": 1.22
       },
       "tags": [
         "姚江胡同",
@@ -308,44 +308,44 @@
         "high": {
           "tier": "high",
           "url": "scenes/real_bj_hutong/bj_hutong_archway_high.glb",
-          "triangles": 62,
-          "vertices": 44,
-          "size_bytes": 18364,
-          "sha256": "ed6ed8663e44e70e649667ae97ca23f1500c38f30fb687b834c1ec6769423920",
+          "triangles": 1102,
+          "vertices": 1182,
+          "size_bytes": 271232,
+          "sha256": "bf700c627ead968b4d553dba5c0f09a7a110f499266ec613f556ba6d8255f656",
           "draco_compressed": true
         },
         "mid": {
           "tier": "mid",
           "url": "scenes/real_bj_hutong/bj_hutong_archway_mid.glb",
-          "triangles": 62,
-          "vertices": 44,
-          "size_bytes": 12700,
-          "sha256": "6db3269c58002eb7f36f16713e289aff793b0a42cd5f64e9e82f1f106de9b004",
+          "triangles": 1058,
+          "vertices": 1160,
+          "size_bytes": 166376,
+          "sha256": "d715bc9bb55901d5fa9b3a52db4e27cb041baf710edb3ae008e79071f5d72be3",
           "draco_compressed": true
         },
         "low": {
           "tier": "low",
           "url": "scenes/real_bj_hutong/bj_hutong_archway_low.glb",
-          "triangles": 54,
-          "vertices": 40,
-          "size_bytes": 8628,
-          "sha256": "6be8568896440993a77a20d5569fb9362e7afb3665f72c7c5e5bb5edf0c78877",
+          "triangles": 1034,
+          "vertices": 1148,
+          "size_bytes": 84148,
+          "sha256": "c3630fdab2ae5af7eabab19d5be502d42b9108e10e8295c1f404276f7d171d8e",
           "draco_compressed": true
         }
       }
     },
     {
       "id": "bj_cafe_timber_facade",
-      "name": "姚江咖啡 · 深木落地玻璃门面与明档取餐窗",
+      "name": "姚江咖啡 · 筒瓦灰砖与意式咖啡机透视吧台",
       "category": "pickup",
-      "prompt": "Abstracted 3D architecture from BV1tqCMzwE81: 姚江咖啡 · 深木落地玻璃门面与明档取餐窗",
-      "description": "Colab Qwen2.5-VL 空间蓝图抽象重构的洁净 3A PBR 建筑体块（源自 B 站 BV1tqCMzwE81）：姚江咖啡 · 深木落地玻璃门面与明档取餐窗",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1tqCMzwE81: 姚江咖啡 · 筒瓦灰砖与意式咖啡机透视吧台",
+      "description": "Colab Qwen2.5-VL 空间蓝图重构精细 3A PBR 建筑与微缩内景（源自 B 站 BV1tqCMzwE81）：姚江咖啡 · 筒瓦灰砖与意式咖啡机透视吧台",
       "support_surface": "floor",
       "transform": {
         "position": {
-          "x": 2.75,
+          "x": 2.98,
           "y": 0.12,
-          "z": -1.92
+          "z": -2.0288
         },
         "rotation_deg": {
           "x": 0.0,
@@ -359,9 +359,9 @@
         }
       },
       "bbox": {
-        "width": 3.85,
-        "height": 3.3,
-        "depth": 2.45
+        "width": 4.16,
+        "height": 3.98,
+        "depth": 2.7
       },
       "tags": [
         "咖啡馆",
@@ -374,44 +374,44 @@
         "high": {
           "tier": "high",
           "url": "scenes/real_bj_hutong/bj_cafe_timber_facade_high.glb",
-          "triangles": 148,
-          "vertices": 104,
-          "size_bytes": 56556,
-          "sha256": "3cd69bc16645e100ead9a5f36da52003d20ad51ce4f2e80252f15d8789e212de",
+          "triangles": 19562,
+          "vertices": 15322,
+          "size_bytes": 566480,
+          "sha256": "91146eff0f92b3c1a785c78acbee52898f71b9dac429fc70d56dfcf05e332860",
           "draco_compressed": true
         },
         "mid": {
           "tier": "mid",
           "url": "scenes/real_bj_hutong/bj_cafe_timber_facade_mid.glb",
-          "triangles": 148,
-          "vertices": 104,
-          "size_bytes": 30756,
-          "sha256": "2434e8f1e9e8ae2910473c7adbc2ec40ef65f9120562fdd688d85f5f1f5e0892",
+          "triangles": 9002,
+          "vertices": 9172,
+          "size_bytes": 304392,
+          "sha256": "c71d00a8955612796f4a23e1772af27e422cfccdd8f61629e3dc498d5c9fe38c",
           "draco_compressed": true
         },
         "low": {
           "tier": "low",
           "url": "scenes/real_bj_hutong/bj_cafe_timber_facade_low.glb",
-          "triangles": 68,
-          "vertices": 64,
-          "size_bytes": 17868,
-          "sha256": "a89a3b71e375b9e35f03ce7bf460e557dc518cc21053e545187ad0764bb3c7b6",
+          "triangles": 4168,
+          "vertices": 5276,
+          "size_bytes": 138172,
+          "sha256": "574ba677f354afc25afccfdc96ca63df2340ab7a8fec3710480b5d3f3adfb532",
           "draco_compressed": true
         }
       }
     },
     {
       "id": "bj_courtyard_snow_tree",
-      "name": "共生院落中央覆雪景观树",
+      "name": "A100 院落高挑枝干分明覆雪冬树",
       "category": "landmark",
-      "prompt": "Abstracted 3D architecture from BV1tqCMzwE81: 共生院落中央覆雪景观树",
-      "description": "Colab Tesla T4 Hunyuan3D-2mini 生成写实 3D 主体（源自 B 站 BV1tqCMzwE81）：共生院落中央覆雪景观树",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1tqCMzwE81: A100 院落高挑枝干分明覆雪冬树",
+      "description": "Colab A100 Hunyuan3D-2 UV 贴图写实主体（源自 B 站 BV1tqCMzwE81）：A100 院落高挑枝干分明覆雪冬树",
       "support_surface": "floor",
       "transform": {
         "position": {
-          "x": 0.85,
+          "x": 0.28,
           "y": 0.12,
-          "z": 0.12
+          "z": 0.2863
         },
         "rotation_deg": {
           "x": 0.0,
@@ -425,9 +425,9 @@
         }
       },
       "bbox": {
-        "width": 1.65,
-        "height": 2.95,
-        "depth": 1.55
+        "width": 2.05,
+        "height": 3.55,
+        "depth": 1.85
       },
       "tags": [
         "雪树",
@@ -439,27 +439,27 @@
           "tier": "high",
           "url": "scenes/real_bj_hutong/bj_courtyard_snow_tree_high.glb",
           "triangles": 24000,
-          "vertices": 12015,
-          "size_bytes": 138488,
-          "sha256": "3043a37154de60b58efaac44c7f11b5613d4b90d025d1bfd5db2ab6f76496173",
+          "vertices": 39087,
+          "size_bytes": 226768,
+          "sha256": "4cc6d5e981a4bc7e866cc8664d4f4c5d20874a5d4a85513006cd3ce3762efcae",
           "draco_compressed": true
         },
         "mid": {
           "tier": "mid",
           "url": "scenes/real_bj_hutong/bj_courtyard_snow_tree_mid.glb",
-          "triangles": 11298,
-          "vertices": 5544,
-          "size_bytes": 69988,
-          "sha256": "7a81fbef63fc6b3b0fc91142bed538432b645e1eaf279fd22ab16f8484bf7430",
+          "triangles": 10080,
+          "vertices": 21178,
+          "size_bytes": 111292,
+          "sha256": "348548153a9dccdff434d2cc2d23e6fd45dbc85a7b615bfbb8da72b64c3b7fc5",
           "draco_compressed": true
         },
         "low": {
           "tier": "low",
           "url": "scenes/real_bj_hutong/bj_courtyard_snow_tree_low.glb",
-          "triangles": 3778,
-          "vertices": 1795,
-          "size_bytes": 31496,
-          "sha256": "3d425ff580411481002c1d72d14a7fb56207e7759d682efcd05c9d56a9a3a03e",
+          "triangles": 8838,
+          "vertices": 19560,
+          "size_bytes": 94860,
+          "sha256": "7bb0fdbd945376a842093bee59e5f7d07fbf0ffe5cba8abf620f57bfa037680a",
           "draco_compressed": true
         }
       }
@@ -468,14 +468,14 @@
       "id": "bj_directory_board",
       "name": "姚江胡同共生街区海报导览展板",
       "category": "signage",
-      "prompt": "Abstracted 3D architecture from BV1tqCMzwE81: 姚江胡同共生街区海报导览展板",
-      "description": "Colab Qwen2.5-VL 空间蓝图抽象重构的洁净 3A PBR 建筑体块（源自 B 站 BV1tqCMzwE81）：姚江胡同共生街区海报导览展板",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1tqCMzwE81: 姚江胡同共生街区海报导览展板",
+      "description": "Colab Qwen2.5-VL 空间蓝图重构精细 3A PBR 建筑与微缩内景（源自 B 站 BV1tqCMzwE81）：姚江胡同共生街区海报导览展板",
       "support_surface": "floor",
       "transform": {
         "position": {
-          "x": -1.25,
+          "x": -2.5204,
           "y": 0.12,
-          "z": 1.65
+          "z": 2.05
         },
         "rotation_deg": {
           "x": 0.0,
@@ -503,43 +503,43 @@
           "tier": "high",
           "url": "scenes/real_bj_hutong/bj_directory_board_high.glb",
           "triangles": 38,
-          "vertices": 28,
-          "size_bytes": 13044,
-          "sha256": "02542bb47b25c18551d861cee60e65035fdb79e6fa269c398b6073f8f555450b",
+          "vertices": 76,
+          "size_bytes": 87136,
+          "sha256": "e2b340913f9e87f794a454a11764906cda7bb4c66ede647065cb46fc6066bfbc",
           "draco_compressed": true
         },
         "mid": {
           "tier": "mid",
           "url": "scenes/real_bj_hutong/bj_directory_board_mid.glb",
           "triangles": 38,
-          "vertices": 28,
-          "size_bytes": 11324,
-          "sha256": "2f95cbff7cb310f4488c0d844ae4236876d919e11b29b00356e75219b51368dd",
+          "vertices": 76,
+          "size_bytes": 48152,
+          "sha256": "faebda096a3ff80fb66c91867ab057a96b54833474bff492416592b15b50d8fa",
           "draco_compressed": true
         },
         "low": {
           "tier": "low",
           "url": "scenes/real_bj_hutong/bj_directory_board_low.glb",
           "triangles": 38,
-          "vertices": 28,
-          "size_bytes": 7028,
-          "sha256": "53a96ccf5dc19a635b9b566dc9fdb6657b55d9b0df15dcac54f09cc4bde800cb",
+          "vertices": 76,
+          "size_bytes": 10964,
+          "sha256": "27baca9c54564ea470450412f41c9b8b82ea161070668e0828ebd6d47f3325b9",
           "draco_compressed": true
         }
       }
     },
     {
       "id": "bj_iron_bistro_1",
-      "name": "院落铁艺户外咖啡桌椅 #1",
+      "name": "院落铁艺户外咖啡桌椅与瓷杯 #1",
       "category": "seating",
-      "prompt": "Abstracted 3D architecture from BV1tqCMzwE81: 院落铁艺户外咖啡桌椅 #1",
-      "description": "Colab Qwen2.5-VL 空间蓝图抽象重构的洁净 3A PBR 建筑体块（源自 B 站 BV1tqCMzwE81）：院落铁艺户外咖啡桌椅 #1",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1tqCMzwE81: 院落铁艺户外咖啡桌椅与瓷杯 #1",
+      "description": "Colab Qwen2.5-VL 空间蓝图重构精细 3A PBR 建筑与微缩内景（源自 B 站 BV1tqCMzwE81）：院落铁艺户外咖啡桌椅与瓷杯 #1",
       "support_surface": "floor",
       "transform": {
         "position": {
           "x": 2.55,
           "y": 0.12,
-          "z": 0.2948
+          "z": 0.3648
         },
         "rotation_deg": {
           "x": 0.0,
@@ -554,7 +554,7 @@
       },
       "bbox": {
         "width": 1.38,
-        "height": 0.78,
+        "height": 0.85,
         "depth": 0.74
       },
       "tags": [
@@ -566,44 +566,44 @@
         "high": {
           "tier": "high",
           "url": "scenes/real_bj_hutong/bj_iron_bistro_1_high.glb",
-          "triangles": 712,
-          "vertices": 376,
-          "size_bytes": 8648,
-          "sha256": "a02bfeb71bb32941f8d0814bc1493184cad4f45c2e196c003e1c20b5113be786",
+          "triangles": 808,
+          "vertices": 430,
+          "size_bytes": 10856,
+          "sha256": "795ce568f09816d20a63acab9680b11d66572773793609d8fe20c29e65e66438",
           "draco_compressed": true
         },
         "mid": {
           "tier": "mid",
           "url": "scenes/real_bj_hutong/bj_iron_bistro_1_mid.glb",
-          "triangles": 576,
-          "vertices": 308,
-          "size_bytes": 9048,
-          "sha256": "c691a4b826d07b6649f4c650470093b703023e95af9086733ca62d56863ebe04",
+          "triangles": 664,
+          "vertices": 358,
+          "size_bytes": 11312,
+          "sha256": "c0f06e0edafb7957ceea9300f41c66e4a26c328a4ab41893996a92c0302aee27",
           "draco_compressed": true
         },
         "low": {
           "tier": "low",
           "url": "scenes/real_bj_hutong/bj_iron_bistro_1_low.glb",
-          "triangles": 306,
-          "vertices": 173,
-          "size_bytes": 8304,
-          "sha256": "d50b622f633e96b630e9b652dd5704ba8b1b165355386378d06c3e328132450a",
+          "triangles": 456,
+          "vertices": 254,
+          "size_bytes": 10692,
+          "sha256": "329f2168ba33cabfada2387013861af223f730614542d72fb211efbd89f70164",
           "draco_compressed": true
         }
       }
     },
     {
       "id": "bj_iron_bistro_2",
-      "name": "院落铁艺户外咖啡桌椅 #2",
+      "name": "院落铁艺户外咖啡桌椅与瓷杯 #2",
       "category": "seating",
-      "prompt": "Abstracted 3D architecture from BV1tqCMzwE81: 院落铁艺户外咖啡桌椅 #2",
-      "description": "Colab Qwen2.5-VL 空间蓝图抽象重构的洁净 3A PBR 建筑体块（源自 B 站 BV1tqCMzwE81）：院落铁艺户外咖啡桌椅 #2",
+      "prompt": "Abstracted 3A PBR 3D architecture from BV1tqCMzwE81: 院落铁艺户外咖啡桌椅与瓷杯 #2",
+      "description": "Colab Qwen2.5-VL 空间蓝图重构精细 3A PBR 建筑与微缩内景（源自 B 站 BV1tqCMzwE81）：院落铁艺户外咖啡桌椅与瓷杯 #2",
       "support_surface": "floor",
       "transform": {
         "position": {
-          "x": 3.85,
+          "x": 3.92,
           "y": 0.12,
-          "z": 1.4052
+          "z": 1.4752
         },
         "rotation_deg": {
           "x": 0.0,
@@ -618,7 +618,7 @@
       },
       "bbox": {
         "width": 1.38,
-        "height": 0.78,
+        "height": 0.85,
         "depth": 0.74
       },
       "tags": [
@@ -630,43 +630,43 @@
         "high": {
           "tier": "high",
           "url": "scenes/real_bj_hutong/bj_iron_bistro_2_high.glb",
-          "triangles": 712,
-          "vertices": 376,
-          "size_bytes": 8648,
-          "sha256": "a02bfeb71bb32941f8d0814bc1493184cad4f45c2e196c003e1c20b5113be786",
+          "triangles": 808,
+          "vertices": 430,
+          "size_bytes": 10856,
+          "sha256": "795ce568f09816d20a63acab9680b11d66572773793609d8fe20c29e65e66438",
           "draco_compressed": true
         },
         "mid": {
           "tier": "mid",
           "url": "scenes/real_bj_hutong/bj_iron_bistro_2_mid.glb",
-          "triangles": 576,
-          "vertices": 308,
-          "size_bytes": 9048,
-          "sha256": "c691a4b826d07b6649f4c650470093b703023e95af9086733ca62d56863ebe04",
+          "triangles": 664,
+          "vertices": 358,
+          "size_bytes": 11312,
+          "sha256": "c0f06e0edafb7957ceea9300f41c66e4a26c328a4ab41893996a92c0302aee27",
           "draco_compressed": true
         },
         "low": {
           "tier": "low",
           "url": "scenes/real_bj_hutong/bj_iron_bistro_2_low.glb",
-          "triangles": 306,
-          "vertices": 173,
-          "size_bytes": 8304,
-          "sha256": "d50b622f633e96b630e9b652dd5704ba8b1b165355386378d06c3e328132450a",
+          "triangles": 456,
+          "vertices": 254,
+          "size_bytes": 10692,
+          "sha256": "329f2168ba33cabfada2387013861af223f730614542d72fb211efbd89f70164",
           "draco_compressed": true
         }
       }
     }
   ],
   "benchmark": {
-    "high_total_triangles": 74502,
-    "mid_total_triangles": 33474,
-    "low_total_triangles": 12702,
-    "high_total_bytes": 597660,
-    "mid_total_bytes": 288420,
-    "low_total_bytes": 151808,
-    "mid_size_reduction_pct": 51.7,
-    "low_size_reduction_pct": 74.6,
-    "collisions_before_solver": 2,
+    "high_total_triangles": 145426,
+    "mid_total_triangles": 64790,
+    "low_total_triangles": 33022,
+    "high_total_bytes": 2361232,
+    "mid_total_bytes": 1222372,
+    "low_total_bytes": 629688,
+    "mid_size_reduction_pct": 48.2,
+    "low_size_reduction_pct": 73.3,
+    "collisions_before_solver": 4,
     "collisions_after_solver": 0
   },
   "store_meta": {
@@ -691,7 +691,7 @@
         "id": "bj_wp_1",
         "step_index": 1,
         "label": "琉璃厂青石狮路口",
-        "instruction": "沿湿滑青石板胡同直行，认准左侧两尊覆雪青石狮与朱红二层木回廊",
+        "instruction": "沿湿滑青石板胡同直行，认准左侧覆雪青石狮与朱红筒瓦木回廊",
         "position": {
           "x": -3.3,
           "y": 0.14,
@@ -699,7 +699,7 @@
         },
         "look_at": {
           "x": -2.2,
-          "y": 1.8,
+          "y": 2.0,
           "z": -1.2
         },
         "distance_from_start_m": 0.0,
@@ -709,7 +709,7 @@
         "id": "bj_wp_2",
         "step_index": 2,
         "label": "共生街区导览墙",
-        "instruction": "前行 7 米经胡同海报导览墙，前方即「姚江胡同共生街区」青砖院门",
+        "instruction": "前行 7 米经胡同海报导览墙，前方即「姚江胡同共生街区」砖雕院门",
         "position": {
           "x": -1.1,
           "y": 0.14,
@@ -727,7 +727,7 @@
         "id": "bj_wp_3",
         "step_index": 3,
         "label": "穿入姚江共生院门",
-        "instruction": "穿过灰瓦覆雪青砖门楣进入安静院落，避开院中覆雪景树",
+        "instruction": "穿过灰瓦覆雪青砖拱门进入安静院落，绕过院中覆雪冬树",
         "position": {
           "x": 0.92,
           "y": 0.14,
@@ -763,7 +763,7 @@
         "id": "bj_wp_5",
         "step_index": 5,
         "label": "姚江咖啡木廊取餐窗",
-        "instruction": "到达深木格栅落地玻璃吧台外窗，在胡桃木取餐台取单",
+        "instruction": "到达深木格栅落地玻璃吧台外窗，可见室内双头意式机直接取单",
         "position": {
           "x": 2.75,
           "y": 0.14,
@@ -785,7 +785,7 @@
       "area_name": "琉璃厂青石狮与朱红回廊地标",
       "status": "verified",
       "score": 98,
-      "summary": "Colab Qwen2.5-VL 精准提取胡同非标准门牌视觉地标，解决胡同深处定位飘移",
+      "summary": "Colab Qwen2.5-VL + A100 提取朱红回廊筒瓦坡顶、宫灯与青石狮视觉地标",
       "target_object_id": "bj_crimson_colonnade",
       "position": {
         "x": -2.15,
@@ -801,29 +801,29 @@
     },
     {
       "id": "bj_audit_2",
-      "area_name": "姚江胡同共生街区院门引导",
+      "area_name": "姚江胡同共生街区拱门引导",
       "status": "verified",
       "score": 98,
-      "summary": "青砖院门与室外导览牌清晰标识隐藏院落入口，骑手一次找准",
+      "summary": "青砖灰瓦拱门与室外导览牌清晰标识隐藏院落入口，骑手一次找准",
       "target_object_id": "bj_hutong_archway",
       "position": {
-        "x": 0.92,
-        "y": 2.85,
-        "z": 1.75
+        "x": 0.55,
+        "y": 3.65,
+        "z": 1.95
       },
       "camera_position": {
-        "x": 0.8,
+        "x": 0.55,
         "y": 2.1,
-        "z": 4.2
+        "z": 4.4
       },
       "inspected_at": "2026-12-08"
     },
     {
       "id": "bj_audit_3",
-      "area_name": "落地玻璃咖啡明档操作吧台",
+      "area_name": "落地玻璃咖啡明档意式机台",
       "status": "verified",
-      "score": 97,
-      "summary": "全透明深木格栅玻璃墙清晰展现意式机与手冲操作区，台面整洁",
+      "score": 98,
+      "summary": "全透明深木格栅玻璃墙清晰展现 A100 商用双头意式机与咖啡吧台",
       "target_object_id": "bj_cafe_timber_facade",
       "position": {
         "x": 2.75,
@@ -864,8 +864,10 @@
   "auto_shots_detected": 3,
   "faces_blurred_total": 10,
   "colab_heroes_used": [
+    "bj_crimson_colonnade<-hero_bj_red_lantern.glb",
     "bj_stone_lion_l<-hero_bj_stone_lion.glb",
     "bj_stone_lion_r<-hero_bj_stone_lion.glb",
+    "bj_cafe_timber_facade<-hero_bj_espresso_machine.glb",
     "bj_courtyard_snow_tree<-hero_bj_snow_tree.glb"
   ],
   "source_keyframes": [
@@ -875,16 +877,16 @@
       "image_url": "scenes/real_bj_hutong/station_2_rgb.jpg",
       "target_object_id": "bj_crimson_colonnade",
       "camera_position": {
-        "x": -4.4,
-        "y": 2.4,
-        "z": 4.4
+        "x": -4.6,
+        "y": 2.6,
+        "z": 4.6
       },
       "camera_target": {
-        "x": -1.8,
-        "y": 1.8,
+        "x": -2.1,
+        "y": 2.2,
         "z": -1.4
       },
-      "vlm_note": "Qwen2.5-VL 提取：覆雪青石胡同、朱红二层木回廊、青石狮雕塑与红灯笼"
+      "vlm_note": "Qwen2.5-VL + A100：筒瓦吻兽坡顶朱红木回廊、雕花柱础栏杆、A100 宫灯与青石狮"
     },
     {
       "id": "ref_2",
@@ -892,16 +894,16 @@
       "image_url": "scenes/real_bj_hutong/station_1_rgb.jpg",
       "target_object_id": "bj_hutong_archway",
       "camera_position": {
-        "x": 0.4,
-        "y": 2.2,
-        "z": 4.2
+        "x": -0.35,
+        "y": 2.35,
+        "z": 4.55
       },
       "camera_target": {
-        "x": 0.6,
-        "y": 1.5,
-        "z": -0.6
+        "x": 0.05,
+        "y": 1.6,
+        "z": 0.1
       },
-      "vlm_note": "Qwen2.5-VL 提取：青砖灰瓦雕花门楣、街区海报导览墙与院落雪树"
+      "vlm_note": "Qwen2.5-VL + A100：灰瓦砖雕拱形院门、海报导览展板与高挑枝干覆雪冬树"
     },
     {
       "id": "ref_3",
@@ -909,16 +911,16 @@
       "image_url": "scenes/real_bj_hutong/station_3_rgb.jpg",
       "target_object_id": "bj_cafe_timber_facade",
       "camera_position": {
-        "x": 3.4,
-        "y": 1.9,
-        "z": 3.6
+        "x": 3.35,
+        "y": 1.78,
+        "z": 1.48
       },
       "camera_target": {
-        "x": 2.6,
-        "y": 1.4,
-        "z": -1.5
+        "x": 3.0,
+        "y": 1.38,
+        "z": -1.85
       },
-      "vlm_note": "Qwen2.5-VL 提取：深木格栅落地玻璃咖啡馆、外摆铁艺桌椅与温暖吧台取餐窗"
+      "vlm_note": "Colab A100 Hunyuan3D-2 UV：透视落地窗内见暖光实木吧台、意式双头咖啡机与咖啡豆架"
     }
   ]
 }
