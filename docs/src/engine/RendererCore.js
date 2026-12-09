@@ -12,6 +12,7 @@ import { CameraSequencer } from './CameraSequencer.js';
 import { LruBufferCache } from './LruCache.js';
 import { MaterialEnhancer } from './MaterialEnhancer.js';
 import { StoreOverlayEngine } from './StoreOverlayEngine.js';
+import { AmbientEffectsEngine } from './AmbientEffectsEngine.js';
 
 /**
  * SpatialForge 3A WebGL2 PBR Renderer Core
@@ -63,9 +64,9 @@ export class RendererCore {
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.bloomPass = new UnrealBloomPass(
       new THREE.Vector2(window.innerWidth, window.innerHeight),
-      0.12, // restrained photorealistic specular bloom
-      0.42,
-      1.06, // high threshold so only real HDR glints softly bloom
+      0.14, // soft cinema bloom for warm lanterns, lightboxes & B1 signage glow
+      0.46,
+      0.94, // subtle controlled threshold so crisp white signage never blows out
     );
     this.composer.addPass(this.bloomPass);
     this.composer.addPass(new OutputPass());
@@ -74,6 +75,8 @@ export class RendererCore {
     this.architecture = new SceneArchitecture(this.scene);
     this.sequencer = new CameraSequencer(this.camera, this.controls);
     this.materialEnhancer = new MaterialEnhancer();
+    this.ambientEffects = new AmbientEffectsEngine(this.scene);
+    this.activeManifest = null;
     this.storeOverlay = new StoreOverlayEngine(
       this.scene,
       this.camera,
@@ -157,7 +160,10 @@ export class RendererCore {
     await this.envRig.applyPreset(presetName, isLightTheme);
     if (this.dioramaFloor?.visible) {
       this.scene.background = new THREE.Color(isLightTheme ? 0xeef1f5 : 0x0d0f13);
-      this.scene.fog = new THREE.FogExp2(isLightTheme ? 0xeef1f5 : 0x0d0f13, 0.024);
+      this.scene.fog = new THREE.FogExp2(isLightTheme ? 0xeef1f5 : 0x0d0f13, 0.022);
+      if (this.activeManifest) {
+        this.ambientEffects.configureForManifest(this.activeManifest, isLightTheme);
+      }
     }
     if (this.highlightBox) {
       this.highlightBox.material.color.setHex(isLightTheme ? 0x18181b : 0xf4f4f5);
@@ -241,10 +247,12 @@ export class RendererCore {
   }
 
   async loadSceneManifest(manifest, lodTier, resolveUrlFn) {
+    this.activeManifest = manifest;
     const isOutdoorArch = manifest.scene_type === 'real_video_architecture';
     this.architecture.setVisible(!isOutdoorArch);
     this.dioramaFloor.visible = isOutdoorArch;
     this.portalGrid.visible = isOutdoorArch;
+    this.envRig.setOutdoorMode(isOutdoorArch);
     if (isOutdoorArch) {
       const gm = this.portalGrid.material;
       const gColor = this.isLightTheme ? 0xcfd5df : 0x252a34;
@@ -259,9 +267,9 @@ export class RendererCore {
         gm.opacity = this.isLightTheme ? 0.55 : 0.42;
         gm.transparent = true;
       }
-      // Hero elevated architectural diorama overview camera framing full 10m building cleanly between sidebars
+      // Hero 3/4 architectural diorama overview camera showing gables, side walls & interior depth
       this.controls.maxDistance = 26.0;
-      this.defaultCamPos.set(0.35, 7.6, 17.2);
+      this.defaultCamPos.set(3.85, 6.75, 16.45);
       this.defaultTarget.set(0.0, 1.55, -0.35);
     } else {
       this.controls.maxDistance = 9.5;
@@ -273,8 +281,9 @@ export class RendererCore {
     this.controls.maxAzimuthAngle = Infinity;
     this.controls.minPolarAngle = 0.14;
     this.controls.maxPolarAngle = Math.PI / 2 - 0.03;
-    this.bloomPass.strength = isOutdoorArch ? 0.08 : 0.12;
+    this.bloomPass.strength = isOutdoorArch ? (this.isLightTheme ? 0.06 : 0.14) : 0.12;
     await this.applyEnvironment(manifest.lighting, this.isLightTheme);
+    this.ambientEffects.configureForManifest(manifest, this.isLightTheme);
     const t0 = performance.now();
     this.clearScene();
 
@@ -306,26 +315,39 @@ export class RendererCore {
         );
         root.scale.set(scale.x, scale.y, scale.z);
 
-        // Preserve exact baked signage textures & Colab Hunyuan3D-2 vertex colors on architectural buildings
+        // Preserve exact baked signage textures & Colab Hunyuan3D-2 UV textures/PBR maps on architectural buildings
         if (!isOutdoorArch) {
           this.materialEnhancer.enhanceFurnitureNode(root, obj, manifest.lighting);
         }
 
         root.traverse((n) => {
           if (n.isMesh) {
-            n.castShadow = true;
+            const isGlass = Boolean(n.material?.transparent && n.material?.opacity < 0.92);
+            n.castShadow = !isGlass;
             n.receiveShadow = true;
             n.userData.objectId = obj.id;
             if (n.material) {
               n.material.wireframe = this.wireframe;
+              if (isGlass) {
+                n.material.depthWrite = false;
+                n.material.opacity = Math.min(n.material.opacity, 0.06);
+                n.material.roughness = Math.max(n.material.roughness ?? 0.06, 0.06);
+                n.material.envMapIntensity = 0.14;
+              }
               if (n.geometry?.attributes?.color) {
                 n.material.vertexColors = true;
               }
               if (n.material.map) {
                 n.material.map.anisotropy = 8;
               }
-              if ('envMapIntensity' in n.material && !n.material.envMapIntensity) {
-                n.material.envMapIntensity = isOutdoorArch ? 0.92 : 1.15;
+              if (n.material.normalMap) {
+                n.material.normalMap.anisotropy = 8;
+              }
+              if (n.material.roughnessMap) {
+                n.material.roughnessMap.anisotropy = 8;
+              }
+              if ('envMapIntensity' in n.material && !isGlass && !n.material.envMapIntensity) {
+                n.material.envMapIntensity = isOutdoorArch ? 1.02 : 1.15;
               }
             }
           }
@@ -544,6 +566,7 @@ export class RendererCore {
       }
 
       this.sequencer.update(now);
+      this.ambientEffects.update(now);
       this.controls.update();
       this.storeOverlay.updateScreenProjections();
       this.composer.render();

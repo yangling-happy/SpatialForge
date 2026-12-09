@@ -92,20 +92,24 @@ export class EnvironmentRig {
 
     this.hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x1e1e22, 0.32);
 
-    this.keyLight = new THREE.SpotLight(0xfff4e4, 26, 18, Math.PI * 0.30, 0.72, 1.5);
+    this.keyLight = new THREE.SpotLight(0xfff4e4, 26, 28, Math.PI * 0.34, 0.72, 1.45);
     this.keyLight.position.set(2.8, 4.4, 3.0);
     this.keyLight.castShadow = true;
     this.keyLight.shadow.mapSize.set(2048, 2048);
-    this.keyLight.shadow.bias = -0.00035;
-    this.keyLight.shadow.normalBias = 0.022;
+    this.keyLight.shadow.camera.near = 0.5;
+    this.keyLight.shadow.camera.far = 34;
+    this.keyLight.shadow.bias = -0.0003;
+    this.keyLight.shadow.normalBias = 0.02;
     this.keyLight.target.position.set(0, 0.75, -0.1);
 
     this.fillLight = new THREE.DirectionalLight(0xdbeafe, 0.65);
     this.fillLight.position.set(-3.8, 2.6, 2.2);
 
-    this.rimLight = new THREE.SpotLight(0xfde68a, 8.5, 14, Math.PI * 0.36, 0.85, 1.4);
+    this.rimLight = new THREE.SpotLight(0xfde68a, 8.5, 24, Math.PI * 0.4, 0.85, 1.35);
     this.rimLight.position.set(-2.6, 2.9, -2.5);
     this.rimLight.target.position.set(0, 0.85, -0.1);
+
+    this.outdoorMode = false;
 
     this.scene.add(
       this.hemiLight,
@@ -134,6 +138,10 @@ export class EnvironmentRig {
     });
   }
 
+  setOutdoorMode(isOutdoor) {
+    this.outdoorMode = Boolean(isOutdoor);
+  }
+
   async applyPreset(presetName, isLightTheme = this.isLightTheme) {
     const key = LIGHTING_PRESETS[presetName] ? presetName : 'studio';
     const cfg = LIGHTING_PRESETS[key];
@@ -145,20 +153,37 @@ export class EnvironmentRig {
     this.scene.fog = new THREE.FogExp2(bgHex, isLightTheme ? cfg.fogDensity * 0.6 : cfg.fogDensity);
 
     this.keyLight.color.setHex(cfg.keyColor);
-    this.keyLight.intensity = isLightTheme ? cfg.keyIntensity * 0.92 : cfg.keyIntensity;
-    this.keyLight.position.set(...cfg.keyPos);
+    if (this.outdoorMode) {
+      this.keyLight.distance = 42;
+      this.keyLight.angle = Math.PI * 0.36;
+      this.keyLight.decay = 1.15;
+      this.keyLight.intensity = (isLightTheme ? cfg.keyIntensity * 0.95 : cfg.keyIntensity * 1.05) * 1.55;
+      this.keyLight.position.set(cfg.keyPos[0] * 1.9, cfg.keyPos[1] * 2.1, cfg.keyPos[2] * 2.4);
+      this.keyLight.target.position.set(0, 1.25, -0.4);
+      this.rimLight.distance = 34;
+      this.rimLight.position.set(-5.8, 5.2, -5.0);
+    } else {
+      this.keyLight.distance = 18;
+      this.keyLight.angle = Math.PI * 0.3;
+      this.keyLight.decay = 1.5;
+      this.keyLight.intensity = isLightTheme ? cfg.keyIntensity * 0.92 : cfg.keyIntensity;
+      this.keyLight.position.set(...cfg.keyPos);
+      this.keyLight.target.position.set(0, 0.75, -0.1);
+      this.rimLight.distance = 14;
+      this.rimLight.position.set(-2.6, 2.9, -2.5);
+    }
 
     this.fillLight.color.setHex(cfg.fillColor);
-    this.fillLight.intensity = isLightTheme ? 0.95 : 0.58;
+    this.fillLight.intensity = isLightTheme ? 0.95 : this.outdoorMode ? 0.82 : 0.58;
 
     this.rimLight.color.setHex(cfg.rimColor);
-    this.rimLight.intensity = isLightTheme ? cfg.rimIntensity * 0.65 : cfg.rimIntensity;
+    this.rimLight.intensity = isLightTheme ? cfg.rimIntensity * 0.65 : cfg.rimIntensity * (this.outdoorMode ? 1.4 : 1.0);
 
-    this.hemiLight.intensity = isLightTheme ? 0.52 : 0.16;
-    this.renderer.toneMappingExposure = isLightTheme ? cfg.exposure * 1.04 : cfg.exposure * 1.02;
+    this.hemiLight.intensity = isLightTheme ? 0.58 : this.outdoorMode ? 0.28 : 0.16;
+    this.renderer.toneMappingExposure = isLightTheme ? cfg.exposure * 1.03 : cfg.exposure * 1.04;
 
     if (this.bloomPass) {
-      this.bloomPass.strength = isLightTheme ? cfg.bloomStrength * 0.45 : cfg.bloomStrength;
+      this.bloomPass.strength = isLightTheme ? cfg.bloomStrength * 0.45 : this.outdoorMode ? 0.14 : cfg.bloomStrength;
     }
 
     try {

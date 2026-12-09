@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SpatialForge — 3D Offline Store Map Engine</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2'%3E%3Crect width='24' height='24' rx='6' fill='%230d0f13'/%3E%3Cpolygon points='12 4 19 8 19 16 12 20 5 16 5 8'/%3E%3Cpolyline points='5 8 12 12 19 8'/%3E%3Cline x1='12' y1='12' x2='12' y2='20'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
   <script type="importmap">
     {
@@ -31,7 +32,7 @@
       </svg>
       <div>
         <h1>SpatialForge</h1>
-        <p class="subtitle">Video → 3D Store Map · Rider &amp; Open Kitchen</p>
+        <p class="subtitle">Video → 3D Store Map</p>
       </div>
     </div>
 
@@ -45,6 +46,7 @@
 
     <div class="topbar-actions">
       <span id="worker-badge" class="status-pill status-offline"><span class="dot"></span>Edge Local</span>
+      <button id="btn-pins-toggle" class="btn btn-ghost active" title="切换纯净建筑视野 / 3D 动线标注">纯净建筑</button>
       <button id="btn-worker-modal" class="btn btn-ghost" title="Smartphone Video Capture &amp; Colab A100">Capture</button>
       <button id="btn-theme-toggle" class="btn btn-ghost" title="Toggle Dark / Light Gallery">Light</button>
       <button id="btn-hud-toggle" class="btn btn-ghost" title="Hide HUD (H)">Cinema</button>
@@ -137,8 +139,8 @@
     <div class="control-group">
       <label>Bandwidth &amp; Geometry Tier</label>
       <div class="segmented" id="lod-buttons">
-        <button data-lod="high" class="seg-btn">High</button>
-        <button data-lod="mid" class="seg-btn active">Mid</button>
+        <button data-lod="high" class="seg-btn active">High</button>
+        <button data-lod="mid" class="seg-btn">Mid</button>
         <button data-lod="low" class="seg-btn">Low</button>
       </div>
       <p id="lod-policy-note" class="muted tiny"></p>
@@ -264,6 +266,6 @@
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=arch3"></script>
+  <script type="module" src="./src/main.js?v=arch4"></script>
 </body>
 </html>

@@ -157,17 +157,19 @@ export class StoreOverlayEngine {
       });
     }
 
-    // 2. Build 3D Pin Stems & Projected Minimalist HTML Pills
+    // 2. Build 3D Pin Stems & Zero-Occlusion Compact Anchor Badges (expand smoothly on hover/active)
     if (persona === 'rider' && route?.waypoints?.length) {
       route.waypoints.forEach((wp, idx) => {
         const isLast = idx === route.waypoints.length - 1;
-        const stemHeight = isLast ? 0.62 : 0.42;
+        const stemHeight = isLast ? 0.54 : 0.36;
         this._addStem(wp.position.x, 0.03, wp.position.z, stemHeight, isLast ? accentColor : routeColor, false);
 
+        const cleanLabel = wp.label.replace(/^[①-⑩]\s*/, '');
         const el = document.createElement('button');
         el.type = 'button';
-        el.className = `spatial-pin ${isLast ? 'pin-destination' : ''}`;
-        el.innerHTML = `<span class="pin-badge">${wp.step_index}</span><span class="pin-text">${wp.label.replace(/^[①-⑩]\s*/, '')}</span>`;
+        el.title = cleanLabel;
+        el.className = `spatial-pin pin-compact ${isLast ? 'pin-destination' : ''}`;
+        el.innerHTML = `<span class="pin-badge">${wp.step_index}</span><span class="pin-text">${cleanLabel}</span>`;
         el.onclick = (e) => {
           e.stopPropagation();
           if (onPinClick) onPinClick('waypoint', wp);
@@ -183,15 +185,16 @@ export class StoreOverlayEngine {
         });
       });
     } else if (persona === 'consumer' && Array.isArray(manifest.kitchen_audit)) {
-      manifest.kitchen_audit.forEach((item) => {
+      manifest.kitchen_audit.forEach((item, idx) => {
         const baseY = Math.max(0.1, item.position.y - 0.16);
-        const stemHeight = 0.28;
+        const stemHeight = 0.24;
         this._addStem(item.position.x, baseY, item.position.z, stemHeight, accentColor, true);
 
         const el = document.createElement('button');
         el.type = 'button';
-        el.className = 'spatial-pin pin-audit';
-        el.innerHTML = `<span class="pin-dot"></span><span class="pin-text">${item.area_name}</span><span class="pin-score">${item.score}</span>`;
+        el.title = `${item.area_name} · ${item.score}/100`;
+        el.className = 'spatial-pin pin-audit pin-compact';
+        el.innerHTML = `<span class="pin-dot"></span><span class="pin-audit-idx">A${idx + 1}</span><span class="pin-text">${item.area_name}</span><span class="pin-score">${item.score}</span>`;
         el.onclick = (e) => {
           e.stopPropagation();
           if (onPinClick) onPinClick('audit', item);

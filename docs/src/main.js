@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { RendererCore } from './engine/RendererCore.js?v=arch3';
+import { RendererCore } from './engine/RendererCore.js?v=arch4';
 import { resolveSpatialFocus } from './engine/SpatialFocus.js';
 import { ThemeManager } from './ui/ThemeManager.js';
 
@@ -12,6 +12,7 @@ const state = {
   activePortalIndex: 0,
   activePersona: 'rider', // 'rider' | 'consumer'
   activeLod: 'high',
+  pinsVisible: true,
   selectedObjectId: null,
   activeWaypointStep: null,
   activeAuditId: null,
@@ -494,6 +495,7 @@ async function renderManifest(manifest, lodTier = state.activeLod) {
   renderAuditList(manifest);
   renderSourceKeyframes(manifest);
   engine.setStoreOverlays(manifest, state.activePersona, handlePinClick);
+  engine.setOverlaysVisible(state.pinsVisible);
 }
 
 async function loadSceneById(sceneId) {
@@ -515,9 +517,12 @@ async function loadSceneById(sceneId) {
   if (state.workerLive && state.workerUrl) {
     url = `${state.workerUrl.replace(/\/$/, '')}/api/v1/scenes/${sceneId}`;
   }
-  const resp = await fetch(`${url}${url.includes('?') ? '&' : '?'}v=arch3`);
+  const resp = await fetch(`${url}${url.includes('?') ? '&' : '?'}v=arch5`);
   const manifest = await resp.json();
-  const defaultLod = state.activePersona === 'rider' ? 'mid' : 'high';
+  const defaultLod =
+    manifest.scene_type === 'real_video_architecture'
+      ? (state.activeLod || 'high')
+      : (state.activePersona === 'rider' ? 'mid' : 'high');
   await renderManifest(manifest, defaultLod);
   if (!isRealPortalManifest(manifest)) {
     engine.resetCamera(520);
@@ -679,14 +684,25 @@ document.querySelectorAll('#lighting-buttons .seg-btn').forEach((btn) => {
 document.getElementById('btn-theme-toggle').onclick = () => themeManager.toggleTheme();
 document.getElementById('btn-theme-toggle').textContent = themeManager.isLight ? 'Dark' : 'Light';
 
+document.getElementById('btn-pins-toggle').onclick = () => {
+  state.pinsVisible = !state.pinsVisible;
+  engine.setOverlaysVisible(state.pinsVisible);
+  const btn = document.getElementById('btn-pins-toggle');
+  if (btn) {
+    btn.classList.toggle('active', state.pinsVisible);
+    btn.textContent = state.pinsVisible ? '纯净建筑' : '显示标注';
+  }
+  showToast(state.pinsVisible ? '3D 动线与核验锚点已开启' : '纯净 3D 建筑沙盘视野');
+};
+
 document.getElementById('btn-hud-toggle').onclick = () => {
   const hidden = themeManager.toggleHud();
-  engine.setOverlaysVisible(!hidden);
+  engine.setOverlaysVisible(!hidden && state.pinsVisible);
   document.getElementById('btn-hud-restore').classList.toggle('hidden', !hidden);
 };
 document.getElementById('btn-hud-restore').onclick = () => {
   themeManager.setHudHidden(false);
-  engine.setOverlaysVisible(true);
+  engine.setOverlaysVisible(state.pinsVisible);
   document.getElementById('btn-hud-restore').classList.add('hidden');
 };
 
@@ -841,9 +857,18 @@ window.__SPATIALFORGE__ = {
     document.getElementById('btn-theme-toggle').textContent = isLight ? 'Dark' : 'Light';
     if (state.activeManifest) engine.applyEnvironment(state.activeManifest.lighting, isLight);
   },
+  setPinsVisible: (visible) => {
+    state.pinsVisible = Boolean(visible);
+    engine.setOverlaysVisible(state.pinsVisible);
+    const btn = document.getElementById('btn-pins-toggle');
+    if (btn) {
+      btn.classList.toggle('active', state.pinsVisible);
+      btn.textContent = state.pinsVisible ? '纯净建筑' : '显示标注';
+    }
+  },
   setHudHidden: (hidden) => {
     themeManager.setHudHidden(hidden);
-    engine.setOverlaysVisible(!hidden);
+    engine.setOverlaysVisible(!hidden && state.pinsVisible);
     document.getElementById('btn-hud-restore').classList.toggle('hidden', !hidden);
   },
 };
