@@ -34,7 +34,7 @@
 ```markdown
 进地下 B1 商业街找一家藏在角落的小店，或者送外卖拐进城中村窄巷，手机地图的二维定位圆点大概率已经原地转圈。相比静态平面图，如果能用门店门口拍一段 30 秒的手机视频，直接生成一套 200 多 KB、在地下室弱网也能百毫秒打开的 3D 立体导览地图，问题就会简单得多。
 
-过去几周我断断续续把这套想法做成了一个 MIT 开源项目 SpatialForge（GitHub Pages 在线体验：https://yangling-happy.github.io/SpatialForge/）。文章不吹“一行模型颠覆世界”，如实聊聊我从最初生成一堆“诡异撕裂碎片”的失败版本，是怎么一步步重构出 0 穿模、三档 LOD、覆盖 Web / Android / iOS / Go 的全栈流水线。
+过去几周我断断续续把这套想法做成了一个 MIT 开源项目 SpatialForge（GitHub Pages 在线体验：https://yangling-happy.github.io/SpatialForge/ ）。文章不吹“一行模型颠覆世界”，如实聊聊我从最初生成一堆“诡异撕裂碎片”的失败版本，是怎么一步步重构出 0 穿模、三档 LOD、覆盖 Web / Android / iOS / Go 的全栈流水线。
 ```
 
 ### 文末开源导航与版权声明（必填）
