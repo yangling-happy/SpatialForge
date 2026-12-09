@@ -11,54 +11,142 @@ BENCH_DIR = REPO_ROOT / "benchmarks"
 
 
 def write_hero_banner() -> None:
-    svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 290" width="1200" height="290">
+    svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 210" width="1200" height="210">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#09090b"/>
-      <stop offset="100%" stop-color="#141417"/>
+      <stop offset="0%" stop-color="#090b10"/>
+      <stop offset="55%" stop-color="#0e121b"/>
+      <stop offset="100%" stop-color="#111622"/>
     </linearGradient>
-    <radialGradient id="softlight" cx="50%" cy="0%" r="75%">
-      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.07"/>
-      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    <radialGradient id="glow-cool" cx="78%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
+      <stop offset="55%" stop-color="#6366f1" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#090b10" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="glow-warm" cx="84%" cy="76%" r="30%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#090b10" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent-line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="55%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="roof-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#334155"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="wall-left" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e2534"/>
+      <stop offset="100%" stop-color="#121722"/>
+    </linearGradient>
+    <linearGradient id="wall-right" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#273145"/>
+      <stop offset="100%" stop-color="#171d2b"/>
+    </linearGradient>
+    <linearGradient id="warm-window" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fde68a" stop-opacity="0.92"/>
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="plinth-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1c2333"/>
+      <stop offset="100%" stop-color="#111622"/>
+    </linearGradient>
+    <linearGradient id="route-grad" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <pattern id="iso-dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#94a3b8" fill-opacity="0.14"/>
+    </pattern>
+    <mask id="dots-mask">
+      <rect width="1200" height="210" fill="url(#mask-grad)"/>
+    </mask>
+    <linearGradient id="mask-grad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.12"/>
+      <stop offset="55%" stop-color="#ffffff" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.85"/>
+    </linearGradient>
+    <clipPath id="card-clip">
+      <rect width="1200" height="210" rx="16"/>
+    </clipPath>
   </defs>
 
-  <rect width="1200" height="290" rx="16" fill="url(#bg)" stroke="#27272a" stroke-width="1.5"/>
-  <rect width="1200" height="290" rx="16" fill="url(#softlight)"/>
+  <g clip-path="url(#card-clip)">
+    <rect width="1200" height="210" fill="url(#bg)"/>
+    <rect width="1200" height="210" fill="url(#iso-dots)" mask="url(#dots-mask)"/>
+    <rect width="1200" height="210" fill="url(#glow-cool)"/>
+    <rect width="1200" height="210" fill="url(#glow-warm)"/>
 
-  <!-- Subtle architectural grid lines -->
-  <g stroke="#ffffff" stroke-opacity="0.04" stroke-width="1">
-    <line x1="0" y1="230" x2="1200" y2="230"/>
-    <line x1="200" y1="0" x2="200" y2="290"/>
-    <line x1="1000" y1="0" x2="1000" y2="290"/>
+    <!-- Minimal Brand Mark -->
+    <g transform="translate(76, 67)">
+      <polygon points="32,2 60,18 60,52 32,68 4,52 4,18" fill="#131926" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.4"/>
+      <polygon points="32,2 60,18 32,34 4,18" fill="#1e293b" fill-opacity="0.85"/>
+      <polygon points="32,34 60,18 60,52 32,68" fill="#0f172a" fill-opacity="0.9"/>
+      <polyline points="4,18 32,34 60,18" fill="none" stroke="#e2e8f0" stroke-width="1.6" stroke-linejoin="round"/>
+      <line x1="32" y1="34" x2="32" y2="68" stroke="#e2e8f0" stroke-width="1.6"/>
+      <circle cx="32" cy="34" r="3.2" fill="#34d399"/>
+    </g>
+
+    <!-- Clean Minimal Wordmark & Single-Line Subtitle -->
+    <text x="164" y="106" font-family="-apple-system, BlinkMacSystemFont, SF Pro Display, Inter, Segoe UI, sans-serif" font-size="48" font-weight="700" fill="#f8fafc" letter-spacing="-1.4">SpatialForge</text>
+    <rect x="166" y="119" width="132" height="2" rx="1" fill="url(#accent-line)"/>
+    <text x="166" y="148" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Segoe UI, sans-serif" font-size="18" font-weight="400" fill="#94a3b8" letter-spacing="0.1">Walkthrough Video → 3D Store Maps</text>
+
+    <!-- Right-Side Isometric 3D Architectural Maquette Illustration -->
+    <g transform="translate(730, 12)">
+      <!-- Isometric Base Plinth -->
+      <polygon points="210,168 386,118 228,62 52,112" fill="url(#plinth-top)" stroke="#475569" stroke-opacity="0.55" stroke-width="1.2"/>
+      <polygon points="52,112 210,168 210,179 52,123" fill="#0d121d" stroke="#334155" stroke-opacity="0.6" stroke-width="1"/>
+      <polygon points="210,168 386,118 386,129 210,179" fill="#172033" stroke="#334155" stroke-opacity="0.6" stroke-width="1"/>
+
+      <!-- Subtle Floor Grid Lines on Plinth -->
+      <g stroke="#64748b" stroke-opacity="0.22" stroke-width="0.9">
+        <line x1="96" y1="99.5" x2="254" y2="155.5"/>
+        <line x1="140" y1="87" x2="298" y2="143"/>
+        <line x1="184" y1="74.5" x2="342" y2="130.5"/>
+        <line x1="92" y1="126" x2="268" y2="76"/>
+        <line x1="132" y1="140" x2="308" y2="90"/>
+        <line x1="172" y1="154" x2="348" y2="104"/>
+      </g>
+
+      <!-- Back Tall Building Volume (3F Urban Facade) -->
+      <polygon points="118,98 118,36 196,14 196,76" fill="url(#wall-left)" stroke="#475569" stroke-opacity="0.65" stroke-width="1.1"/>
+      <polygon points="196,14 252,34 252,96 196,76" fill="url(#wall-right)" stroke="#64748b" stroke-opacity="0.65" stroke-width="1.1"/>
+      <!-- Pitched Roof Cap -->
+      <polygon points="112,38 196,10 258,32 174,60" fill="url(#roof-top)" stroke="#94a3b8" stroke-opacity="0.5" stroke-width="1.1"/>
+      <!-- Recessed Upper Windows -->
+      <g fill="#38bdf8" fill-opacity="0.28" stroke="#7dd3fc" stroke-opacity="0.45" stroke-width="0.8">
+        <polygon points="132,48 148,43 148,57 132,62"/>
+        <polygon points="158,40 174,35 174,49 158,54"/>
+        <polygon points="132,70 148,65 148,79 132,84"/>
+        <polygon points="158,62 174,57 174,71 158,76"/>
+      </g>
+
+      <!-- Front Storefront Pavilion w/ Warm Open-Kitchen Glass -->
+      <polygon points="204,126 204,76 292,51 292,101" fill="url(#wall-left)" stroke="#64748b" stroke-opacity="0.7" stroke-width="1.1"/>
+      <polygon points="292,51 344,70 344,120 292,101" fill="url(#wall-right)" stroke="#64748b" stroke-opacity="0.6" stroke-width="1.1"/>
+      <!-- Storefront Sloped Canopy Roof -->
+      <polygon points="196,76 292,47 352,69 256,98" fill="#1e293b" stroke="#94a3b8" stroke-opacity="0.55" stroke-width="1.1"/>
+      <!-- Glowing Warm Glass Storefront Window -->
+      <polygon points="214,117 214,84 282,65 282,98" fill="url(#warm-window)" stroke="#fde68a" stroke-opacity="0.7" stroke-width="0.9"/>
+      <!-- Window Mullion -->
+      <line x1="248" y1="74.5" x2="248" y2="107.5" stroke="#1e293b" stroke-opacity="0.65" stroke-width="1.4"/>
+      <!-- Accent Fascia Strip -->
+      <polygon points="208,82 288,59 288,65 208,88" fill="#34d399" fill-opacity="0.85"/>
+
+      <!-- 3D Rider Navigation Route Curve on Ground -->
+      <path d="M 96,118 C 138,132 162,138 194,132 C 216,128 232,120 248,112" fill="none" stroke="url(#route-grad)" stroke-width="2.6" stroke-linecap="round" stroke-dasharray="6 5"/>
+      <!-- Waypoint Anchors -->
+      <circle cx="96" cy="118" r="4.5" fill="#090b10" stroke="#38bdf8" stroke-width="2"/>
+      <circle cx="174" cy="133" r="4.5" fill="#090b10" stroke="#38bdf8" stroke-width="2"/>
+      <!-- Destination Pickup Pin Beacon -->
+      <circle cx="248" cy="112" r="11" fill="#34d399" fill-opacity="0.18"/>
+      <circle cx="248" cy="112" r="5" fill="#34d399" stroke="#ecfdf5" stroke-width="1.6"/>
+    </g>
   </g>
 
-  <!-- Minimal Isometric Cube Emblem -->
-  <g transform="translate(88, 86)" fill="none" stroke="#fafafa" stroke-width="2.2" stroke-linejoin="round">
-    <polygon points="48,4 92,29 92,81 48,106 4,81 4,29" fill="#18181b"/>
-    <polyline points="4,29 48,54 92,29"/>
-    <line x1="48" y1="54" x2="48" y2="106"/>
-  </g>
-
-  <!-- Crisp Apple/Vercel Typography -->
-  <text x="218" y="128" font-family="-apple-system, BlinkMacSystemFont, SF Pro Display, Inter, Segoe UI, sans-serif" font-size="54" font-weight="700" fill="#fafafa" letter-spacing="-1.2">SpatialForge</text>
-  <text x="220" y="166" font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, Segoe UI, sans-serif" font-size="19" font-weight="400" fill="#a1a1aa">Smartphone Video → 3D Offline Store Map · Rider Navigation &amp; Open-Kitchen Audit</text>
-  <text x="220" y="198" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" fill="#71717a">Colab Pro+ A100  ·  Qwen2.5-VL  ·  Go Edge Gateway  ·  Kotlin Multiplatform  ·  Android / iOS / PC / Web</text>
-
-  <!-- Restrained Neutral Stat Pills -->
-  <g transform="translate(220, 224)" font-family="-apple-system, BlinkMacSystemFont, Inter, sans-serif" font-size="12" font-weight="500">
-    <rect x="0" y="0" width="136" height="28" rx="7" fill="#18181b" stroke="#27272a"/>
-    <text x="68" y="18" text-anchor="middle" fill="#e4e4e7">$0 Extra API Cost</text>
-
-    <rect x="146" y="0" width="166" height="28" rx="7" fill="#18181b" stroke="#27272a"/>
-    <text x="229" y="18" text-anchor="middle" fill="#e4e4e7">Last-100m 3D Route</text>
-
-    <rect x="322" y="0" width="176" height="28" rx="7" fill="#18181b" stroke="#27272a"/>
-    <text x="410" y="18" text-anchor="middle" fill="#e4e4e7">Up to -88.9% B1 LOD</text>
-
-    <rect x="508" y="0" width="166" height="28" rx="7" fill="#fafafa"/>
-    <text x="591" y="18" text-anchor="middle" fill="#09090b" font-weight="600">Open-Kitchen 3D Audit</text>
-  </g>
+  <rect x="0.75" y="0.75" width="1198.5" height="208.5" rx="15.5" fill="none" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1.5"/>
 </svg>
 """
     (MEDIA_DIR / "hero-banner.svg").write_text(svg.strip() + "\n", encoding="utf-8")
