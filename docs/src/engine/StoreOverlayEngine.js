@@ -25,6 +25,18 @@ export class StoreOverlayEngine {
 
     this.projectedPins = []; // { id, kind, worldPos: THREE.Vector3, el: HTMLElement }
     this._projVec = new THREE.Vector3();
+    this.panelMargins = { left: 305, right: 305, top: 78, bottom: 88 };
+    this.viewportSize = { width: window.innerWidth, height: window.innerHeight };
+  }
+
+  setPanelMargins(leftPx, rightPx, topPx = 78, bottomPx = 88) {
+    this.panelMargins = { left: leftPx, right: rightPx, top: topPx, bottom: bottomPx };
+    this.updateScreenProjections();
+  }
+
+  setViewportSize(width, height) {
+    this.viewportSize = { width: Math.max(1, width), height: Math.max(1, height) };
+    this.updateScreenProjections();
   }
 
   _disposeGroup(group) {
@@ -90,10 +102,13 @@ export class StoreOverlayEngine {
     }
   }
 
-  buildForManifest(manifest, persona, onPinClick) {
+  buildForManifest(manifest, persona, onPinClick, loc = {}) {
     this.clear();
     this.activePersona = persona;
     if (!manifest) return;
+    const sid = manifest.scene_id;
+    const getWpLabel = (wp) => (loc.localizeWaypoint ? loc.localizeWaypoint(sid, wp).label : wp.label);
+    const getAuditName = (item) => (loc.localizeAuditItem ? loc.localizeAuditItem(sid, item).areaName : item.area_name);
 
     const routeColor = this.isLightTheme ? 0x18181b : 0xf4f4f5;
     const accentColor = this.isLightTheme ? 0x0f766e : 0x34d399;
@@ -164,7 +179,7 @@ export class StoreOverlayEngine {
         const stemHeight = isLast ? 0.54 : 0.36;
         this._addStem(wp.position.x, 0.03, wp.position.z, stemHeight, isLast ? accentColor : routeColor, false);
 
-        const cleanLabel = wp.label.replace(/^[①-⑩]\s*/, '');
+        const cleanLabel = getWpLabel(wp).replace(/^[①-⑩]\s*/, '');
         const el = document.createElement('button');
         el.type = 'button';
         el.title = cleanLabel;
@@ -190,11 +205,12 @@ export class StoreOverlayEngine {
         const stemHeight = 0.24;
         this._addStem(item.position.x, baseY, item.position.z, stemHeight, accentColor, true);
 
+        const areaName = getAuditName(item);
         const el = document.createElement('button');
         el.type = 'button';
-        el.title = `${item.area_name} · ${item.score}/100`;
+        el.title = `${areaName} · ${item.score}/100`;
         el.className = 'spatial-pin pin-audit pin-compact';
-        el.innerHTML = `<span class="pin-dot"></span><span class="pin-audit-idx">A${idx + 1}</span><span class="pin-text">${item.area_name}</span><span class="pin-score">${item.score}</span>`;
+        el.innerHTML = `<span class="pin-dot"></span><span class="pin-audit-idx">A${idx + 1}</span><span class="pin-text">${areaName}</span><span class="pin-score">${item.score}</span>`;
         el.onclick = (e) => {
           e.stopPropagation();
           if (onPinClick) onPinClick('audit', item);
@@ -237,12 +253,16 @@ export class StoreOverlayEngine {
 
   updateScreenProjections() {
     if (!this.visible || this.projectedPins.length === 0) return;
-    const width = window.innerWidth;
-    const height = window.innerHeight;
+    const width = this.pinsContainer?.clientWidth || this.viewportSize.width || window.innerWidth;
+    const height = this.pinsContainer?.clientHeight || this.viewportSize.height || window.innerHeight;
+    const isNarrow = width <= 960;
+    const leftM = isNarrow ? 22 : this.panelMargins.left;
+    const rightM = isNarrow ? 22 : this.panelMargins.right;
+    const topM = isNarrow ? 74 : this.panelMargins.top;
+    const bottomM = isNarrow ? 150 : this.panelMargins.bottom;
 
     for (const pin of this.projectedPins) {
       this._projVec.copy(pin.worldPos).project(this.camera);
-      // Hide pins behind camera or outside viewport margins
       if (this._projVec.z > 1 || this._projVec.z < -1) {
         pin.el.style.opacity = '0';
         pin.el.style.pointerEvents = 'none';
@@ -250,8 +270,7 @@ export class StoreOverlayEngine {
       }
       const sx = (this._projVec.x * 0.5 + 0.5) * width;
       const sy = (-this._projVec.y * 0.5 + 0.5) * height;
-      const sideMargin = width > 960 ? 305 : 64;
-      const inBounds = sx > sideMargin && sx < width - sideMargin && sy > 78 && sy < height - 88;
+      const inBounds = sx > leftM && sx < width - rightM && sy > topM && sy < height - bottomM;
       pin.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
       pin.el.style.opacity = inBounds ? '1' : '0';
       pin.el.style.pointerEvents = inBounds ? 'auto' : 'none';

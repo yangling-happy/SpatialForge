@@ -2,10 +2,10 @@
 <html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SpatialForge — 3D Offline Store Map Engine</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SpatialForge</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2'%3E%3Crect width='24' height='24' rx='6' fill='%230d0f13'/%3E%3Cpolygon points='12 4 19 8 19 16 12 20 5 16 5 8'/%3E%3Cpolyline points='5 8 12 12 19 8'/%3E%3Cline x1='12' y1='12' x2='12' y2='20'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=ux5" />
   <script type="importmap">
     {
       "imports": {
@@ -15,14 +15,99 @@
     }
   </script>
 </head>
-<body>
-  <div id="viewport"></div>
-  <div id="spatial-pins-layer" class="pins-layer hud-el" aria-label="3D Spatial Pins"></div>
+<body data-device="desktop">
+  <!-- Floating Desktop / iOS / Android Preview Bar (only shown in Mobile Preview mode) -->
+  <div id="mobile-preview-bar" class="mobile-preview-bar surface hidden" role="toolbar">
+    <div class="segmented device-switch" id="device-switch-buttons">
+      <button data-device="desktop" class="seg-btn" data-i18n="mobile.desktopBtn"></button>
+      <button data-device="ios" class="seg-btn" data-i18n="mobile.iosBtn"></button>
+      <button data-device="android" class="seg-btn" data-i18n="mobile.androidBtn"></button>
+    </div>
+    <button id="btn-mobile-lang" class="btn btn-ghost btn-compact" data-i18n="nav.langButton" data-i18n-title="nav.langTitle"></button>
+    <button id="btn-mobile-theme" class="btn btn-ghost btn-compact" data-i18n="nav.themeLight" data-i18n-title="nav.themeTitle"></button>
+  </div>
+
+  <!-- Interactive Viewport Stage (full-bleed on Desktop/native Mobile, framed inside iPhone/Pixel in Preview) -->
+  <div id="stage-shell" class="stage-shell">
+    <!-- Hardware Status Bar & Notch/Punch-hole (visible only in iOS/Android preview mode) -->
+    <div class="device-status-bar" aria-hidden="true">
+      <span class="device-time">9:41</span>
+      <span class="device-island"></span>
+      <span class="device-punch"></span>
+      <span class="device-indicators">5G · 98%</span>
+    </div>
+
+    <div id="viewport"></div>
+    <div id="spatial-pins-layer" class="pins-layer hud-el" aria-label="3D Pins"></div>
+
+    <!-- Responsive / Preview Mobile HUD (<= 960px or iOS/Android mode) -->
+    <div id="mobile-hud" class="mobile-hud">
+      <div class="mobile-top-stack">
+        <div class="mobile-header surface">
+          <div class="mobile-brand">
+            <strong id="m-store-name">SpatialForge</strong>
+            <span id="m-store-sub" class="muted tabular"></span>
+          </div>
+          <div class="mobile-top-actions">
+            <span id="m-hygiene-pill" class="hygiene-pill"><span class="dot"></span>A · 95</span>
+            <button id="btn-mobile-pins" class="btn btn-ghost btn-compact active" data-i18n="nav.pinsClean"></button>
+          </div>
+        </div>
+        <div id="mobile-scene-pills" class="mobile-scene-pills"></div>
+      </div>
+
+      <section id="mobile-sheet" class="mobile-sheet surface">
+        <button id="btn-mobile-sheet-toggle" class="sheet-handle-btn" type="button" aria-expanded="false">
+          <span class="sheet-grabber"></span>
+          <span id="mobile-sheet-hint" class="sheet-hint" data-i18n="mobile.detailsOpen"></span>
+        </button>
+
+        <div class="mobile-sheet-head">
+          <div class="segmented persona-switch" id="mobile-persona-buttons">
+            <button data-persona="rider" class="seg-btn active" data-i18n="panel.riderTab"></button>
+            <button data-persona="consumer" class="seg-btn" data-i18n="panel.consumerTab"></button>
+          </div>
+          <button id="btn-mobile-walk" class="btn btn-primary mobile-walk-btn"></button>
+        </div>
+
+        <div id="mobile-walk-status" class="mobile-walk-status hidden">
+          <span id="m-walk-step" class="meta-pill tabular"></span>
+          <span id="m-walk-inst" class="mobile-walk-text"></span>
+          <span id="m-walk-rem" class="meta-pill tabular"></span>
+        </div>
+
+        <div id="mobile-sheet-body" class="mobile-sheet-body">
+          <div id="mobile-items-list" class="mobile-chips-row"></div>
+          <div id="mobile-refs-row" class="mobile-refs-row"></div>
+          <div class="mobile-lod-row">
+            <div class="segmented" id="mobile-lod-buttons">
+              <button data-lod="high" class="seg-btn" data-i18n="panel.lodHigh"></button>
+              <button data-lod="mid" class="seg-btn" data-i18n="panel.lodMid"></button>
+              <button data-lod="low" class="seg-btn" data-i18n="panel.lodLow"></button>
+            </div>
+            <span id="mobile-telemetry-pill" class="meta-pill tabular"></span>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="device-home-bar" aria-hidden="true"><span></span></div>
+  </div>
 
   <!-- Cinema Mode Restore Pill -->
-  <button id="btn-hud-restore" class="surface restore-pill hidden">Show Interface (H)</button>
+  <button id="btn-hud-restore" class="surface restore-pill hidden" data-i18n="nav.restoreHud"></button>
 
-  <!-- Minimal Top Navigation Bar -->
+  <!-- Edge Reopen Pills when Sidebars Collapse -->
+  <button id="btn-reopen-left" class="surface panel-reopen-btn panel-reopen-left hidden" type="button">
+    <span class="chevron">›</span>
+    <span data-i18n="panel.reopenLeft"></span>
+  </button>
+  <button id="btn-reopen-right" class="surface panel-reopen-btn panel-reopen-right hidden" type="button">
+    <span data-i18n="panel.reopenRight"></span>
+    <span class="chevron">‹</span>
+  </button>
+
+  <!-- Desktop Minimal Top Navigation Bar -->
   <header class="topbar surface hud-el">
     <div class="brand">
       <svg class="brand-mark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -32,60 +117,65 @@
       </svg>
       <div>
         <h1>SpatialForge</h1>
-        <p class="subtitle">Video → 3D Store Map</p>
+        <p class="subtitle" data-i18n="brand.subtitle"></p>
       </div>
     </div>
 
     <div class="topbar-center">
       <div class="segmented group-switch" id="scene-group-buttons" role="tablist">
-        <button data-group="real" class="seg-btn active" role="tab">实拍抽象建筑</button>
-        <button data-group="synthetic" class="seg-btn" role="tab">3A 商业门店</button>
+        <button data-group="real" class="seg-btn active" role="tab" data-i18n="nav.realGroup"></button>
+        <button data-group="synthetic" class="seg-btn" role="tab" data-i18n="nav.syntheticGroup"></button>
       </div>
       <nav class="scene-pills" id="scene-pills" aria-label="Stores"></nav>
     </div>
 
     <div class="topbar-actions">
-      <span id="worker-badge" class="status-pill status-offline"><span class="dot"></span>Edge Local</span>
-      <button id="btn-pins-toggle" class="btn btn-ghost active" title="切换纯净建筑视野 / 3D 动线标注">纯净建筑</button>
-      <button id="btn-worker-modal" class="btn btn-ghost" title="Smartphone Video Capture &amp; Colab A100">Capture</button>
-      <button id="btn-theme-toggle" class="btn btn-ghost" title="Toggle Dark / Light Gallery">Light</button>
-      <button id="btn-hud-toggle" class="btn btn-ghost" title="Hide HUD (H)">Cinema</button>
-      <a class="btn btn-primary" href="https://github.com/yangling-happy/SpatialForge" target="_blank" rel="noreferrer">GitHub</a>
+      <span id="worker-badge" class="status-pill status-offline"><span class="dot"></span><span id="worker-badge-text" data-i18n="nav.statusLocal"></span></span>
+      <button id="btn-pins-toggle" class="btn btn-ghost active" data-i18n="nav.pinsClean" data-i18n-title="nav.pinsTitle"></button>
+      <button id="btn-mobile-preview" class="btn btn-ghost" data-i18n="nav.mobile" data-i18n-title="nav.mobileTitle"></button>
+      <button id="btn-lang-toggle" class="btn btn-ghost" data-i18n="nav.langButton" data-i18n-title="nav.langTitle"></button>
+      <button id="btn-theme-toggle" class="btn btn-ghost" data-i18n="nav.themeLight" data-i18n-title="nav.themeTitle"></button>
+      <button id="btn-worker-modal" class="btn btn-ghost" data-i18n="nav.capture" data-i18n-title="nav.captureTitle"></button>
+      <button id="btn-hud-toggle" class="btn btn-ghost" data-i18n="nav.cinema" data-i18n-title="nav.cinemaTitle"></button>
+      <a class="btn btn-primary" href="https://github.com/yangling-happy/SpatialForge" target="_blank" rel="noreferrer" data-i18n="nav.github"></a>
     </div>
   </header>
 
   <!-- Floating Rider Navigation Step Banner -->
   <div id="walk-banner" class="walk-banner surface hud-el hidden" role="status">
-    <span id="walk-step-pill" class="meta-pill tabular">STEP 1/5</span>
-    <span id="walk-instruction" class="walk-instruction">下至 B1 西区扶梯口，直行进入咖啡馆走廊</span>
-    <span id="walk-remaining" class="walk-remaining tabular">16.8m</span>
+    <span id="walk-step-pill" class="meta-pill tabular"></span>
+    <span id="walk-instruction" class="walk-instruction"></span>
+    <span id="walk-remaining" class="walk-remaining tabular"></span>
   </div>
 
-  <!-- Left Panel: Dual-Persona Store Navigator & Open-Kitchen Audit -->
-  <aside class="panel panel-left surface hud-el">
-    <div class="segmented persona-switch" id="persona-buttons" role="tablist">
-      <button data-persona="rider" class="seg-btn active" role="tab">Rider 骑手找店</button>
-      <button data-persona="consumer" class="seg-btn" role="tab">Consumer 明厨探店</button>
+  <!-- Left Panel: Collapsible Dual-Persona Store Navigator & Open-Kitchen Audit -->
+  <aside id="panel-left" class="panel panel-left surface hud-el">
+    <div class="panel-header panel-top-bar">
+      <div class="segmented persona-switch" id="persona-buttons" role="tablist">
+        <button data-persona="rider" class="seg-btn active" role="tab" data-i18n="panel.riderTab"></button>
+        <button data-persona="consumer" class="seg-btn" role="tab" data-i18n="panel.consumerTab"></button>
+      </div>
+      <button id="btn-collapse-left" class="btn-icon-collapse" type="button" data-i18n-title="panel.collapseLeft" aria-label="Collapse">«</button>
     </div>
 
     <div class="store-card" id="store-meta-card">
       <div class="store-card-top">
-        <strong id="store-name-zh" class="store-name">商场 B1 精品咖啡馆</strong>
-        <span id="store-hygiene-pill" class="hygiene-pill"><span class="dot"></span>A · 98</span>
+        <strong id="store-name-zh" class="store-name"></strong>
+        <span id="store-hygiene-pill" class="hygiene-pill"><span class="dot"></span>A · 95</span>
       </div>
       <div class="store-tags" id="store-tags-row">
-        <span class="meta-pill tabular" id="store-floor-tag">B1-W14</span>
-        <span class="meta-pill tabular" id="store-pickup-tag">Pickup A04</span>
-        <span class="meta-pill tabular" id="store-eta-tag">~20s</span>
+        <span class="meta-pill tabular" id="store-floor-tag"></span>
+        <span class="meta-pill tabular" id="store-pickup-tag"></span>
+        <span class="meta-pill tabular" id="store-eta-tag"></span>
       </div>
     </div>
 
     <!-- Rider Mode Body -->
     <div id="rider-pane" class="persona-pane">
-      <button id="btn-start-walk" class="btn btn-primary walk-cta">Walk Route to Pickup</button>
+      <button id="btn-start-walk" class="btn btn-primary walk-cta"></button>
       <div class="panel-header">
-        <h2>Last-100m Waypoints</h2>
-        <span id="route-distance-pill" class="meta-pill tabular">16.8m</span>
+        <h2 data-i18n="panel.waypointsHeader"></h2>
+        <span id="route-distance-pill" class="meta-pill tabular"></span>
       </div>
       <div id="waypoint-list" class="object-list"></div>
     </div>
@@ -93,8 +183,8 @@
     <!-- Consumer Mode Body -->
     <div id="consumer-pane" class="persona-pane hidden">
       <div class="panel-header">
-        <h2>Open-Kitchen Audit</h2>
-        <span id="audit-count-pill" class="meta-pill">4 verified</span>
+        <h2 data-i18n="panel.auditHeader"></h2>
+        <span id="audit-count-pill" class="meta-pill"></span>
       </div>
       <div id="audit-list" class="object-list"></div>
     </div>
@@ -102,93 +192,94 @@
     <!-- Real-Video Topological Portal Graph Body -->
     <div id="portal-pane" class="persona-pane hidden">
       <div class="panel-header">
-        <h2>Topological 3D Portals</h2>
-        <span id="portal-shots-pill" class="meta-pill">3 stations</span>
+        <h2>Portals</h2>
+        <span id="portal-shots-pill" class="meta-pill"></span>
       </div>
       <p id="portal-source-note" class="muted tiny"></p>
       <div id="portal-list" class="object-list"></div>
     </div>
 
-    <!-- Real Bilibili Source Reference Keyframes Strip (auto-shown for real_video_architecture) -->
+    <!-- Real Bilibili Source Reference Keyframes Strip -->
     <div id="source-refs-section" class="source-refs-section hidden">
       <div class="panel-header">
-        <h3>实拍原帧对照</h3>
-        <span id="source-bvid-pill" class="meta-pill tabular">Bilibili</span>
+        <h3 data-i18n="panel.refsHeader"></h3>
+        <span id="source-bvid-pill" class="meta-pill tabular"></span>
       </div>
       <div id="source-refs-grid" class="source-refs-grid"></div>
     </div>
 
     <div class="inspector">
       <div class="panel-header">
-        <h3>Spatial Inspector</h3>
-        <button id="btn-download-glb" class="btn-inline" disabled>Export .glb</button>
+        <h3 data-i18n="panel.inspectorHeader"></h3>
+        <button id="btn-download-glb" class="btn-inline" disabled data-i18n="panel.exportGlb"></button>
       </div>
-      <div id="inspector-body" class="inspector-body muted small">
-        Click a 3D pin, waypoint, or store fixture to inspect geometry &amp; hygiene details.
-      </div>
+      <div id="inspector-body" class="inspector-body muted small" data-i18n="panel.inspectorDefault"></div>
     </div>
   </aside>
 
-  <!-- Right Panel: Adaptive LOD & Store Telemetry -->
-  <aside class="panel panel-right surface hud-el">
+  <!-- Right Panel: Collapsible Adaptive LOD & Store Telemetry -->
+  <aside id="panel-right" class="panel panel-right surface hud-el">
     <div class="panel-header">
-      <h2>Adaptive LOD</h2>
+      <div class="panel-title-group">
+        <button id="btn-collapse-right" class="btn-icon-collapse" type="button" data-i18n-title="panel.collapseRight" aria-label="Collapse">»</button>
+        <h2 data-i18n="panel.lodHeader"></h2>
+      </div>
       <span id="fps-counter" class="meta-pill tabular">60 FPS</span>
     </div>
 
     <div class="control-group">
-      <label>Bandwidth &amp; Geometry Tier</label>
+      <label data-i18n="panel.lodTierLabel"></label>
       <div class="segmented" id="lod-buttons">
-        <button data-lod="high" class="seg-btn active">High</button>
-        <button data-lod="mid" class="seg-btn">Mid</button>
-        <button data-lod="low" class="seg-btn">Low</button>
+        <button data-lod="high" class="seg-btn active" data-i18n="panel.lodHigh"></button>
+        <button data-lod="mid" class="seg-btn" data-i18n="panel.lodMid"></button>
+        <button data-lod="low" class="seg-btn" data-i18n="panel.lodLow"></button>
       </div>
       <p id="lod-policy-note" class="muted tiny"></p>
     </div>
 
     <div class="metrics-grid">
       <div class="metric-card">
-        <span class="metric-label">Triangles</span>
+        <span class="metric-label" data-i18n="panel.mTriangles"></span>
         <strong id="m-triangles" class="tabular">—</strong>
       </div>
       <div class="metric-card">
-        <span class="metric-label">Payload</span>
+        <span class="metric-label" data-i18n="panel.mPayload"></span>
         <strong id="m-bytes" class="tabular">—</strong>
       </div>
       <div class="metric-card">
-        <span class="metric-label">Data Saved</span>
+        <span class="metric-label" data-i18n="panel.mSavings"></span>
         <strong id="m-savings" class="tabular">0%</strong>
       </div>
       <div class="metric-card">
-        <span class="metric-label">Load Time</span>
+        <span class="metric-label" data-i18n="panel.mLoadTime"></span>
         <strong id="m-load-ms" class="tabular">—</strong>
       </div>
       <div class="metric-card">
-        <span class="metric-label">Cache Hit</span>
+        <span class="metric-label" data-i18n="panel.mCacheHit"></span>
         <strong id="m-cache-hit" class="tabular">0%</strong>
       </div>
       <div class="metric-card">
-        <span class="metric-label">Collisions</span>
+        <span class="metric-label" data-i18n="panel.mCollisions"></span>
         <strong id="m-collisions" class="tabular">0</strong>
       </div>
     </div>
 
     <div class="control-group">
-      <label>Store Lighting Rig</label>
+      <label data-i18n="panel.lightingLabel"></label>
       <div class="segmented lighting-grid" id="lighting-buttons">
-        <button data-lighting="zen_daylight" class="seg-btn">B1 Mall</button>
-        <button data-lighting="mars_orbit" class="seg-btn">Bistro</button>
-        <button data-lighting="studio" class="seg-btn">Bakery</button>
-        <button data-lighting="cyberpunk" class="seg-btn">Night</button>
+        <button data-lighting="zen_daylight" class="seg-btn" data-i18n="panel.lightMall"></button>
+        <button data-lighting="mars_orbit" class="seg-btn" data-i18n="panel.lightBistro"></button>
+        <button data-lighting="studio" class="seg-btn" data-i18n="panel.lightBakery"></button>
+        <button data-lighting="cyberpunk" class="seg-btn" data-i18n="panel.lightNight"></button>
       </div>
     </div>
 
     <div class="control-group">
-      <label>Viewport</label>
+      <label data-i18n="panel.viewportLabel"></label>
       <div class="row-actions">
-        <button id="btn-reset-cam" class="btn btn-ghost btn-sm">Overview</button>
-        <button id="btn-toggle-tour" class="btn btn-ghost btn-sm">Orbit</button>
-        <button id="btn-toggle-wireframe" class="btn btn-ghost btn-sm">Mesh</button>
+        <button id="btn-reset-cam" class="btn btn-ghost btn-sm" data-i18n="panel.camOverview"></button>
+        <button id="btn-toggle-tour" class="btn btn-ghost btn-sm" data-i18n="panel.camOrbit"></button>
+        <button id="btn-toggle-wireframe" class="btn btn-ghost btn-sm" data-i18n="panel.camMesh"></button>
       </div>
     </div>
   </aside>
@@ -198,7 +289,7 @@
     <div id="sse-progress-wrap" class="sse-wrap hidden">
       <div class="sse-meta">
         <span id="sse-phase-badge" class="meta-pill">INGEST</span>
-        <span id="sse-message" class="small muted">Initializing...</span>
+        <span id="sse-message" class="small muted">...</span>
       </div>
       <div class="progress-track">
         <div id="sse-progress-fill" class="progress-fill" style="width: 0%"></div>
@@ -209,63 +300,60 @@
       <input
         id="command-input"
         type="text"
-        placeholder="Ask store map (e.g. 取餐口在哪 / 看看后厨 / 冷链 / pickup) or stream Colab A100..."
+        data-i18n-placeholder="command.placeholder"
       />
-      <button id="btn-focus" class="btn btn-ghost">Locate</button>
-      <button id="btn-generate" class="btn btn-primary">Build 3D</button>
+      <button id="btn-focus" class="btn btn-ghost" data-i18n="command.locate"></button>
+      <button id="btn-generate" class="btn btn-primary" data-i18n="command.build"></button>
     </div>
     <div id="focus-toast" class="toast hidden"></div>
   </footer>
 
-  <!-- Merchant Smartphone Video Capture & Colab A100 Worker Sheet -->
+  <!-- Capture & Colab A100 Worker Sheet -->
   <div id="worker-modal" class="modal-backdrop hidden">
     <div class="modal surface">
       <div class="panel-header">
-        <h2>Merchant Capture · Colab A100 Pipeline</h2>
-        <button id="btn-close-modal" class="btn-inline">Close</button>
+        <h2 data-i18n="modal.title"></h2>
+        <button id="btn-close-modal" class="btn-inline" data-i18n="modal.close"></button>
       </div>
-      <p class="muted small">
-        Record a 45-second smartphone walkthrough video from corridor entrance to open kitchen.
-        SpatialForge filters motion blur, masks faces, reconstructs 3D store geometry &amp; Qwen2.5-VL hygiene pins on Colab Pro+ A100, and serves 3-tier LOD via Go Edge Gateway.
-      </p>
+      <p class="muted small" data-i18n="modal.summary"></p>
       <div class="ingest-steps">
         <div class="ingest-step">
           <span class="meta-pill tabular">01</span>
           <div>
-            <strong>Smartphone Video Ingest</strong>
-            <div class="muted tiny"><code>video_ingest.py</code> · Laplacian blur rejection + face privacy blur</div>
+            <strong data-i18n="modal.step1Title"></strong>
+            <div class="muted tiny" data-i18n="modal.step1Desc"></div>
           </div>
         </div>
         <div class="ingest-step">
           <span class="meta-pill tabular">02</span>
           <div>
-            <strong>Colab Pro+ A100 Reconstruction &amp; VLM Audit</strong>
-            <div class="muted tiny">3DGS / Mesh + Qwen2.5-VL Pickup POI &amp; Open-Kitchen Score</div>
+            <strong data-i18n="modal.step2Title"></strong>
+            <div class="muted tiny" data-i18n="modal.step2Desc"></div>
           </div>
         </div>
         <div class="ingest-step">
           <span class="meta-pill tabular">03</span>
           <div>
-            <strong>3-Tier LOD Pyramid + Go Edge Gateway</strong>
-            <div class="muted tiny">Rider B1 cellular (-88.9% payload) · Consumer HIGH LOD audit</div>
+            <strong data-i18n="modal.step3Title"></strong>
+            <div class="muted tiny" data-i18n="modal.step3Desc"></div>
           </div>
         </div>
       </div>
-      <label class="modal-label" for="worker-url-input">Live Colab A100 Worker or Go Gateway URL</label>
+      <label class="modal-label" for="worker-url-input" data-i18n="modal.urlLabel"></label>
       <input
         id="worker-url-input"
         type="url"
-        placeholder="https://example-tunnel.trycloudflare.com"
+        data-i18n-placeholder="modal.urlPlaceholder"
         class="modal-input"
       />
       <div id="worker-probe-result" class="muted small"></div>
       <div class="modal-actions">
-        <button id="btn-disconnect-worker" class="btn btn-ghost">Use Baked Stores</button>
-        <button id="btn-connect-worker" class="btn btn-primary">Connect Worker</button>
+        <button id="btn-disconnect-worker" class="btn btn-ghost" data-i18n="modal.useLocal"></button>
+        <button id="btn-connect-worker" class="btn btn-primary" data-i18n="modal.connect"></button>
       </div>
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=arch4"></script>
+  <script type="module" src="./src/main.js?v=ux5"></script>
 </body>
 </html>

@@ -32,13 +32,15 @@ export class RendererCore {
     this.cameraAnim = null;
     this.highlightBox = null;
 
+    const w = this.container.clientWidth || window.innerWidth;
+    const h = this.container.clientHeight || window.innerHeight;
     this.renderer = new THREE.WebGLRenderer({
       antialias: true,
       preserveDrawingBuffer: true,
       powerPreference: 'high-performance',
     });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.setSize(w, h);
     this.renderer.toneMapping = THREE.AgXToneMapping ?? THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
     this.renderer.shadowMap.enabled = true;
@@ -47,7 +49,7 @@ export class RendererCore {
 
     this.scene = new THREE.Scene();
 
-    this.camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.05, 70);
+    this.camera = new THREE.PerspectiveCamera(38, w / Math.max(1, h), 0.05, 70);
     this.defaultCamPos = new THREE.Vector3(2.85, 1.72, 3.85);
     this.defaultTarget = new THREE.Vector3(0.0, 0.68, -0.22);
     this.camera.position.copy(this.defaultCamPos);
@@ -63,7 +65,7 @@ export class RendererCore {
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.camera));
     this.bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      new THREE.Vector2(w, h),
       0.14, // soft cinema bloom for warm lanterns, lightboxes & B1 signage glow
       0.46,
       0.94, // subtle controlled threshold so crisp white signage never blows out
@@ -112,13 +114,23 @@ export class RendererCore {
     this._startLoop();
   }
 
+  resizeToContainer() {
+    const w = Math.max(1, this.container.clientWidth || window.innerWidth);
+    const h = Math.max(1, this.container.clientHeight || window.innerHeight);
+    const aspect = w / h;
+    this.camera.fov = aspect < 0.85 ? 56 : 38;
+    this.camera.aspect = aspect;
+    this.camera.updateProjectionMatrix();
+    this.renderer.setSize(w, h);
+    this.composer.setSize(w, h);
+    this.storeOverlay.setViewportSize(w, h);
+  }
+
   _bindEvents() {
-    window.addEventListener('resize', () => {
-      this.camera.aspect = window.innerWidth / window.innerHeight;
-      this.camera.updateProjectionMatrix();
-      this.renderer.setSize(window.innerWidth, window.innerHeight);
-      this.composer.setSize(window.innerWidth, window.innerHeight);
-    });
+    window.addEventListener('resize', () => this.resizeToContainer());
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => this.resizeToContainer()).observe(this.container);
+    }
 
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
@@ -133,8 +145,10 @@ export class RendererCore {
 
     this.renderer.domElement.addEventListener('pointerup', (e) => {
       if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
-      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      const rect = this.renderer.domElement.getBoundingClientRect();
+      if (rect.width < 1 || rect.height < 1) return;
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(pointer, this.camera);
       const hits = raycaster.intersectObjects(this.sceneGroup.children, true);
       if (hits.length > 0 && this.onObjectPick) {
@@ -170,8 +184,8 @@ export class RendererCore {
     }
   }
 
-  setStoreOverlays(manifest, persona, onPinClick) {
-    this.storeOverlay.buildForManifest(manifest, persona, onPinClick);
+  setStoreOverlays(manifest, persona, onPinClick, loc = {}) {
+    this.storeOverlay.buildForManifest(manifest, persona, onPinClick, loc);
   }
 
   setOverlaysVisible(visible) {

@@ -1,11 +1,15 @@
 import * as THREE from 'three';
-import { RendererCore } from './engine/RendererCore.js?v=arch4';
+import { RendererCore } from './engine/RendererCore.js?v=ux5';
 import { resolveSpatialFocus } from './engine/SpatialFocus.js';
 import { ThemeManager } from './ui/ThemeManager.js';
+import { I18nManager } from './ui/i18n.js';
+
+const i18n = new I18nManager();
 
 const state = {
   workerUrl: localStorage.getItem('spatialforge_worker_url') || '',
   workerLive: false,
+  workerDevice: '',
   catalog: [],
   sceneGroup: 'real', // 'real' | 'synthetic'
   activeManifest: null,
@@ -13,15 +17,24 @@ const state = {
   activePersona: 'rider', // 'rider' | 'consumer'
   activeLod: 'high',
   pinsVisible: true,
+  leftPanelOpen: localStorage.getItem('spatialforge_left_open') !== '0',
+  rightPanelOpen: localStorage.getItem('spatialforge_right_open') !== '0',
+  deviceMode: resolveInitialDeviceMode(),
+  mobileSheetExpanded: false,
   selectedObjectId: null,
   activeWaypointStep: null,
   activeAuditId: null,
   walking: false,
 };
 
+function resolveInitialDeviceMode() {
+  const dev = new URLSearchParams(window.location.search).get('device');
+  if (dev === 'ios' || dev === 'android' || dev === 'desktop') return dev;
+  return 'desktop';
+}
+
 const themeManager = new ThemeManager((isLight) => {
-  const btn = document.getElementById('btn-theme-toggle');
-  if (btn) btn.textContent = isLight ? 'Dark' : 'Light';
+  syncThemeButtonLabels(isLight);
   if (state.activeManifest) {
     engine.applyEnvironment(state.activeManifest.lighting, isLight);
   }
@@ -35,7 +48,8 @@ const engine = new RendererCore(
     if (obj) selectAndFocusObject(obj);
   },
   (fps) => {
-    document.getElementById('fps-counter').textContent = `${fps} FPS`;
+    const el = document.getElementById('fps-counter');
+    if (el) el.textContent = `${fps} FPS`;
   },
 );
 engine.isLightTheme = themeManager.isLight;
@@ -50,49 +64,19 @@ function resolveAssetUrl(url) {
 
 function showToast(msg) {
   const el = document.getElementById('focus-toast');
+  if (!el) return;
   el.textContent = msg;
   el.classList.remove('hidden');
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => el.classList.add('hidden'), 4200);
+  showToast._t = setTimeout(() => el.classList.add('hidden'), 3600);
 }
 
 function isRealPortalManifest(manifest) {
-  return manifest?.scene_type === 'real_video_portal' && Array.isArray(manifest?.portals) && manifest.portals.length > 0;
-}
-
-function updateWalkBanner(payload) {
-  const banner = document.getElementById('walk-banner');
-  if (!payload) {
-    banner.classList.add('hidden');
-    return;
-  }
-  banner.classList.remove('hidden');
-  document.getElementById('walk-step-pill').textContent = `STEP ${payload.stepIndex}/${payload.totalSteps}`;
-  document.getElementById('walk-instruction').textContent = `${payload.waypoint.label} · ${payload.waypoint.instruction}`;
-  document.getElementById('walk-remaining').textContent =
-    payload.remainingM <= 0.1 ? 'Arrived' : `${payload.remainingM.toFixed(1)}m left`;
-  state.activeWaypointStep = payload.stepIndex;
-  engine.storeOverlay.setActiveWaypoint(payload.stepIndex);
-  renderWaypointList(state.activeManifest);
-}
-
-function stopWalkthrough() {
-  if (state.walking) {
-    engine.sequencer.stop();
-    state.walking = false;
-  }
-  updateWalkButtonLabel();
-}
-
-function updateWalkButtonLabel() {
-  const btn = document.getElementById('btn-start-walk');
-  if (!btn) return;
-  const meta = state.activeManifest?.store_meta;
-  const code = meta?.pickup_window_code || 'Pickup';
-  const sec = meta?.avg_pickup_sec || 20;
-  btn.textContent = state.walking
-    ? 'Stop Rider Walkthrough'
-    : `Walk Route to Pickup ${code} (~${sec}s)`;
+  return (
+    manifest?.scene_type === 'real_video_portal' &&
+    Array.isArray(manifest?.portals) &&
+    manifest.portals.length > 0
+  );
 }
 
 function isRealVideoScene(entryOrManifest) {
@@ -108,99 +92,206 @@ function filteredCatalog() {
   return list.length > 0 ? list : state.catalog;
 }
 
+function syncThemeButtonLabels(isLight) {
+  const label = i18n.t(isLight ? 'nav.themeDark' : 'nav.themeLight');
+  const deskBtn = document.getElementById('btn-theme-toggle');
+  const mobBtn = document.getElementById('btn-mobile-theme');
+  if (deskBtn) deskBtn.textContent = label;
+  if (mobBtn) mobBtn.textContent = label;
+}
+
+function syncPinsButtonLabels() {
+  const key = state.pinsVisible ? 'nav.pinsClean' : 'nav.pinsShow';
+  const label = i18n.t(key);
+  ['btn-pins-toggle', 'btn-mobile-pins'].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.classList.toggle('active', state.pinsVisible);
+    btn.textContent = label;
+  });
+}
+
+function syncWorkerBadge() {
+  const badge = document.getElementById('worker-badge');
+  const textEl = document.getElementById('worker-badge-text');
+  if (!badge || !textEl) return;
+  badge.className = `status-pill ${state.workerLive ? 'status-live' : 'status-offline'}`;
+  textEl.textContent = state.workerLive
+    ? (state.workerDevice || 'Colab GPU')
+    : i18n.t('nav.statusLocal');
+}
+
+function applyPanelState() {
+  const leftEl = document.getElementById('panel-left');
+  const rightEl = document.getElementById('panel-right');
+  const reopenLeft = document.getElementById('btn-reopen-left');
+  const reopenRight = document.getElementById('btn-reopen-right');
+  if (leftEl) leftEl.classList.toggle('collapsed', !state.leftPanelOpen);
+  if (rightEl) rightEl.classList.toggle('collapsed', !state.rightPanelOpen);
+  if (reopenLeft) reopenLeft.classList.toggle('hidden', state.leftPanelOpen);
+  if (reopenRight) reopenRight.classList.toggle('hidden', state.rightPanelOpen);
+
+  engine.storeOverlay.setPanelMargins(
+    state.leftPanelOpen ? 302 : 24,
+    state.rightPanelOpen ? 302 : 24,
+    78,
+    88,
+  );
+  localStorage.setItem('spatialforge_left_open', state.leftPanelOpen ? '1' : '0');
+  localStorage.setItem('spatialforge_right_open', state.rightPanelOpen ? '1' : '0');
+}
+
+function setLeftPanelOpen(open) {
+  state.leftPanelOpen = Boolean(open);
+  applyPanelState();
+}
+
+function setRightPanelOpen(open) {
+  state.rightPanelOpen = Boolean(open);
+  applyPanelState();
+}
+
+function setDeviceMode(mode) {
+  const next = mode === 'ios' || mode === 'android' ? mode : 'desktop';
+  state.deviceMode = next;
+  document.body.dataset.device = next;
+
+  const isPreview = next !== 'desktop';
+  document.getElementById('mobile-preview-bar')?.classList.toggle('hidden', !isPreview);
+  document.getElementById('btn-mobile-preview')?.classList.toggle('active', isPreview);
+  document.querySelectorAll('#device-switch-buttons .seg-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.device === next);
+  });
+
+  if (state.activeManifest && !isRealPortalManifest(state.activeManifest)) {
+    updateMobileSheet(state.activeManifest);
+  }
+  requestAnimationFrame(() => engine.resizeToContainer());
+  setTimeout(() => engine.resizeToContainer(), 300);
+}
+
+function setMobileSheetExpanded(expanded) {
+  state.mobileSheetExpanded = Boolean(expanded);
+  const sheet = document.getElementById('mobile-sheet');
+  const btn = document.getElementById('btn-mobile-sheet-toggle');
+  const hint = document.getElementById('mobile-sheet-hint');
+  if (sheet) sheet.classList.toggle('expanded', state.mobileSheetExpanded);
+  if (btn) btn.setAttribute('aria-expanded', state.mobileSheetExpanded ? 'true' : 'false');
+  if (hint) hint.textContent = i18n.t(state.mobileSheetExpanded ? 'mobile.detailsClose' : 'mobile.detailsOpen');
+}
+
+function updateWalkButtonLabel() {
+  const loc = i18n.localizeStoreMeta(state.activeManifest);
+  const label = state.walking
+    ? i18n.t('panel.walkStop')
+    : i18n.t('panel.walkStart', { sec: loc.avgSec });
+  const btn = document.getElementById('btn-start-walk');
+  const mobBtn = document.getElementById('btn-mobile-walk');
+  if (btn) btn.textContent = label;
+  if (mobBtn) mobBtn.textContent = label;
+}
+
+function stopWalkthrough() {
+  if (state.walking) {
+    engine.sequencer.stop();
+    state.walking = false;
+  }
+  updateWalkButtonLabel();
+}
+
+function updateWalkBanner(payload) {
+  const banner = document.getElementById('walk-banner');
+  const mobBanner = document.getElementById('mobile-walk-status');
+  if (!payload) {
+    banner?.classList.add('hidden');
+    mobBanner?.classList.add('hidden');
+    return;
+  }
+  const sid = state.activeManifest?.scene_id;
+  const wpLoc = i18n.localizeWaypoint(sid, payload.waypoint);
+  const stepText = i18n.t('panel.stepBadge', {
+    step: payload.stepIndex,
+    total: payload.totalSteps,
+  });
+  const remText = payload.remainingM <= 0.1
+    ? i18n.t('panel.arrived')
+    : i18n.t('panel.distanceRemaining', { dist: payload.remainingM.toFixed(1) });
+  const instText = `${wpLoc.label} · ${wpLoc.instruction}`;
+
+  banner?.classList.remove('hidden');
+  document.getElementById('walk-step-pill').textContent = stepText;
+  document.getElementById('walk-instruction').textContent = instText;
+  document.getElementById('walk-remaining').textContent = remText;
+
+  mobBanner?.classList.remove('hidden');
+  document.getElementById('m-walk-step').textContent = `${payload.stepIndex}/${payload.totalSteps}`;
+  document.getElementById('m-walk-inst').textContent = wpLoc.label;
+  document.getElementById('m-walk-rem').textContent = remText;
+
+  state.activeWaypointStep = payload.stepIndex;
+  engine.storeOverlay.setActiveWaypoint(payload.stepIndex);
+  renderWaypointList(state.activeManifest);
+  renderMobileItems(state.activeManifest);
+}
+
 function renderScenePills() {
   document.querySelectorAll('#scene-group-buttons .seg-btn').forEach((b) => {
     b.classList.toggle('active', b.dataset.group === state.sceneGroup);
   });
 
-  const wrap = document.getElementById('scene-pills');
-  wrap.innerHTML = '';
-  for (const item of filteredCatalog()) {
-    const btn = document.createElement('button');
-    btn.className = `pill ${state.activeManifest?.scene_id === item.scene_id ? 'active' : ''}`;
-    btn.textContent = item.short_name || item.title.replace(/^\[实拍3D\]\s*/, '');
-    btn.onclick = () => loadSceneById(item.scene_id);
-    wrap.appendChild(btn);
+  const targets = [
+    document.getElementById('scene-pills'),
+    document.getElementById('mobile-scene-pills'),
+  ];
+  const list = filteredCatalog();
+  for (const wrap of targets) {
+    if (!wrap) continue;
+    wrap.innerHTML = '';
+    for (const item of list) {
+      const btn = document.createElement('button');
+      btn.className = `pill ${state.activeManifest?.scene_id === item.scene_id ? 'active' : ''}`;
+      btn.textContent = i18n.localizeCatalogName(item);
+      btn.onclick = () => loadSceneById(item.scene_id);
+      wrap.appendChild(btn);
+    }
   }
-}
-
-function renderSourceKeyframes(manifest) {
-  const sec = document.getElementById('source-refs-section');
-  const grid = document.getElementById('source-refs-grid');
-  const refs = manifest?.source_keyframes || [];
-  if (refs.length === 0) {
-    sec.classList.add('hidden');
-    grid.innerHTML = '';
-    return;
-  }
-  sec.classList.remove('hidden');
-  document.getElementById('source-bvid-pill').textContent = manifest.source_bvid || 'Bilibili';
-  grid.innerHTML = '';
-
-  refs.forEach((kf, idx) => {
-    const btn = document.createElement('button');
-    btn.className = 'source-ref-btn';
-    btn.innerHTML = `
-      <img src="${resolveAssetUrl(kf.image_url)}" alt="${kf.label}" />
-      <span>${kf.label}</span>
-    `;
-    btn.onclick = () => focusSourceKeyframe(idx);
-    grid.appendChild(btn);
-  });
-}
-
-function focusSourceKeyframe(index = 0) {
-  const manifest = state.activeManifest;
-  const refs = manifest?.source_keyframes || [];
-  const kf = refs[index];
-  if (!kf) return;
-  stopWalkthrough();
-
-  document.querySelectorAll('#source-refs-grid .source-ref-btn').forEach((b, i) => {
-    b.classList.toggle('active', i === index);
-  });
-  if (kf.target_object_id) {
-    engine.highlightObject(kf.target_object_id);
-  }
-  if (kf.camera_position && kf.camera_target) {
-    engine.animateCameraTo(
-      new THREE.Vector3(kf.camera_position.x, kf.camera_position.y, kf.camera_position.z),
-      new THREE.Vector3(kf.camera_target.x, kf.camera_target.y, kf.camera_target.z),
-      680,
-    );
-  }
-  document.getElementById('inspector-body').innerHTML = `
-    <strong>${kf.label}</strong><br/>
-    ${kf.vlm_note}<br/>
-    <span class="muted tiny">Source: <code>${manifest.source_bvid}</code> (${manifest.upload_date}) · Colab Qwen2.5-VL + Hunyuan3D-2</span>
-  `;
 }
 
 function renderStoreCard(manifest) {
-  const meta = manifest.store_meta;
-  if (!meta) return;
-  document.getElementById('store-name-zh').textContent = meta.store_name_zh || meta.store_name;
+  if (!manifest?.store_meta) return;
+  const loc = i18n.localizeStoreMeta(manifest);
+  document.getElementById('store-name-zh').textContent = loc.storeName;
   document.getElementById('store-hygiene-pill').innerHTML =
-    `<span class="dot"></span>${meta.hygiene_grade} · ${meta.hygiene_score}`;
-  document.getElementById('store-floor-tag').textContent = meta.floor_tag;
-  document.getElementById('store-pickup-tag').textContent = `Pickup ${meta.pickup_window_code}`;
-  document.getElementById('store-eta-tag').textContent = `~${meta.avg_pickup_sec}s`;
+    `<span class="dot"></span>${i18n.t('panel.gradeScore', { grade: loc.grade, score: loc.score })}`;
+  document.getElementById('store-floor-tag').textContent = loc.floorTag;
+  document.getElementById('store-pickup-tag').textContent = i18n.t('panel.pickupTag', { code: loc.pickupCode });
+  document.getElementById('store-eta-tag').textContent = `~${loc.avgSec}s`;
+
+  const mobName = document.getElementById('m-store-name');
+  const mobSub = document.getElementById('m-store-sub');
+  const mobHyg = document.getElementById('m-hygiene-pill');
+  if (mobName) mobName.textContent = loc.storeName;
+  if (mobSub) mobSub.textContent = `${loc.floorTag} · ${loc.pickupCode}`;
+  if (mobHyg) mobHyg.innerHTML = `<span class="dot"></span>${loc.grade} · ${loc.score}`;
+
   updateWalkButtonLabel();
 }
 
 function renderWaypointList(manifest) {
   const list = document.getElementById('waypoint-list');
+  if (!list) return;
   list.innerHTML = '';
   const route = manifest?.navigation_route;
   if (!route) return;
   document.getElementById('route-distance-pill').textContent = `${route.total_distance_m.toFixed(1)}m`;
 
   for (const wp of route.waypoints) {
+    const wpLoc = i18n.localizeWaypoint(manifest.scene_id, wp);
     const div = document.createElement('div');
     div.className = `object-item ${state.activeWaypointStep === wp.step_index ? 'selected' : ''}`;
     div.innerHTML = `
-      <div class="obj-name">${wp.label}</div>
-      <div class="obj-meta">${wp.distance_from_start_m.toFixed(1)}m · ${wp.instruction}</div>
+      <div class="obj-name">${wpLoc.label}</div>
+      <div class="obj-meta">${wp.distance_from_start_m.toFixed(1)}m · ${wpLoc.instruction}</div>
     `;
     div.onclick = () => focusWaypoint(wp);
     list.appendChild(div);
@@ -209,46 +300,139 @@ function renderWaypointList(manifest) {
 
 function renderAuditList(manifest) {
   const list = document.getElementById('audit-list');
+  if (!list) return;
   list.innerHTML = '';
   const items = manifest?.kitchen_audit || [];
-  document.getElementById('audit-count-pill').textContent = `${items.length} verified`;
+  document.getElementById('audit-count-pill').textContent = i18n.t('panel.auditVerified', { count: items.length });
 
   for (const item of items) {
+    const aLoc = i18n.localizeAuditItem(manifest.scene_id, item);
     const div = document.createElement('div');
     div.className = `object-item ${state.activeAuditId === item.id ? 'selected' : ''}`;
     div.innerHTML = `
-      <div class="obj-name">${item.area_name}<span class="audit-score-tag">${item.score}/100</span></div>
-      <div class="obj-meta">${item.summary}</div>
+      <div class="obj-name">${aLoc.areaName}<span class="audit-score-tag">${item.score}/100</span></div>
+      <div class="obj-meta">${aLoc.summary}</div>
     `;
     div.onclick = () => inspectAuditItem(item);
     list.appendChild(div);
   }
 }
 
+function renderSourceKeyframes(manifest) {
+  const sec = document.getElementById('source-refs-section');
+  const grid = document.getElementById('source-refs-grid');
+  const mobRefs = document.getElementById('mobile-refs-row');
+  const refs = manifest?.source_keyframes || [];
+  if (refs.length === 0) {
+    sec?.classList.add('hidden');
+    if (grid) grid.innerHTML = '';
+    if (mobRefs) mobRefs.innerHTML = '';
+    return;
+  }
+  sec?.classList.remove('hidden');
+  document.getElementById('source-bvid-pill').textContent = manifest.source_bvid || 'Bilibili';
+  if (grid) grid.innerHTML = '';
+  if (mobRefs) mobRefs.innerHTML = '';
+
+  refs.forEach((kf, idx) => {
+    const kLoc = i18n.localizeKeyframe(manifest.scene_id, kf);
+    for (const container of [grid, mobRefs]) {
+      if (!container) continue;
+      const btn = document.createElement('button');
+      btn.className = 'source-ref-btn';
+      btn.innerHTML = `
+        <img src="${resolveAssetUrl(kf.image_url)}" alt="${kLoc.label}" />
+        <span>${kLoc.label}</span>
+      `;
+      btn.onclick = () => focusSourceKeyframe(idx);
+      container.appendChild(btn);
+    }
+  });
+}
+
+function renderMobileItems(manifest) {
+  const row = document.getElementById('mobile-items-list');
+  if (!row || !manifest) return;
+  row.innerHTML = '';
+  if (state.activePersona === 'rider') {
+    for (const wp of manifest.navigation_route?.waypoints || []) {
+      const wpLoc = i18n.localizeWaypoint(manifest.scene_id, wp);
+      const btn = document.createElement('button');
+      btn.className = `mobile-chip ${state.activeWaypointStep === wp.step_index ? 'active' : ''}`;
+      btn.textContent = wpLoc.label;
+      btn.onclick = () => focusWaypoint(wp);
+      row.appendChild(btn);
+    }
+  } else {
+    for (const item of manifest.kitchen_audit || []) {
+      const aLoc = i18n.localizeAuditItem(manifest.scene_id, item);
+      const btn = document.createElement('button');
+      btn.className = `mobile-chip ${state.activeAuditId === item.id ? 'active' : ''}`;
+      btn.textContent = `${aLoc.areaName} · ${item.score}`;
+      btn.onclick = () => inspectAuditItem(item);
+      row.appendChild(btn);
+    }
+  }
+}
+
+function updateMobileSheet(manifest) {
+  if (!manifest) return;
+  renderMobileItems(manifest);
+  document.querySelectorAll('#mobile-persona-buttons .seg-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.persona === state.activePersona);
+  });
+  document.querySelectorAll('#mobile-lod-buttons .seg-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.lod === state.activeLod);
+  });
+}
+
+function focusSourceKeyframe(index = 0) {
+  const manifest = state.activeManifest;
+  const kf = manifest?.source_keyframes?.[index];
+  if (!kf) return;
+  stopWalkthrough();
+
+  document.querySelectorAll('.source-ref-btn').forEach((b, i) => {
+    const mod = i % manifest.source_keyframes.length;
+    b.classList.toggle('active', mod === index);
+  });
+  if (kf.target_object_id) engine.highlightObject(kf.target_object_id);
+  if (kf.camera_position && kf.camera_target) {
+    engine.animateCameraTo(
+      new THREE.Vector3(kf.camera_position.x, kf.camera_position.y, kf.camera_position.z),
+      new THREE.Vector3(kf.camera_target.x, kf.camera_target.y, kf.camera_target.z),
+      680,
+    );
+  }
+  const kLoc = i18n.localizeKeyframe(manifest.scene_id, kf);
+  document.getElementById('inspector-body').innerHTML = `
+    <strong>${kLoc.label}</strong><br/>
+    ${kLoc.note}<br/>
+    <span class="muted tiny"><code>${manifest.source_bvid}</code> · ${manifest.upload_date}</span>
+  `;
+}
+
 function renderPortalList(manifest) {
   const list = document.getElementById('portal-list');
+  if (!list) return;
   list.innerHTML = '';
   const portals = manifest?.portals || [];
-  document.getElementById('portal-shots-pill').textContent = `${manifest.detected_shots || portals.length} shots → ${portals.length} 3D`;
-  const recModel = manifest.benchmark?.reconstruction_model || 'Meta VGGT-1B';
-  const recGpu = manifest.benchmark?.gpu || 'Colab GPU';
+  document.getElementById('portal-shots-pill').textContent = i18n.t('panel.portalStations', {
+    shots: manifest.detected_shots || portals.length,
+    portals: portals.length,
+  });
   document.getElementById('portal-source-note').textContent =
-    `Bilibili ${manifest.upload_date || '2026'} · ${recModel} (${recGpu}) · 点击站点传送`;
+    `${manifest.upload_date || '2026'} · ${manifest.benchmark?.reconstruction_model || 'VGGT-1B'}`;
 
   portals.forEach((portal, idx) => {
     const div = document.createElement('div');
     div.className = `object-item ${state.activePortalIndex === idx ? 'selected' : ''}`;
-    const landmarksHtml = (portal.vlm_landmarks || [])
-      .slice(0, 3)
-      .map((l) => `<span class="landmark-chip">${l}</span>`)
-      .join('');
     div.innerHTML = `
       <div class="portal-card">
         <img class="portal-thumb" src="${resolveAssetUrl(portal.source_frame_url)}" alt="${portal.label}" />
         <div style="min-width:0;flex:1">
           <div class="obj-name">${portal.label}<span class="audit-score-tag">${portal.hygiene_score}</span></div>
           <div class="obj-meta">${portal.instruction}</div>
-          <div class="landmark-chips">${landmarksHtml}</div>
         </div>
       </div>
     `;
@@ -268,45 +452,12 @@ async function selectPortalStation(index = 0) {
   const metrics = await engine.loadPortalSlice(manifest, portal, state.activeLod, resolveAssetUrl);
   updateTelemetryCards(metrics, manifest);
 
-  // Update floating navigation banner with real portal step guidance
-  const banner = document.getElementById('walk-banner');
-  banner.classList.remove('hidden');
-  document.getElementById('walk-step-pill').textContent = `PORTAL ${portal.step_index}/${manifest.portals.length}`;
-  document.getElementById('walk-instruction').textContent = `${portal.label} · ${portal.instruction}`;
-  const isVggt = Boolean(portal.camera_trajectory && portal.camera_trajectory.length >= 2);
-  document.getElementById('walk-remaining').textContent = isVggt
-    ? `${portal.num_input_frames || 8}f VGGT · ${portal.depth_inference_ms || 0}ms`
-    : `${portal.depth_inference_ms || 120}ms Depth`;
-
   const lod = portal.lods[state.activeLod] || portal.lods.high;
-  const geomLine = isVggt
-    ? `VGGT-1B fused <code>${(lod.triangles || 0).toLocaleString()}</code> tris (${portal.fused_views || 3}/${portal.num_input_frames || 8} views, culled ${(portal.culled_flying_triangles || 0).toLocaleString()}) · ${(lod.size_bytes / 1024).toFixed(0)} KB`
-    : `Culled <code>${(portal.culled_flying_triangles || 0).toLocaleString()}</code> flying tris · ${(lod.size_bytes / 1024).toFixed(1)} KB`;
-  const depthCaption = isVggt ? 'VGGT-1B 多视角深度' : 'Depth-Anything-V2';
   document.getElementById('inspector-body').innerHTML = `
     <strong>${portal.label} · ${portal.hygiene_score}/100</strong><br/>
     ${portal.summary}<br/>
-    ${geomLine}
-    <div class="portal-preview-pair">
-      <figure>
-        <img src="${resolveAssetUrl(portal.source_frame_url)}" alt="Real RGB Frame" />
-        <figcaption>实拍原帧 (脱敏)</figcaption>
-      </figure>
-      <figure>
-        <img src="${resolveAssetUrl(portal.depth_map_url)}" alt="${depthCaption}" />
-        <figcaption>${depthCaption}</figcaption>
-      </figure>
-    </div>
+    <code>${(lod.triangles || 0).toLocaleString()}</code> tris · ${(lod.size_bytes / 1024).toFixed(1)} KB
   `;
-
-  const dlBtn = document.getElementById('btn-download-glb');
-  dlBtn.disabled = false;
-  dlBtn.onclick = () => {
-    const a = document.createElement('a');
-    a.href = resolveAssetUrl(lod.url);
-    a.download = `${manifest.scene_id}_${portal.id}_${state.activeLod}.glb`;
-    a.click();
-  };
 }
 
 function updateTelemetryCards(metrics, manifest) {
@@ -317,18 +468,14 @@ function updateTelemetryCards(metrics, manifest) {
   document.getElementById('m-cache-hit').textContent = `${metrics.cacheHitPct}%`;
   document.getElementById('m-collisions').textContent = `${manifest.benchmark?.collisions_after_solver ?? 0}`;
 
-  const policyNotes = {
-    high: isRealPortalManifest(manifest)
-      ? 'Colab VGGT-1B Multi-View Mesh Fusion · 3-view textured 3D & camera path.'
-      : 'Consumer Open-Kitchen Mode · Full 1K–2K PBR inspection detail.',
-    mid: isRealPortalManifest(manifest)
-      ? 'Rider 4G/5G Balanced · 96px grid + 512px texture VGGT-1B fusion.'
-      : 'Rider 4G/5G Balanced · Meshopt + Draco + 512px WebP.',
-    low: isRealPortalManifest(manifest)
-      ? 'Rider B1/B2 Weak Signal · Ultra-fast lightweight VGGT-1B mesh.'
-      : 'Rider B1/B2 Weak Signal · Ultra-fast cellular streaming.',
-  };
-  document.getElementById('lod-policy-note').textContent = policyNotes[state.activeLod];
+  const mobTel = document.getElementById('mobile-telemetry-pill');
+  if (mobTel) {
+    mobTel.textContent = `${(metrics.totalTriangles ?? metrics.totalTris).toLocaleString()} · ${(metrics.totalBytes / 1024).toFixed(0)} KB`;
+  }
+
+  const keyPrefix = isRealPortalManifest(manifest) ? 'panel.policyPortal' : 'panel.policy';
+  const suffix = state.activeLod.charAt(0).toUpperCase() + state.activeLod.slice(1);
+  document.getElementById('lod-policy-note').textContent = i18n.t(`${keyPrefix}${suffix}`);
 }
 
 function focusWaypoint(wp) {
@@ -336,6 +483,7 @@ function focusWaypoint(wp) {
   state.activeWaypointStep = wp.step_index;
   engine.storeOverlay.setActiveWaypoint(wp.step_index);
   renderWaypointList(state.activeManifest);
+  renderMobileItems(state.activeManifest);
 
   const eyePos = new THREE.Vector3(wp.position.x, 1.48, wp.position.z);
   const lookAt = new THREE.Vector3(wp.look_at.x, wp.look_at.y, wp.look_at.z);
@@ -344,17 +492,13 @@ function focusWaypoint(wp) {
   const route = state.activeManifest?.navigation_route;
   const totalSteps = route?.waypoints?.length || 1;
   const remainingM = Math.max(0, (route?.total_distance_m || 0) - wp.distance_from_start_m);
-  updateWalkBanner({
-    stepIndex: wp.step_index,
-    totalSteps,
-    waypoint: wp,
-    remainingM,
-  });
+  updateWalkBanner({ stepIndex: wp.step_index, totalSteps, waypoint: wp, remainingM });
 
+  const wpLoc = i18n.localizeWaypoint(state.activeManifest?.scene_id, wp);
   document.getElementById('inspector-body').innerHTML = `
-    <strong>${wp.label}</strong> (${wp.zone})<br/>
-    ${wp.instruction}<br/>
-    Distance from entry: <code>${wp.distance_from_start_m.toFixed(1)}m</code>
+    <strong>${wpLoc.label}</strong> (${wp.zone})<br/>
+    ${wpLoc.instruction}<br/>
+    ${i18n.t('panel.distanceFromEntry')}<code>${wp.distance_from_start_m.toFixed(1)}m</code>
   `;
 }
 
@@ -364,24 +508,22 @@ function inspectAuditItem(item) {
   state.activeAuditId = item.id;
   engine.storeOverlay.setActiveAudit(item.id);
   renderAuditList(state.activeManifest);
+  renderMobileItems(state.activeManifest);
 
-  if (item.target_object_id) {
-    engine.highlightObject(item.target_object_id);
-  }
-  const camPos = new THREE.Vector3(
-    item.camera_position.x,
-    item.camera_position.y,
-    item.camera_position.z,
+  if (item.target_object_id) engine.highlightObject(item.target_object_id);
+  engine.animateCameraTo(
+    new THREE.Vector3(item.camera_position.x, item.camera_position.y, item.camera_position.z),
+    new THREE.Vector3(item.position.x, item.position.y, item.position.z),
+    680,
   );
-  const target = new THREE.Vector3(item.position.x, item.position.y, item.position.z);
-  engine.animateCameraTo(camPos, target, 680);
 
+  const aLoc = i18n.localizeAuditItem(state.activeManifest?.scene_id, item);
   const obj = state.activeManifest?.objects.find((o) => o.id === item.target_object_id);
   const lod = obj ? obj.lods[state.activeLod] || obj.lods.high : null;
   document.getElementById('inspector-body').innerHTML = `
-    <strong>${item.area_name} · ${item.score}/100</strong><br/>
-    ${item.summary}<br/>
-    Verified: <code>${item.inspected_at}</code>${lod ? ` · ${lod.triangles.toLocaleString()} tris` : ''}
+    <strong>${aLoc.areaName} · ${item.score}/100</strong><br/>
+    ${aLoc.summary}<br/>
+    ${i18n.t('panel.verifiedAt')}<code>${item.inspected_at}</code>${lod ? ` · ${lod.triangles.toLocaleString()} tris` : ''}
   `;
 
   const dlBtn = document.getElementById('btn-download-glb');
@@ -401,16 +543,14 @@ function selectAndFocusObject(obj) {
   state.selectedObjectId = obj.id;
   engine.highlightObject(obj.id);
   const hit = resolveSpatialFocus({ objects: [obj] }, obj.name);
-  if (hit) {
-    engine.animateCameraTo(hit.cameraPos, hit.target);
-  }
+  if (hit) engine.animateCameraTo(hit.cameraPos, hit.target);
 
   const lod = obj.lods[state.activeLod] || obj.lods.high;
+  const objName = i18n.localizeObjectName(state.activeManifest?.scene_id, obj);
   document.getElementById('inspector-body').innerHTML = `
-    <strong>${obj.name}</strong><br/>
-    Support: <code>${obj.support_surface}</code> · ${obj.bbox.width.toFixed(2)}×${obj.bbox.height.toFixed(2)}×${obj.bbox.depth.toFixed(2)}m<br/>
-    ${state.activeLod.toUpperCase()} LOD: ${lod.triangles.toLocaleString()} tris · ${(lod.size_bytes / 1024).toFixed(1)} KB${lod.draco_compressed ? ' · Draco' : ''}<br/>
-    SHA-256: <code>${lod.sha256.slice(0, 14)}…</code>
+    <strong>${objName}</strong><br/>
+    ${obj.bbox.width.toFixed(2)}×${obj.bbox.height.toFixed(2)}×${obj.bbox.depth.toFixed(2)}m<br/>
+    ${state.activeLod.toUpperCase()} LOD: ${lod.triangles.toLocaleString()} tris · ${(lod.size_bytes / 1024).toFixed(1)} KB
   `;
 
   const dlBtn = document.getElementById('btn-download-glb');
@@ -441,39 +581,41 @@ async function setPersona(persona, autoSwitchLod = true) {
   updateWalkBanner(null);
   state.activePersona = persona;
 
-  document.querySelectorAll('#persona-buttons .seg-btn').forEach((b) => {
+  document.querySelectorAll('#persona-buttons .seg-btn, #mobile-persona-buttons .seg-btn').forEach((b) => {
     b.classList.toggle('active', b.dataset.persona === persona);
   });
   syncLeftPaneVisibility(state.activeManifest);
 
-  const recommendedLod = persona === 'rider' ? 'mid' : 'high';
+  const recommendedLod =
+    state.activeManifest?.scene_type === 'real_video_architecture'
+      ? state.activeLod
+      : (persona === 'rider' ? 'mid' : 'high');
+
   if (autoSwitchLod && state.activeManifest && state.activeLod !== recommendedLod) {
     await renderManifest(state.activeManifest, recommendedLod);
   } else if (state.activeManifest && !isRealPortalManifest(state.activeManifest)) {
-    engine.setStoreOverlays(state.activeManifest, persona, handlePinClick);
+    engine.setStoreOverlays(state.activeManifest, persona, handlePinClick, {
+      localizeWaypoint: (sid, wp) => i18n.localizeWaypoint(sid, wp),
+      localizeAuditItem: (sid, it) => i18n.localizeAuditItem(sid, it),
+    });
+    renderMobileItems(state.activeManifest);
   }
 
-  if (persona === 'rider') {
-    showToast('Rider Mode · 3D Floor Route active · Mid/Low LOD saves cellular data in B1/B2 malls.');
-  } else {
-    showToast('Consumer Mode · High LOD active · Inspect verified transparent kitchen zones.');
-  }
+  showToast(i18n.t(persona === 'rider' ? 'toast.riderMode' : 'toast.consumerMode'));
 }
 
 async function setSceneGroup(group) {
   state.sceneGroup = group;
   renderScenePills();
   const list = filteredCatalog();
-  if (list.length > 0) {
-    await loadSceneById(list[0].scene_id);
-  }
+  if (list.length > 0) await loadSceneById(list[0].scene_id);
 }
 
 async function renderManifest(manifest, lodTier = state.activeLod) {
   state.activeManifest = manifest;
   state.activeLod = lodTier;
 
-  document.querySelectorAll('#lod-buttons .seg-btn').forEach((b) => {
+  document.querySelectorAll('#lod-buttons .seg-btn, #mobile-lod-buttons .seg-btn').forEach((b) => {
     b.classList.toggle('active', b.dataset.lod === lodTier);
   });
   document.querySelectorAll('#lighting-buttons .seg-btn').forEach((b) => {
@@ -494,8 +636,14 @@ async function renderManifest(manifest, lodTier = state.activeLod) {
   renderWaypointList(manifest);
   renderAuditList(manifest);
   renderSourceKeyframes(manifest);
-  engine.setStoreOverlays(manifest, state.activePersona, handlePinClick);
+  updateMobileSheet(manifest);
+
+  engine.setStoreOverlays(manifest, state.activePersona, handlePinClick, {
+    localizeWaypoint: (sid, wp) => i18n.localizeWaypoint(sid, wp),
+    localizeAuditItem: (sid, it) => i18n.localizeAuditItem(sid, it),
+  });
   engine.setOverlaysVisible(state.pinsVisible);
+  applyPanelState();
 }
 
 async function loadSceneById(sceneId) {
@@ -505,33 +653,28 @@ async function loadSceneById(sceneId) {
   state.activeWaypointStep = null;
   state.activeAuditId = null;
   state.activePortalIndex = 0;
-  document.getElementById('inspector-body').innerHTML =
-    'Click a 3D pin, source video frame, or architectural landmark to inspect geometry & hygiene details.';
+  document.getElementById('inspector-body').textContent = i18n.t('panel.inspectorDefault');
   document.getElementById('btn-download-glb').disabled = true;
 
   const entry = state.catalog.find((s) => s.scene_id === sceneId);
-  if (entry) {
-    state.sceneGroup = isRealVideoScene(entry) ? 'real' : 'synthetic';
-  }
+  if (entry) state.sceneGroup = isRealVideoScene(entry) ? 'real' : 'synthetic';
+
   let url = entry?.manifest_url ? `./${entry.manifest_url}` : `./scenes/${sceneId}/scene.json`;
   if (state.workerLive && state.workerUrl) {
     url = `${state.workerUrl.replace(/\/$/, '')}/api/v1/scenes/${sceneId}`;
   }
-  const resp = await fetch(`${url}${url.includes('?') ? '&' : '?'}v=arch5`);
+  const resp = await fetch(`${url}${url.includes('?') ? '&' : '?'}v=ux5`);
   const manifest = await resp.json();
   const defaultLod =
     manifest.scene_type === 'real_video_architecture'
       ? (state.activeLod || 'high')
       : (state.activePersona === 'rider' ? 'mid' : 'high');
   await renderManifest(manifest, defaultLod);
-  if (!isRealPortalManifest(manifest)) {
-    engine.resetCamera(520);
-  }
+  if (!isRealPortalManifest(manifest)) engine.resetCamera(520);
 }
 
 async function probeWorker(url, silent = false) {
   const clean = url.trim().replace(/\/$/, '');
-  const badge = document.getElementById('worker-badge');
   const probeEl = document.getElementById('worker-probe-result');
   try {
     const resp = await fetch(`${clean}/health`);
@@ -539,20 +682,16 @@ async function probeWorker(url, silent = false) {
     const data = await resp.json();
     state.workerUrl = clean;
     state.workerLive = true;
+    state.workerDevice = data.hardware?.device_name || data.service || 'Colab GPU';
     localStorage.setItem('spatialforge_worker_url', clean);
-    badge.className = 'status-pill status-live';
-    badge.innerHTML = `<span class="dot"></span>${data.hardware?.device_name || data.service || 'Colab GPU Live'}`;
-    if (!silent) {
-      probeEl.textContent = `Connected · ${data.hardware?.device_name || 'Edge Gateway'} Ready`;
-    }
+    syncWorkerBadge();
+    if (!silent && probeEl) probeEl.textContent = i18n.t('modal.connected', { device: state.workerDevice });
     return true;
   } catch (err) {
     state.workerLive = false;
-    badge.className = 'status-pill status-offline';
-    badge.innerHTML = '<span class="dot"></span>Edge Local';
-    if (!silent) {
-      probeEl.textContent = `Worker unreachable (${err.message}). Using baked offline stores.`;
-    }
+    state.workerDevice = '';
+    syncWorkerBadge();
+    if (!silent && probeEl) probeEl.textContent = i18n.t('modal.unreachable', { msg: err.message });
     return false;
   }
 }
@@ -571,24 +710,20 @@ async function bootstrapCatalog() {
     const data = await resp.json();
     state.catalog = data.scenes || [];
   }
-  // Default to Real-Video Abstracted 3D Architecture if present, otherwise synthetic stores
   const hasReal = state.catalog.some((s) => isRealVideoScene(s));
   state.sceneGroup = hasReal ? 'real' : 'synthetic';
   renderScenePills();
   const initialList = filteredCatalog();
-  if (initialList.length > 0) {
-    await loadSceneById(initialList[0].scene_id);
-  }
+  if (initialList.length > 0) await loadSceneById(initialList[0].scene_id);
 }
 
 async function runLiveGeneration(prompt) {
   if (!prompt.trim()) return;
   if (!state.workerLive || !state.workerUrl) {
-    showToast('Colab GPU Worker offline — open Capture to connect Colab GPU or use Locate.');
+    showToast(i18n.t('toast.workerOffline'));
     document.getElementById('worker-modal').classList.remove('hidden');
     return;
   }
-
   const wrap = document.getElementById('sse-progress-wrap');
   const badge = document.getElementById('sse-phase-badge');
   const msgEl = document.getElementById('sse-message');
@@ -604,7 +739,6 @@ async function runLiveGeneration(prompt) {
     const reader = resp.body.getReader();
     const decoder = new TextDecoder();
     let buffer = '';
-
     while (true) {
       const { value, done } = await reader.read();
       if (done) break;
@@ -626,25 +760,52 @@ async function runLiveGeneration(prompt) {
             lighting: ev.scene.lighting,
           });
           await renderManifest(ev.scene, state.activeLod);
-          showToast(`Reconstructed "${ev.scene.title}" on Colab GPU.`);
+          showToast(i18n.t('toast.reconstructed', { title: ev.scene.title }));
         }
       }
     }
   } catch (err) {
-    showToast(`Generation stream interrupted: ${err.message}`);
+    showToast(i18n.t('toast.streamError', { msg: err.message }));
   }
 }
+
+function refreshLocalizedViews() {
+  i18n.applyDom(document);
+  syncThemeButtonLabels(themeManager.isLight);
+  syncPinsButtonLabels();
+  syncWorkerBadge();
+  renderScenePills();
+  if (state.activeManifest) {
+    renderStoreCard(state.activeManifest);
+    renderWaypointList(state.activeManifest);
+    renderAuditList(state.activeManifest);
+    renderSourceKeyframes(state.activeManifest);
+    updateMobileSheet(state.activeManifest);
+    if (!isRealPortalManifest(state.activeManifest)) {
+      engine.setStoreOverlays(state.activeManifest, state.activePersona, handlePinClick, {
+        localizeWaypoint: (sid, wp) => i18n.localizeWaypoint(sid, wp),
+        localizeAuditItem: (sid, it) => i18n.localizeAuditItem(sid, it),
+      });
+    }
+    const suffix = state.activeLod.charAt(0).toUpperCase() + state.activeLod.slice(1);
+    const keyPrefix = isRealPortalManifest(state.activeManifest) ? 'panel.policyPortal' : 'panel.policy';
+    document.getElementById('lod-policy-note').textContent = i18n.t(`${keyPrefix}${suffix}`);
+  }
+  document.getElementById('inspector-body').textContent = i18n.t('panel.inspectorDefault');
+}
+
+i18n.onChange(() => refreshLocalizedViews());
 
 // --- Wire Controls ---
 document.querySelectorAll('#scene-group-buttons .seg-btn').forEach((btn) => {
   btn.onclick = () => setSceneGroup(btn.dataset.group);
 });
 
-document.querySelectorAll('#persona-buttons .seg-btn').forEach((btn) => {
+document.querySelectorAll('#persona-buttons .seg-btn, #mobile-persona-buttons .seg-btn').forEach((btn) => {
   btn.onclick = () => setPersona(btn.dataset.persona, true);
 });
 
-document.getElementById('btn-start-walk').onclick = () => {
+function toggleWalkthrough() {
   if (state.walking) {
     stopWalkthrough();
     return;
@@ -659,13 +820,16 @@ document.getElementById('btn-start-walk').onclick = () => {
     () => {
       state.walking = false;
       updateWalkButtonLabel();
-      showToast(`Arrived at ${route.pickup_label}`);
+      showToast(i18n.t('toast.arrived', { label: route.pickup_label }));
     },
     10000,
   );
-};
+}
 
-document.querySelectorAll('#lod-buttons .seg-btn').forEach((btn) => {
+document.getElementById('btn-start-walk').onclick = toggleWalkthrough;
+document.getElementById('btn-mobile-walk').onclick = toggleWalkthrough;
+
+document.querySelectorAll('#lod-buttons .seg-btn, #mobile-lod-buttons .seg-btn').forEach((btn) => {
   btn.onclick = () => {
     if (state.activeManifest) renderManifest(state.activeManifest, btn.dataset.lod);
   };
@@ -682,17 +846,32 @@ document.querySelectorAll('#lighting-buttons .seg-btn').forEach((btn) => {
 });
 
 document.getElementById('btn-theme-toggle').onclick = () => themeManager.toggleTheme();
-document.getElementById('btn-theme-toggle').textContent = themeManager.isLight ? 'Dark' : 'Light';
+document.getElementById('btn-mobile-theme').onclick = () => themeManager.toggleTheme();
+document.getElementById('btn-lang-toggle').onclick = () => i18n.cycleLang();
+document.getElementById('btn-mobile-lang').onclick = () => i18n.cycleLang();
 
-document.getElementById('btn-pins-toggle').onclick = () => {
+function togglePins() {
   state.pinsVisible = !state.pinsVisible;
   engine.setOverlaysVisible(state.pinsVisible);
-  const btn = document.getElementById('btn-pins-toggle');
-  if (btn) {
-    btn.classList.toggle('active', state.pinsVisible);
-    btn.textContent = state.pinsVisible ? '纯净建筑' : '显示标注';
-  }
-  showToast(state.pinsVisible ? '3D 动线与核验锚点已开启' : '纯净 3D 建筑沙盘视野');
+  syncPinsButtonLabels();
+  showToast(i18n.t(state.pinsVisible ? 'toast.pinsOn' : 'toast.pinsOff'));
+}
+document.getElementById('btn-pins-toggle').onclick = togglePins;
+document.getElementById('btn-mobile-pins').onclick = togglePins;
+
+document.getElementById('btn-collapse-left').onclick = () => setLeftPanelOpen(false);
+document.getElementById('btn-collapse-right').onclick = () => setRightPanelOpen(false);
+document.getElementById('btn-reopen-left').onclick = () => setLeftPanelOpen(true);
+document.getElementById('btn-reopen-right').onclick = () => setRightPanelOpen(true);
+
+document.getElementById('btn-mobile-preview').onclick = () => {
+  setDeviceMode(state.deviceMode === 'desktop' ? 'ios' : 'desktop');
+};
+document.querySelectorAll('#device-switch-buttons .seg-btn').forEach((btn) => {
+  btn.onclick = () => setDeviceMode(btn.dataset.device);
+});
+document.getElementById('btn-mobile-sheet-toggle').onclick = () => {
+  setMobileSheetExpanded(!state.mobileSheetExpanded);
 };
 
 document.getElementById('btn-hud-toggle').onclick = () => {
@@ -708,22 +887,20 @@ document.getElementById('btn-hud-restore').onclick = () => {
 
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT') return;
-  if (e.key.toLowerCase() === 'h') {
+  const k = e.key.toLowerCase();
+  if (k === 'h') {
     const hidden = themeManager.toggleHud();
-    engine.setOverlaysVisible(!hidden);
+    engine.setOverlaysVisible(!hidden && state.pinsVisible);
     document.getElementById('btn-hud-restore').classList.toggle('hidden', !hidden);
+  } else if (e.key === '[') {
+    setLeftPanelOpen(!state.leftPanelOpen);
+  } else if (e.key === ']') {
+    setRightPanelOpen(!state.rightPanelOpen);
   }
 });
 
 document.getElementById('btn-reset-cam').onclick = () => {
   stopWalkthrough();
-  if (isRealPortalManifest(state.activeManifest)) {
-    const portal = state.activeManifest.portals[state.activePortalIndex] || state.activeManifest.portals[0];
-    const cp = portal.camera_position;
-    const ct = portal.camera_target;
-    engine.animateCameraTo(new THREE.Vector3(cp.x, cp.y, cp.z), new THREE.Vector3(ct.x, ct.y, ct.z), 480);
-    return;
-  }
   updateWalkBanner(null);
   engine.resetCamera();
 };
@@ -739,49 +916,31 @@ document.getElementById('btn-focus').onclick = () => {
   const q = document.getElementById('command-input').value;
   if (!q.trim()) return;
   const lower = q.toLowerCase();
-
-  if (isRealPortalManifest(state.activeManifest)) {
-    const idx = state.activeManifest.portals.findIndex(
-      (p) =>
-        p.label.toLowerCase().includes(lower) ||
-        p.summary.toLowerCase().includes(lower) ||
-        (p.vlm_landmarks || []).some((l) => l.toLowerCase().includes(lower)) ||
-        (lower.includes('后厨') && p.zone === 'kitchen') ||
-        (lower.includes('明厨') && p.zone === 'kitchen') ||
-        (lower.includes('取餐') && p.zone === 'pickup'),
-    );
-    if (idx >= 0) {
-      selectPortalStation(idx);
-      showToast(`Teleported to ${state.activeManifest.portals[idx].label}`);
-      return;
-    }
-  }
-
   const audits = state.activeManifest?.kitchen_audit || [];
   const auditMatch = audits.find(
     (a) =>
       a.area_name.toLowerCase().includes(lower) ||
-      (lower.includes('后厨') && a.area_name.includes('明厨')) ||
       (lower.includes('kitchen') && a.area_name.includes('明厨')) ||
+      (lower.includes('后厨') && a.area_name.includes('明厨')) ||
       (lower.includes('取餐') && a.area_name.includes('取餐')) ||
       (lower.includes('冷链') && a.area_name.includes('冷链')),
   );
   if (auditMatch && state.activePersona === 'consumer') {
     inspectAuditItem(auditMatch);
-    showToast(`Kitchen Audit · ${auditMatch.area_name} (${auditMatch.score}/100)`);
+    const aLoc = i18n.localizeAuditItem(state.activeManifest?.scene_id, auditMatch);
+    showToast(i18n.t('toast.auditLocated', { name: aLoc.areaName, score: auditMatch.score }));
     return;
   }
   const hit = resolveSpatialFocus(state.activeManifest, q);
   if (hit) {
     selectAndFocusObject(hit.object);
-    showToast(`Located · ${hit.object.name}`);
+    showToast(i18n.t('toast.located', { name: i18n.localizeObjectName(state.activeManifest?.scene_id, hit.object) }));
   }
 };
 
 document.getElementById('btn-generate').onclick = () => {
   runLiveGeneration(document.getElementById('command-input').value);
 };
-
 document.getElementById('command-input').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') document.getElementById('btn-focus').click();
 });
@@ -794,8 +953,7 @@ document.getElementById('btn-close-modal').onclick = () => {
   document.getElementById('worker-modal').classList.add('hidden');
 };
 document.getElementById('btn-connect-worker').onclick = async () => {
-  const ok = await probeWorker(document.getElementById('worker-url-input').value);
-  if (ok) {
+  if (await probeWorker(document.getElementById('worker-url-input').value)) {
     await bootstrapCatalog();
     document.getElementById('worker-modal').classList.add('hidden');
   }
@@ -803,15 +961,17 @@ document.getElementById('btn-connect-worker').onclick = async () => {
 document.getElementById('btn-disconnect-worker').onclick = async () => {
   state.workerUrl = '';
   state.workerLive = false;
+  state.workerDevice = '';
   localStorage.removeItem('spatialforge_worker_url');
+  syncWorkerBadge();
   await bootstrapCatalog();
   document.getElementById('worker-modal').classList.add('hidden');
 };
 
-// Expose deterministic control handle for automated visual audit & product GIF/video capture
 window.__SPATIALFORGE__ = {
   engine,
   themeManager,
+  i18n,
   loadSceneById,
   setSceneGroup,
   focusKeyframe: focusSourceKeyframe,
@@ -822,16 +982,13 @@ window.__SPATIALFORGE__ = {
     engine.controls.update();
   },
   selectPortal: selectPortalStation,
-  orbitPortal: (dx = 0.85, dy = 0.15, dz = 2.65) => {
-    const portal = state.activeManifest?.portals?.[state.activePortalIndex];
-    const ct = portal?.camera_target || { x: 0.0, y: 1.18, z: -0.35 };
-    engine.cameraAnim = null;
-    engine.camera.position.set(dx, 1.42 + dy, dz);
-    engine.controls.target.set(ct.x, ct.y, ct.z);
-    engine.controls.update();
-  },
   setPersona,
   setLod: (tier) => state.activeManifest && renderManifest(state.activeManifest, tier),
+  setLang: (lang) => i18n.setLang(lang),
+  setLeftPanelOpen,
+  setRightPanelOpen,
+  setDeviceMode,
+  setMobileSheetExpanded,
   setWalkProgress: (u) => {
     const route = state.activeManifest?.navigation_route;
     if (!route) return null;
@@ -843,28 +1000,16 @@ window.__SPATIALFORGE__ = {
     if (item) inspectAuditItem(item);
     return item?.area_name || null;
   },
-  openCaptureModal: (open) => {
-    document.getElementById('worker-modal').classList.toggle('hidden', !open);
-  },
-  focus: (q) => {
-    const hit = resolveSpatialFocus(state.activeManifest, q);
-    if (hit) selectAndFocusObject(hit.object);
-    return hit?.object?.name || null;
-  },
   setTourProgress: (u) => engine.sequencer.setProgress(u),
   setTheme: (isLight) => {
     themeManager.setLight(isLight);
-    document.getElementById('btn-theme-toggle').textContent = isLight ? 'Dark' : 'Light';
+    syncThemeButtonLabels(isLight);
     if (state.activeManifest) engine.applyEnvironment(state.activeManifest.lighting, isLight);
   },
   setPinsVisible: (visible) => {
     state.pinsVisible = Boolean(visible);
     engine.setOverlaysVisible(state.pinsVisible);
-    const btn = document.getElementById('btn-pins-toggle');
-    if (btn) {
-      btn.classList.toggle('active', state.pinsVisible);
-      btn.textContent = state.pinsVisible ? '纯净建筑' : '显示标注';
-    }
+    syncPinsButtonLabels();
   },
   setHudHidden: (hidden) => {
     themeManager.setHudHidden(hidden);
@@ -873,4 +1018,7 @@ window.__SPATIALFORGE__ = {
   },
 };
 
+refreshLocalizedViews();
+applyPanelState();
+setDeviceMode(state.deviceMode);
 bootstrapCatalog();
