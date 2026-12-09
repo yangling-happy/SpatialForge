@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 416" width="920" height="416">
   <rect width="920" height="416" rx="14" fill="#09090b" stroke="#27272a" stroke-width="1.5"/>
   <g font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, sans-serif">
-    <text x="36" y="40" font-size="18" font-weight="600" fill="#fafafa">Adaptive 3-Tier LOD Pyramid Benchmark</text>
-    <text x="36" y="62" font-size="12" fill="#71717a">Measured .glb payloads via glTF-Transform (Meshoptimizer + Draco + Sharp WebP) · benchmarks/lod_benchmark.json</text>
+    <text x="36" y="40" font-size="18" font-weight="600" fill="#fafafa">3-Tier Adaptive LOD Benchmark</text>
+    <text x="36" y="62" font-size="12" fill="#71717a">Draco + WebP payloads · benchmarks/lod_benchmark.json</text>
     
   <g transform="translate(36, 94)">
     <text x="0" y="14" font-size="14" font-weight="600" fill="#fafafa">B1 Specialty Coffee Bar (13 PBR assets)</text>

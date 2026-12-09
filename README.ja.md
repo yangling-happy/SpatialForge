@@ -85,7 +85,12 @@
 
 <div align="center">
   <img src="docs/media/product-user-flow.gif" alt="SpatialForge 利用フロー" width="92%"/>
-  <br/><sub><strong>1280×800 H.264 デモ動画（25.7s）：</strong><a href="docs/media/spatialforge-demo.mp4"><code>docs/media/spatialforge-demo.mp4</code></a></sub>
+  <br/><sub>リアルタイム3言語切替（日本語 / 中文 / EN）・開閉式サイドバー対応（<a href="docs/media/spatialforge-demo.mp4">H.264 動画</a>）。</sub>
+</div>
+
+<div align="center">
+  <img src="docs/media/mobile-android-ios-demo.png" alt="SpatialForge iOS・Android モバイルビュー" width="94%"/>
+  <br/><sub><strong>iOS・Android モバイル表示：</strong>Web 上部の <code>モバイル</code> で切替、または RealityKit（<code>iosApp/</code>）・Filament（<code>androidApp/</code>）を実行できます。</sub>
 </div>
 
 | 3D 店舗（検証済み `.glb` 全210個） | フロア・受取口 | 衛生評価 | HIGH | MID（4G/5G） | LOW（弱電波） | 干渉 |

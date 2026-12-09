@@ -85,7 +85,12 @@ Tested end-to-end across 5 clips (`video_ingest.py` blur filtering + face blur +
 
 <div align="center">
   <img src="docs/media/product-user-flow.gif" alt="SpatialForge Interactive 3D Store Map Flow" width="92%"/>
-  <br/><sub><strong>1280×800 H.264 Demo (25.7s):</strong> <a href="docs/media/spatialforge-demo.mp4"><code>docs/media/spatialforge-demo.mp4</code></a></sub>
+  <br/><sub>WebGL2 UI with live EN / 中文 / 日本語 switching, collapsible sidebars, and <a href="docs/media/spatialforge-demo.mp4">H.264 demo reel</a>.</sub>
+</div>
+
+<div align="center">
+  <img src="docs/media/mobile-android-ios-demo.png" alt="SpatialForge Mobile Views on iOS and Android" width="94%"/>
+  <br/><sub><strong>iOS &amp; Android Views:</strong> Switch interactively in the Web topbar (<code>Mobile</code>) or run native RealityKit (<code>iosApp/</code>) &amp; Filament (<code>androidApp/</code>).</sub>
 </div>
 
 | Store Scene (210 Verified `.glb` Total) | Floor · Pickup | Hygiene | HIGH | MID (4G/5G) | LOW (B1 Weak Signal) | Collisions |

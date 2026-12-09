@@ -85,7 +85,12 @@
 
 <div align="center">
   <img src="docs/media/product-user-flow.gif" alt="SpatialForge 产品使用流程动图" width="92%"/>
-  <br/><sub><strong>1280×800 H.264 演示视频（25.7s）：</strong><a href="docs/media/spatialforge-demo.mp4"><code>docs/media/spatialforge-demo.mp4</code></a></sub>
+  <br/><sub>支持实时三语切换（中文 / EN / 日本語）、可收起侧边栏，另附 <a href="docs/media/spatialforge-demo.mp4">H.264 演示视频</a>。</sub>
+</div>
+
+<div align="center">
+  <img src="docs/media/mobile-android-ios-demo.png" alt="SpatialForge iOS 与 Android 移动端演示视图" width="94%"/>
+  <br/><sub><strong>iOS 与 Android 移动视图：</strong>可在 Web 顶栏一键预览（<code>移动端</code>），或直接运行原生 RealityKit（<code>iosApp/</code>）与 Filament（<code>androidApp/</code>）。</sub>
 </div>
 
 | 预烘焙门店（全仓共 210 个校验 `.glb`） | 楼层 · 取餐口 | 明厨评分 | HIGH | MID（4G/5G） | LOW（B1 弱网） | 穿模 |

@@ -185,8 +185,8 @@ def write_lod_benchmark_chart() -> None:
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 416" width="920" height="416">
   <rect width="920" height="416" rx="14" fill="#09090b" stroke="#27272a" stroke-width="1.5"/>
   <g font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, sans-serif">
-    <text x="36" y="40" font-size="18" font-weight="600" fill="#fafafa">Adaptive 3-Tier LOD Pyramid Benchmark</text>
-    <text x="36" y="62" font-size="12" fill="#71717a">Measured .glb payloads via glTF-Transform (Meshoptimizer + Draco + Sharp WebP) · benchmarks/lod_benchmark.json</text>
+    <text x="36" y="40" font-size="18" font-weight="600" fill="#fafafa">3-Tier Adaptive LOD Benchmark</text>
+    <text x="36" y="62" font-size="12" fill="#71717a">Draco + WebP payloads · benchmarks/lod_benchmark.json</text>
     {''.join(rows_svg)}
   </g>
 </svg>
@@ -202,23 +202,23 @@ def write_collision_benchmark_chart() -> None:
     svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 248" width="920" height="248">
   <rect width="920" height="248" rx="14" fill="#09090b" stroke="#27272a" stroke-width="1.5"/>
   <g font-family="-apple-system, BlinkMacSystemFont, SF Pro Text, Inter, sans-serif">
-    <text x="36" y="40" font-size="18" font-weight="600" fill="#fafafa">Multi-Tier 3D AABB Physics &amp; Grounding Solver ({d['trials']} Scenes)</text>
-    <text x="36" y="62" font-size="12" fill="#71717a">Topological N-level support solver eliminates interpenetration &amp; floating objects · benchmarks/collision_benchmark.json</text>
+    <text x="36" y="40" font-size="18" font-weight="600" fill="#fafafa">3D AABB Physics Solver ({d['trials']} Scenes)</text>
+    <text x="36" y="62" font-size="12" fill="#71717a">benchmarks/collision_benchmark.json</text>
 
     <rect x="36" y="84" width="268" height="128" rx="10" fill="#111113" stroke="#27272a"/>
-    <text x="56" y="110" font-size="11" font-weight="500" fill="#71717a">TOTAL AABB COLLISIONS</text>
+    <text x="56" y="110" font-size="11" font-weight="500" fill="#71717a">COLLISIONS</text>
     <text x="56" y="152" font-size="32" font-weight="700" fill="#a1a1aa">{raw['total_collisions']} → <tspan fill="#fafafa">{post['total_collisions']}</tspan></text>
-    <text x="56" y="188" font-size="12" fill="#a1a1aa">Avg {raw['avg_collisions_per_scene']} / scene → 0.0 / scene</text>
+    <text x="56" y="188" font-size="12" fill="#a1a1aa">{raw['avg_collisions_per_scene']} → 0.0 per scene</text>
 
     <rect x="326" y="84" width="268" height="128" rx="10" fill="#111113" stroke="#27272a"/>
-    <text x="346" y="110" font-size="11" font-weight="500" fill="#71717a">FLOATING / SINKING ASSETS</text>
+    <text x="346" y="110" font-size="11" font-weight="500" fill="#71717a">FLOATING / SINKING</text>
     <text x="346" y="152" font-size="32" font-weight="700" fill="#a1a1aa">{raw['total_floating_objects']} → <tspan fill="#fafafa">{post['total_floating_objects']}</tspan></text>
-    <text x="346" y="188" font-size="12" fill="#a1a1aa">Nested DAG support grounding enforced</text>
+    <text x="346" y="188" font-size="12" fill="#a1a1aa">DAG support grounded</text>
 
     <rect x="616" y="84" width="268" height="128" rx="10" fill="#111113" stroke="#27272a"/>
-    <text x="636" y="110" font-size="11" font-weight="500" fill="#71717a">ZERO-DEFECT VALIDITY</text>
+    <text x="636" y="110" font-size="11" font-weight="500" fill="#71717a">VALID LAYOUTS</text>
     <text x="636" y="152" font-size="32" font-weight="700" fill="#a1a1aa">{raw['zero_defect_rate_pct']}% → <tspan fill="#22c55e">{post['zero_defect_rate_pct']}%</tspan></text>
-    <text x="636" y="188" font-size="12" fill="#a1a1aa">100% physically valid layouts</text>
+    <text x="636" y="188" font-size="12" fill="#a1a1aa">Zero overlaps</text>
   </g>
 </svg>
 """
