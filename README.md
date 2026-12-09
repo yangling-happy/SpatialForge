@@ -4,7 +4,7 @@
 
 **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-[![Live 3D Demo](https://img.shields.io/badge/Live%203D%20Demo-GitHub%20Pages%20(WebGL2)-2563eb?style=flat-square)](https://yangling-happy.github.io/SpatialForge/)
+[![Live 3D Demo](https://img.shields.io/badge/Live%203D%20Demo-GitHub%20Pages-2563eb?style=flat-square)](https://yangling-happy.github.io/SpatialForge/)
 [![CI](https://img.shields.io/badge/CI-Python%20%7C%20Go%20%7C%20KMP%20%7C%20Web-18181b?style=flat-square)](.github/workflows/ci.yml)
 [![Colab Pro+ GPU](https://img.shields.io/badge/Colab%20Pro%2B-A100--80GB%20Hunyuan3D--2%20%2B%20Qwen2.5--VL-18181b?style=flat-square)](docs/COLAB_PLAYBOOK.md)
 [![Go Edge Gateway](https://img.shields.io/badge/Go%20Gateway-6.6MB%20Binary-18181b?style=flat-square)](gateway-go/)
