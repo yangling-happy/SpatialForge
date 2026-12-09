@@ -12,81 +12,83 @@
 
 </div>
 
-**SpatialForge** は、スマホの店舗動画から軽量な **3D実写店舗マップ** を構築するエッジ＆クラウド協調エンジンです。地下商業施設や密集路地での **配達員ラスト100m案内** と、消費者の **オープンキッチン3D衛生確認** を、**Google Colab Pro+（追加API費ゼロ）＋ Go エッジゲートウェイ ＋ Kotlin Multiplatform** で実現します。
+**SpatialForge** は、スマホの店舗動画から軽量なオフライン 3D 店舗マップを構築するエンジンです。地下街や密集路地での**配達員ラスト 100m 案内**と、消費者の**オープンキッチン 3D 確認**を、Google Colab Pro+（追加 API 費ゼロ）・Go ゲートウェイ・Kotlin Multiplatform で実現します。
 
 ---
 
-## 実写店舗動画 → 建築ジオラマ級 3A PBR 3D ツイン（Colab A100-80GB · Qwen2.5-VL + Hunyuan3D-2 2K UV）
+## 実写動画 → 3D 建築
 
-字幕やカット飛びが多い実写動画から単純に深度メッシュを作ると破綻が発生します。**SpatialForge** は **Colab GPU `Qwen2.5-VL`** で建築構造・内装・看板・動線を抽出し、**Colab `NVIDIA A100-SXM4-80GB`** 上の **Tencent `Hunyuan3D-2` + `Hunyuan3DPaint`** で **10 種の 2K UV テクスチャ付き造形** を生成。中華瓦屋根・透過キッチン・地下ガラス店舗・法線/粗さ PBR 材質・微細アニメーションを備え、**干渉ゼロ・ピン非重複（Pure View 切替）** で **60–120 FPS** 描画します。
+カット飛びや字幕を含む店舗動画を直接深度メッシュ化すると破綻します。SpatialForge はカット分割と顔ぼかしの後、**Qwen2.5-VL** で建築構造・看板・動線を抽出し、**Colab A100** 上の **Hunyuan3D-2** で 10 種の 2K UV 造形を生成、干渉ゼロ・3 段階 LOD の 360° PBR 3D 建築として出力します。
 
 <div align="center">
   <img src="docs/media/real-video-3d-buildings.gif" alt="Colab A100 Qwen2.5-VL + Hunyuan3D-2 実写動画 3D 建築デモ" width="94%"/>
-  <br/><sub>2026年12月の Bilibili 実拍動画3本から構築した3つの360° 3A PBR 3D 建築ツイン（干渉ゼロ・40–124 ms ロード・60–120 FPS）。</sub>
+  <br/><sub>2026年12月の Bilibili 実拍動画3本の WebGL2 描画（干渉ゼロ・40–124 ms ロード・60–120 FPS）。</sub>
 </div>
 
 <div align="center">
-  <img src="docs/media/real_cases/real-to-3d-architecture.png" alt="実写フレームから Colab A100 Hunyuan3D-2 2K UV・3D 建築ツインへの比較" width="96%"/>
+  <img src="docs/media/real_cases/real-to-3d-architecture.png" alt="実写フレームから Colab A100 Hunyuan3D-2 2K UV・3D 建築への比較" width="96%"/>
+  <br/><sub>顔ぼかし済み実写フレーム → Colab A100 <code>Hunyuan3D-2</code> 2K UV 造形 → 360° PBR 3D 建築。</sub>
 </div>
 
 <div align="center">
   <img src="docs/media/real_cases/colab-a100-hunyuan3d-heroes.png" alt="Colab A100 Hunyuan3D-2 10種 2K UV 造形一覧" width="92%"/>
+  <br/><sub>Colab A100 <code>Hunyuan3D-2</code> で生成した 10 種の 2K UV 造形（WebGL2 描画）。</sub>
 </div>
 
-| 実拍抽象 3D 建築（96 `.glb`） | 元動画（2026-12） | Colab A100 2K UV 造形（`Hunyuan3D-2`） | HIGH | LOW（弱電波） | 干渉 | Qwen2.5-VL |
+| 3D 建築（96 `.glb`） | 元動画（2026-12） | A100 2K UV 造形 | HIGH | LOW（弱電波） | 干渉 | 評価 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **深セン城中村 手作り肉まん店** | [`BV1Vkk9zaEwy`](https://www.bilibili.com/video/BV1Vkk9zaEwy) | 竹せいろ＋電動バイク2台＋赤椅子＋看板 | 99.5K面 (2,097 KB) | 19.4K面 (398 KB, **-81.0%**) | `0` | **A · 95** |
-| **上海 華盛街 B1 地下商店街** | [`BV1F6kDzTE9n`](https://www.bilibili.com/video/BV1F6kDzTE9n) | アニメ展示棚＋観葉植物プランター2基 | 68.0K面 (998 KB) | 11.9K面 (220 KB, **-78.0%**) | `0` | **A · 96** |
+| **上海 華盛街 B1 地下商店街** | [`BV1F6kDzTE9n`](https://www.bilibili.com/video/BV1F6kDzTE9n) | アニメ展示棚＋プランター2基 | 68.0K面 (998 KB) | 11.9K面 (220 KB, **-78.0%**) | `0` | **A · 96** |
 | **北京 姚江胡同カフェ** | [`BV1tqCMzwE81`](https://www.bilibili.com/video/BV1tqCMzwE81) | 青石獅子2体＋雪木＋赤提灯＋エスプレッソマシン | 145.4K面 (2,306 KB) | 33.0K面 (615 KB, **-73.3%**) | `0` | **A · 97** |
 
 ---
 
-## 実写動画検証ケース（2025–2026 実拍映像 · Colab Pro+ GPU 実測）
+## 実写動画の検証
 
-以下 5 本の実拍動画で `video_ingest.py`（適応ブレ除去＋OpenCV顔ぼかし）および **Colab Pro+ NVIDIA L4 GPU** 上の `Qwen2.5-VL-7B-Instruct`・`COLMAP SfM` を実測検証済みです（生データ：[`benchmarks/real_video_cases.json`](benchmarks/real_video_cases.json)）。
+5 本の実写動画で `video_ingest.py`（ブレ除去・顔ぼかし）と Colab GPU 上の `Qwen2.5-VL-7B`・`COLMAP SfM` を検証済みです（生データ：[`benchmarks/real_video_cases.json`](benchmarks/real_video_cases.json)）。
 
 <table>
   <tr>
     <td width="50%">
       <img src="docs/media/real_cases/case1-sz-baozi.gif" alt="深セン城中村 手作り肉まん店（2026-12-07）" width="240"/>
-      <br/><strong>Case 1 · 深セン城中村オープンキッチン</strong>（<a href="docs/media/real_cases/case1-sz-baozi.mp4">MP4</a> · <a href="https://www.bilibili.com/video/BV1Vkk9zaEwy">Bilibili 2026-12-07</a>）
-      <br/><sub>70フレーム→ブレ除去21→36採用・<strong>顔15件マスク</strong>・Qwen2.5-VL（17.0s）が衛生評価 <strong>95/100</strong> と3ステップ誘導を生成。</sub>
+      <br/><strong>Case 1 · 深セン肉まん店</strong>（<a href="docs/media/real_cases/case1-sz-baozi.mp4">MP4</a> · <a href="https://www.bilibili.com/video/BV1Vkk9zaEwy">Bilibili</a>）
+      <br/><sub>70 → 36 採用・<strong>顔15件マスク</strong>・Qwen2.5-VL（17.0s）：衛生 <strong>95/100</strong>・3ステップ誘導。</sub>
     </td>
     <td width="50%">
       <img src="docs/media/real_cases/case2-sh-underground-mall.gif" alt="上海 地下商店街（2026-12-07）" width="100%"/>
-      <br/><strong>Case 2 · 上海 華盛街 地下商店街</strong>（<a href="docs/media/real_cases/case2-sh-underground-mall.mp4">MP4</a> · <a href="https://www.bilibili.com/video/BV1F6kDzTE9n">Bilibili 2026-12-07</a>）
-      <br/><sub>71フレーム→ブレ除去21→36採用・<strong>顔17件マスク</strong>・Qwen2.5-VL（10.4s）が <code>人民広場駅7番出口</code> 等の地下誘導を抽出。</sub>
+      <br/><strong>Case 2 · 上海 華盛街 B1 地下商店街</strong>（<a href="docs/media/real_cases/case2-sh-underground-mall.mp4">MP4</a> · <a href="https://www.bilibili.com/video/BV1F6kDzTE9n">Bilibili</a>）
+      <br/><sub>71 → 36 採用・<strong>顔17件マスク</strong>・Qwen2.5-VL（10.4s）：<code>人民広場駅7番出口</code> 等の地下誘導を抽出。</sub>
     </td>
   </tr>
   <tr>
     <td width="50%">
       <img src="docs/media/real_cases/case3-bj-hutong-coffee.gif" alt="北京 胡同カフェ（2026-12-06）" width="100%"/>
-      <br/><strong>Case 3 · 北京 姚江胡同カフェ</strong>（<a href="docs/media/real_cases/case3-bj-hutong-coffee.mp4">MP4</a> · <a href="https://www.bilibili.com/video/BV1tqCMzwE81">Bilibili 2026-12-06</a>）
-      <br/><sub>70フレーム→ブレ除去21→36採用・<strong>顔10件マスク</strong>・Qwen2.5-VL（17.1s）が胡同入口と赤色案内板をランドマーク化。</sub>
+      <br/><strong>Case 3 · 北京 姚江胡同カフェ</strong>（<a href="docs/media/real_cases/case3-bj-hutong-coffee.mp4">MP4</a> · <a href="https://www.bilibili.com/video/BV1tqCMzwE81">Bilibili</a>）
+      <br/><sub>70 → 36 採用・<strong>顔10件マスク</strong>・Qwen2.5-VL（17.1s）：胡同入口と案内板をランドマーク化。</sub>
     </td>
     <td width="50%">
       <img src="docs/media/real_cases/case4-urban-alley.gif" alt="密集路地ウォークスルー" width="240"/>
-      <br/><strong>Case 4 · GPS劣化 密集路地</strong>（<a href="docs/media/real_cases/case4-urban-alley.mp4">MP4</a> · <code>HumynLabs/Street-videos</code>）
-      <br/><sub>71フレーム→ブレ除去21→50採用・<strong>顔163件マスク</strong>・COLMAP SfM（207s）で <strong>541個の3D点群</strong> を再構築（誤差0.74px）。</sub>
+      <br/><strong>Case 4 · 密集路地</strong>（<a href="docs/media/real_cases/case4-urban-alley.mp4">MP4</a> · <code>HumynLabs/Street-videos</code>）
+      <br/><sub>71 → 50 採用・<strong>顔163件マスク</strong>・COLMAP SfM（207s）：<strong>541個の3D点群</strong>（誤差0.74px）。</sub>
     </td>
   </tr>
 </table>
 
 <div align="center">
   <img src="docs/media/real_cases/case4-4k-storefront-colmap.png" alt="4K 商店街 COLMAP 3D 再構築" width="96%"/>
-  <br/><sub><strong>Case 5 · 4K 商店街連続実拍：</strong>COLMAP Exhaustive SfM（<code>16/35</code> カメラ登録・再投影誤差 <code>0.0054px</code>）＋ Qwen2.5-VL 看板認識（<code>SOL COFFEE</code>）。</sub>
+  <br/><sub><strong>Case 5 · 4K 商店街実拍：</strong>顔13件マスク・COLMAP SfM（<code>16/35</code> カメラ、誤差 <code>0.0054px</code>）・Qwen2.5-VL 看板認識（<code>SOL COFFEE</code>）。</sub>
 </div>
 
 ---
 
-## インタラクティブ 3D 店舗マップデモ
+## インタラクティブ 3D 店舗デモ
 
 <div align="center">
   <img src="docs/media/product-user-flow.gif" alt="SpatialForge 利用フロー" width="92%"/>
-  <br/><sub><strong>編集済み 1280×800 H.264 デモ動画（25.7s）：</strong><a href="docs/media/spatialforge-demo.mp4"><code>docs/media/spatialforge-demo.mp4</code></a></sub>
+  <br/><sub><strong>1280×800 H.264 デモ動画（25.7s）：</strong><a href="docs/media/spatialforge-demo.mp4"><code>docs/media/spatialforge-demo.mp4</code></a></sub>
 </div>
 
-| 3D 店舗シーン（検証済み `.glb` 全204個） | フロア・受取口 | 衛生評価 | HIGH（消費者） | MID（配達員 4G/5G） | LOW（地下弱電波） | 干渉 |
+| 3D 店舗（検証済み `.glb` 全210個） | フロア・受取口 | 衛生評価 | HIGH | MID（4G/5G） | LOW（弱電波） | 干渉 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **B1 Specialty Coffee Bar** | `B1-W14 · A04` | **A · 98** | 3,211 KB | 916 KB (**-71.5%**) | 358 KB (**-88.9%**) | `3 → 0` |
 | **Tower B2 Open-Kitchen Bistro** | `B2-08 · B12` | **A · 97** | 3,137 KB | 974 KB (**-69.0%**) | 380 KB (**-87.9%**) | `1 → 0` |
@@ -94,9 +96,9 @@
 
 ---
 
-## クイックスタート＆構成
+## クイックスタート
 
-構成・API仕様は [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)、Colab 実行手順は [`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) を参照してください。
+構成・API仕様は [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)、Colab 手順は [`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) を参照してください。
 
 ```bash
 make run                                            # Go ゲートウェイ＋3D店舗UI起動（GPU不要）
