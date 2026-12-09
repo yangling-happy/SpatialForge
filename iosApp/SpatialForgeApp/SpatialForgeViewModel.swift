@@ -18,8 +18,8 @@ enum IOSUserPersona: String, CaseIterable, Identifiable {
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .rider: return "Rider 骑手找店"
-        case .consumer: return "Consumer 明厨探店"
+        case .rider: return "Rider"
+        case .consumer: return "Kitchen"
         }
     }
 }

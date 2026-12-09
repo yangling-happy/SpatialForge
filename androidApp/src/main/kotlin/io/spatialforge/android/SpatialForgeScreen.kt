@@ -243,7 +243,7 @@ fun SpatialForgeScreen(
                                     RouteWalkthroughEngine.recommendLodForPersona(UserPersonaMode.RIDER, false)
                                 )
                             },
-                            label = { Text("Rider 骑手找店") },
+                            label = { Text("Rider") },
                         )
                         FilterChip(
                             selected = persona == UserPersonaMode.CONSUMER,
@@ -253,7 +253,7 @@ fun SpatialForgeScreen(
                                     RouteWalkthroughEngine.recommendLodForPersona(UserPersonaMode.CONSUMER, false)
                                 )
                             },
-                            label = { Text("Consumer 明厨探店") },
+                            label = { Text("Kitchen") },
                         )
                     }
 
