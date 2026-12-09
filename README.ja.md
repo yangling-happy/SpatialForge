@@ -16,24 +16,28 @@
 
 ---
 
-## 実写店舗動画 → クリーンな 3D 建築デジタルツイン（Colab A100-80GB · Qwen2.5-VL + Hunyuan3D-2）
+## 実写店舗動画 → 建築ジオラマ級 3A PBR 3D ツイン（Colab A100-80GB · Qwen2.5-VL + Hunyuan3D-2 2K UV）
 
-字幕やカット飛びが多い実写店舗動画から単純に深度メッシュを作ると破綻・欠損が発生します。**SpatialForge** は **Colab GPU `Qwen2.5-VL`** で建築構造・看板・動線・衛生評価を抽出し、**Colab `NVIDIA A100-SXM4-80GB`** 上の **Tencent `Hunyuan3D-2`（`320³`）** で石獅子・竹せいろ・電動バイク・雪木などの主要造形を生成、破綻ゼロ・360°回転可能な 3A PBR 建築モデルとして WebGL2（**120 FPS**）で描画します。
+字幕やカット飛びが多い実写動画から単純に深度メッシュを作ると破綻が発生します。**SpatialForge** は **Colab GPU `Qwen2.5-VL`** で建築構造・内装・看板・動線を抽出し、**Colab `NVIDIA A100-SXM4-80GB`** 上の **Tencent `Hunyuan3D-2` + `Hunyuan3DPaint`** で **10 種の 2K UV テクスチャ付き造形** を生成。中華瓦屋根・透過キッチン・地下ガラス店舗・法線/粗さ PBR 材質・微細アニメーションを備え、**干渉ゼロ・ピン非重複（Pure View 切替）** で **60–120 FPS** 描画します。
 
 <div align="center">
-  <img src="docs/media/real-video-3d-buildings.gif" alt="Colab A100 Qwen2.5-VL + Hunyuan3D-2 実写動画 3D 建築抽象デモ" width="94%"/>
-  <br/><sub>2026年12月の Bilibili 実拍動画3本から構築した3つの360° 3A PBR 3D 建築モデル（干渉ゼロ・20–23 ms ロード・120 FPS）。</sub>
+  <img src="docs/media/real-video-3d-buildings.gif" alt="Colab A100 Qwen2.5-VL + Hunyuan3D-2 実写動画 3D 建築デモ" width="94%"/>
+  <br/><sub>2026年12月の Bilibili 実拍動画3本から構築した3つの360° 3A PBR 3D 建築ツイン（干渉ゼロ・40–124 ms ロード・60–120 FPS）。</sub>
 </div>
 
 <div align="center">
-  <img src="docs/media/real_cases/real-to-3d-architecture.png" alt="実写フレームから Colab A100 建築抽象・3D モデルへの比較" width="96%"/>
+  <img src="docs/media/real_cases/real-to-3d-architecture.png" alt="実写フレームから Colab A100 Hunyuan3D-2 2K UV・3D 建築ツインへの比較" width="96%"/>
 </div>
 
-| 実拍抽象 3D 建築（90 `.glb`） | 元動画（2026-12） | Colab A100 造形（`Hunyuan3D-2`） | HIGH | LOW（弱電波） | 干渉 | Qwen2.5-VL |
+<div align="center">
+  <img src="docs/media/real_cases/colab-a100-hunyuan3d-heroes.png" alt="Colab A100 Hunyuan3D-2 10種 2K UV 造形一覧" width="92%"/>
+</div>
+
+| 実拍抽象 3D 建築（96 `.glb`） | 元動画（2026-12） | Colab A100 2K UV 造形（`Hunyuan3D-2`） | HIGH | LOW（弱電波） | 干渉 | Qwen2.5-VL |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **深セン城中村 手作り肉まん店** | [`BV1Vkk9zaEwy`](https://www.bilibili.com/video/BV1Vkk9zaEwy) | 竹せいろ＋電動バイク2台 | 74.7K面 (574 KB) | 12.6K面 (**-74.7%**) | `0` | **A · 95** |
-| **上海 華盛街 B1 地下商店街** | [`BV1F6kDzTE9n`](https://www.bilibili.com/video/BV1F6kDzTE9n) | 7番出口屋根＋14段エスカレーター | 1.5K面 (239 KB) | 0.9K面 (**-65.3%**) | `0` | **A · 96** |
-| **北京 姚江胡同カフェ** | [`BV1tqCMzwE81`](https://www.bilibili.com/video/BV1tqCMzwE81) | 青石獅子2体＋中庭の雪木 | 74.5K面 (584 KB) | 12.7K面 (**-74.6%**) | `0` | **A · 97** |
+| **深セン城中村 手作り肉まん店** | [`BV1Vkk9zaEwy`](https://www.bilibili.com/video/BV1Vkk9zaEwy) | 竹せいろ＋電動バイク2台＋赤椅子＋看板 | 99.5K面 (2,097 KB) | 19.4K面 (398 KB, **-81.0%**) | `0` | **A · 95** |
+| **上海 華盛街 B1 地下商店街** | [`BV1F6kDzTE9n`](https://www.bilibili.com/video/BV1F6kDzTE9n) | アニメ展示棚＋観葉植物プランター2基 | 68.0K面 (998 KB) | 11.9K面 (220 KB, **-78.0%**) | `0` | **A · 96** |
+| **北京 姚江胡同カフェ** | [`BV1tqCMzwE81`](https://www.bilibili.com/video/BV1tqCMzwE81) | 青石獅子2体＋雪木＋赤提灯＋エスプレッソマシン | 145.4K面 (2,306 KB) | 33.0K面 (615 KB, **-73.3%**) | `0` | **A · 97** |
 
 ---
 

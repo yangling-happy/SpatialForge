@@ -16,25 +16,30 @@
 
 ---
 
-## Real Discontinuous Store Videos → Clean 3D Architectural Twins (Colab A100-80GB · Qwen2.5-VL + Hunyuan3D-2)
+## Real Discontinuous Store Videos → Maquette-Grade 3A PBR 3D Twins (Colab A100-80GB · Qwen2.5-VL + Hunyuan3D-2 2K UV)
 
-Edited Bilibili/Douyin store-tour clips have abrupt jump cuts, moving crowds, and burned-in subtitles — raw depth-to-mesh projection produces jagged tears. **SpatialForge** instead splits discontinuous videos into shots (`detect_shot_boundaries`), blurs faces for privacy, extracts structured architectural landmarks, signage & hygiene audits on **Colab GPU (`Qwen2.5-VL`)**, sculpts hero organic landmarks on **Colab `NVIDIA A100-SXM4-80GB` (`tencent/Hunyuan3D-2`, `320³` octree, ~15s/asset)**, and synthesizes **clean, watertight, 360°-orbitable 3A PBR 3D buildings** with 0 AABB collisions, 3-tier Draco/WebP LOD, and clickable real-frame camera sync at **120 FPS**.
+Edited Bilibili/Douyin store-tour clips have abrupt jump cuts, crowds, and burned-in subtitles — raw depth projection creates jagged tears. **SpatialForge** splits clips into shots (`detect_shot_boundaries`), blurs faces for privacy, extracts structured layouts, interiors & signage on **Colab GPU (`Qwen2.5-VL`)**, generates **10 multi-view 2K UV PBR hero props** on **Colab `NVIDIA A100-SXM4-80GB` (`tencent/Hunyuan3D-2` + `Hunyuan3DPaint`, `320³` octree)**, and bakes **maquette-grade watertight 3A PBR buildings** (pitched barrel-tile snow roofs, transparent open kitchens, glass B1 storefronts, procedural albedo/normal/ORM maps, 0 AABB collisions, animated micro-VFX, Pure View toggle, and click-to-fly frame sync at **60–120 FPS**).
 
 <div align="center">
-  <img src="docs/media/real-video-3d-buildings.gif" alt="Real Bilibili Videos Abstracted into Clean 360-deg 3A PBR 3D Architectural Buildings" width="94%"/>
-  <br/><sub>Live WebGL2 browser renders of 3 Dec-2026 Bilibili store videos abstracted into clean 360° 3A PBR 3D buildings with Colab A100 <code>Hunyuan3D-2</code> sculpted hero assets (<code>0</code> collisions · <code>20–23 ms</code> load · <code>120 FPS</code>).</sub>
+  <img src="docs/media/real-video-3d-buildings.gif" alt="Real Bilibili Videos Abstracted into Maquette-Grade 360-deg 3A PBR 3D Buildings" width="94%"/>
+  <br/><sub>Live WebGL2 renders of 3 Dec-2026 Bilibili videos reconstructed into watertight 360° 3A PBR architectural twins with Colab A100 <code>Hunyuan3D-2</code> 2K UV heroes (<code>0</code> collisions · <code>40–124 ms</code> load · <code>60–120 FPS</code>).</sub>
 </div>
 
 <div align="center">
-  <img src="docs/media/real_cases/real-to-3d-architecture.png" alt="Real Bilibili Frame to Colab A100 Qwen2.5-VL + Hunyuan3D-2 Abstraction to Clean 3A 3D Building" width="96%"/>
-  <br/><sub><strong>Video → Architecture Pipeline:</strong> Real Bilibili Frame (Privacy-Masked) → Colab A100 <code>Qwen2.5-VL</code> + <code>Hunyuan3D-2</code> Abstraction → Watertight 360° 3A PBR 3D Store Map.</sub>
+  <img src="docs/media/real_cases/real-to-3d-architecture.png" alt="Real Bilibili Frame to Colab A100 Hunyuan3D-2 2K UV Heroes to Verified 3A 3D Building" width="96%"/>
+  <br/><sub><strong>Video → Architecture Pipeline:</strong> Privacy-Masked Real Bilibili Frame → Colab A100 <code>Hunyuan3D-2</code> 2K UV Heroes → Maquette-Grade 360° 3A PBR Store Twin.</sub>
 </div>
 
-| Real-Video 3D Building (90 `.glb` Assets) | Source (Dec 2026) | Colab A100 Heroes (`Hunyuan3D-2`) | HIGH Tier | LOW Tier (Weak Signal) | Collisions | Qwen2.5-VL Audit |
+<div align="center">
+  <img src="docs/media/real_cases/colab-a100-hunyuan3d-heroes.png" alt="10 Colab A100 Hunyuan3D-2 2K UV Textured Hero Assets" width="92%"/>
+  <br/><sub><strong>Colab A100-80GB <code>Hunyuan3D-2</code> Shape + Paint:</strong> All 10 multi-view 2K UV-textured <code>.glb</code> hero assets rendered natively in WebGL2.</sub>
+</div>
+
+| Real-Video 3D Building (96 `.glb` Assets) | Source (Dec 2026) | Colab A100 2K UV Heroes (`Hunyuan3D-2`) | HIGH Tier | LOW Tier (Weak Signal) | Collisions | Qwen2.5-VL Audit |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Shenzhen Urban-Village Baozi** | [`BV1Vkk9zaEwy`](https://www.bilibili.com/video/BV1Vkk9zaEwy) | Bamboo Steamer + 2 E-Scooters | 74.7K tris (574 KB) | 12.6K tris (**-74.7%**) | `0` | **A · 95** (15 faces blurred) |
-| **Shanghai Huasheng St B1 Mall** | [`BV1F6kDzTE9n`](https://www.bilibili.com/video/BV1F6kDzTE9n) | Exit 7 Canopy + 14-Step Escalator | 1.5K tris (239 KB) | 0.9K tris (**-65.3%**) | `0` | **A · 96** (17 faces blurred) |
-| **Beijing Yaojiang Hutong Cafe** | [`BV1tqCMzwE81`](https://www.bilibili.com/video/BV1tqCMzwE81) | 2 Stone Lions + Winter Snow Tree | 74.5K tris (584 KB) | 12.7K tris (**-74.6%**) | `0` | **A · 97** (10 faces blurred) |
+| **Shenzhen Urban-Village Baozi** | [`BV1Vkk9zaEwy`](https://www.bilibili.com/video/BV1Vkk9zaEwy) | Bamboo Steamer + 2 E-Scooters + Stools + A-Frame | 99.5K tris (2,097 KB) | 19.4K tris (398 KB, **-81.0%**) | `0` | **A · 95** (15 faces blurred) |
+| **Shanghai Huasheng St B1 Mall** | [`BV1F6kDzTE9n`](https://www.bilibili.com/video/BV1F6kDzTE9n) | Anime Gashapon Cabinet + 2× Foliage Planters | 68.0K tris (998 KB) | 11.9K tris (220 KB, **-78.0%**) | `0` | **A · 96** (17 faces blurred) |
+| **Beijing Yaojiang Hutong Cafe** | [`BV1tqCMzwE81`](https://www.bilibili.com/video/BV1tqCMzwE81) | 2 Stone Lions + Winter Tree + Lanterns + Espresso | 145.4K tris (2,306 KB) | 33.0K tris (615 KB, **-73.3%**) | `0` | **A · 97** (10 faces blurred) |
 
 ---
 

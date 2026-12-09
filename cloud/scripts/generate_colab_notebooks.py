@@ -572,11 +572,13 @@ if os.path.exists(KEYFRAMES_DIR):
             ),
             (
                 "code",
-                """# @title 5. Discontinuous UGC / Bilibili 探店 Video -> Qwen2.5-VL Architectural Abstraction + Hunyuan3D-2 Hero Assets
-# Replaces jagged single-side depth cutouts with clean, watertight 360-deg 3A PBR architectural digital twins
-# paired with flagship Tencent Hunyuan3D-2 sculpted hero landmarks on Colab Pro+ A100 / L4 / T4 GPU!
+                """# @title 5. Discontinuous Bilibili Store Clips -> Qwen2.5-VL + Hunyuan3D-2 Shape + Multi-View 2K UV Paint (A100-80GB)
+# Generates 10 UV-textured organic hero .glb assets (bamboo steamer, delivery e-scooter, gashapon cabinet,
+# carved stone lion, winter snow tree, palace lantern, espresso machine, botanical foliage, stools, A-frame)
+# paired with procedural normal/roughness PBR architectural baking and glTF-Transform Draco+WebP LOD tiers.
 !nvidia-smi --query-gpu=name,memory.total --format=csv
-!python3 /content/SpatialForge/cloud/scripts/colab_hunyuan3d_heroes.py""",
+!python3 /content/SpatialForge/cloud/scripts/colab_hunyuan3d_heroes.py
+!python3 /content/SpatialForge/cloud/scripts/bake_real_video_buildings.py""",
             ),
         ]
     )

@@ -16,25 +16,30 @@
 
 ---
 
-## 真实探店视频 → 洁净 3D 抽象建筑数字孪生（Colab A100-80GB · Qwen2.5-VL + Hunyuan3D-2）
+## 真实探店视频 → 微缩沙盘级 3A PBR 3D 建筑数字孪生（Colab A100-80GB · Qwen2.5-VL + Hunyuan3D-2 2K UV）
 
-真实 B 站/抖音探店视频存在频繁跳切、人流遮挡与硬字幕，直接拿深度图硬拼只会得到锯齿黑洞碎片。**SpatialForge** 采用「**语义抽象建筑 + AI 写实主体混合建模**」路线：先自动切镜与人脸脱敏，由 **Colab GPU `Qwen2.5-VL`** 提取建筑结构、清晰中文门头、动线与明厨核验要点，并在 **Colab `NVIDIA A100-SXM4-80GB`** 上运行旗舰 **Tencent `Hunyuan3D-2`（`320³` 八叉树，~15 秒/件）** 雕刻北京青石狮、竹蒸笼、外卖电动车与雪树等核心写实主体，装配为 **零黑洞、零硬字幕、0 AABB 穿模、支持 360° 旋转与点击实拍原帧直飞对照** 的 3A PBR 建筑地图（**120 FPS**）。
+真实 B 站/抖音探店视频存在频繁跳切、人流遮挡与硬字幕，直接拿深度图硬拼只会得到锯齿黑洞碎片。**SpatialForge** 采用「**微缩建筑语义重构 + AI 2K UV 写实主体融合**」路线：先自动切镜与人脸脱敏，由 **Colab GPU `Qwen2.5-VL`** 提取建筑立面、透明内景、中文招牌与动线；在 **Colab `NVIDIA A100-SXM4-80GB`** 上运行 **Tencent `Hunyuan3D-2` + 多视角 `Hunyuan3DPaint`** 生成 **10 件 2K UV 纹理 PBR 写实主体**；再合成倒角沙盘底座、程序化凹凸材质（青砖/筒瓦/瓷砖/盲道）、中式吻兽坡顶、通透开放明厨与轻微实景动态（蒸笼热气/扶梯光流/胡同飘雪），实现 **0 穿模、零标注重叠（纯净建筑一键开关）、点击实拍原帧直飞对照**（**60–120 FPS**）。
 
 <div align="center">
-  <img src="docs/media/real-video-3d-buildings.gif" alt="3 条 2026 年 12 月 B 站实拍探店视频抽象重构 3D 建筑实机渲染" width="94%"/>
-  <br/><sub>3 条 2026 年 12 月 B 站实拍视频经 Colab A100 <code>Qwen2.5-VL + Hunyuan3D-2</code> 抽象重构为 3 座洁净 360° 3A 建筑实景（0 穿模 · 加载 20–23 ms · 120 FPS）。</sub>
+  <img src="docs/media/real-video-3d-buildings.gif" alt="3 条 2026 年 12 月 B 站实拍探店视频精雕重构 3D 建筑实机渲染" width="94%"/>
+  <br/><sub>3 条 2026 年 12 月 B 站实拍视频经 Colab A100 <code>Qwen2.5-VL + Hunyuan3D-2 2K UV</code> 重构为 3 座微缩沙盘级 3A 建筑实景（0 穿模 · 加载 40–124 ms · 60–120 FPS）。</sub>
 </div>
 
 <div align="center">
-  <img src="docs/media/real_cases/real-to-3d-architecture.png" alt="B 站实拍原帧到 Colab A100 语义抽象再到 360 度洁净 3A 建筑对比" width="96%"/>
-  <br/><sub><strong>视频 → 3D 建筑对照：</strong>B 站实拍原帧（自动人脸脱敏）→ Colab A100 <code>Qwen2.5-VL</code> + <code>Hunyuan3D-2</code> 语义抽象 → 零黑洞 360° 3A PBR 建筑数字孪生。</sub>
+  <img src="docs/media/real_cases/real-to-3d-architecture.png" alt="B 站实拍原帧到 Colab A100 Hunyuan3D-2 UV 主体再到 360 度 3A 建筑实景对比" width="96%"/>
+  <br/><sub><strong>视频 → 3D 建筑对照：</strong>B 站实拍原帧（自动人脸脱敏）→ Colab A100 <code>Hunyuan3D-2</code> 2K UV 主体 → 360° 3A PBR 建筑数字孪生实景。</sub>
 </div>
 
-| 实拍抽象 3D 建筑（共 90 个 `.glb`） | 实拍来源（2026-12） | Colab A100 写实主体（`Hunyuan3D-2`） | HIGH 档 | LOW 档（地下弱网） | 物理穿模 | Qwen2.5-VL 核验 |
+<div align="center">
+  <img src="docs/media/real_cases/colab-a100-hunyuan3d-heroes.png" alt="Colab A100 Hunyuan3D-2 全套 10 件 2K UV PBR 写实 3D 主体展板" width="92%"/>
+  <br/><sub><strong>Colab A100-80GB <code>Hunyuan3D-2</code> Shape + Paint：</strong>10 件多视角 2K UV 贴图写实 <code>.glb</code> 资产 WebGL2 实机渲染对照。</sub>
+</div>
+
+| 实拍抽象 3D 建筑（共 96 个 `.glb`） | 实拍来源（2026-12） | Colab A100 2K UV 主体（`Hunyuan3D-2`） | HIGH 档 | LOW 档（地下弱网） | 物理穿模 | Qwen2.5-VL 核验 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **深圳城中村手工包子明厨** | [`BV1Vkk9zaEwy`](https://www.bilibili.com/video/BV1Vkk9zaEwy) | 多层竹蒸笼塔 + 2 辆配送电瓶车 | 74.7K 面 (574 KB) | 12.6K 面 (**-74.7%**) | `0` | **A · 95**（脱敏 15 人脸） |
-| **上海华盛街 B1 地下商业街** | [`BV1F6kDzTE9n`](https://www.bilibili.com/video/BV1F6kDzTE9n) | 7 号口玻璃雨棚 + 14 级不锈钢扶梯 | 1.5K 面 (239 KB) | 0.9K 面 (**-65.3%**) | `0` | **A · 96**（脱敏 17 人脸） |
-| **北京姚江胡同咖啡馆院落** | [`BV1tqCMzwE81`](https://www.bilibili.com/video/BV1tqCMzwE81) | 2 尊覆雪青石狮 + 院落覆雪冬树 | 74.5K 面 (584 KB) | 12.7K 面 (**-74.6%**) | `0` | **A · 97**（脱敏 10 人脸） |
+| **深圳城中村手工包子明厨** | [`BV1Vkk9zaEwy`](https://www.bilibili.com/video/BV1Vkk9zaEwy) | 竹蒸笼塔 + 2 辆电瓶车 + 红叠凳 + 菜单架 | 99.5K 面 (2,097 KB) | 19.4K 面 (398 KB, **-81.0%**) | `0` | **A · 95**（脱敏 15 人脸） |
+| **上海华盛街 B1 地下商业街** | [`BV1F6kDzTE9n`](https://www.bilibili.com/video/BV1F6kDzTE9n) | 潮玩扭蛋展示柜 + 2 组观赏绿植盆栽 | 68.0K 面 (998 KB) | 11.9K 面 (220 KB, **-78.0%**) | `0` | **A · 96**（脱敏 17 人脸） |
+| **北京姚江胡同咖啡馆院落** | [`BV1tqCMzwE81`](https://www.bilibili.com/video/BV1tqCMzwE81) | 双青石狮 + 覆雪冬树 + 雕花红灯笼 + 意式咖啡机 | 145.4K 面 (2,306 KB) | 33.0K 面 (615 KB, **-73.3%**) | `0` | **A · 97**（脱敏 10 人脸） |
 
 ---
 
