@@ -90,20 +90,20 @@
     }
   },
   "real_video_3d_architecture_abstraction": {
-    "pipeline": "Discontinuous Bilibili Video -> Shot Split + OpenCV Face Blur -> Colab GPU Qwen2.5-VL Spatial Blueprint -> Watertight 3A PBR Architectural 3D Twin + glTF-Transform Draco/WebP LOD",
+    "pipeline": "Discontinuous Bilibili Video -> Shot Split + OpenCV Face Blur -> Colab A100 Qwen2.5-VL + Hunyuan3D-2 UV Heroes -> Full-PBR 3A Architectural Digital Twins + glTF-Transform Draco/WebP LOD",
     "stores": {
       "real_sz_baozi": {
         "source_bvid": "BV1Vkk9zaEwy",
         "upload_date": "2026-12-07",
         "auto_shots_detected": 6,
         "faces_blurred": 15,
-        "architectural_objects": 10,
-        "high_triangles": 74712,
-        "low_triangles": 12560,
-        "high_kb": 573.5,
-        "mid_kb": 291.5,
-        "low_kb": 145.3,
-        "low_size_reduction_pct": 74.7,
+        "architectural_objects": 12,
+        "high_triangles": 99466,
+        "low_triangles": 19362,
+        "high_kb": 2096.5,
+        "mid_kb": 979.1,
+        "low_kb": 397.5,
+        "low_size_reduction_pct": 81.0,
         "hygiene_score": 95
       },
       "real_sh_mall": {
@@ -112,12 +112,12 @@
         "auto_shots_detected": 5,
         "faces_blurred": 17,
         "architectural_objects": 10,
-        "high_triangles": 1538,
-        "low_triangles": 946,
-        "high_kb": 239.3,
-        "mid_kb": 128.8,
-        "low_kb": 83.2,
-        "low_size_reduction_pct": 65.3,
+        "high_triangles": 67962,
+        "low_triangles": 11874,
+        "high_kb": 997.8,
+        "mid_kb": 475.0,
+        "low_kb": 219.7,
+        "low_size_reduction_pct": 78.0,
         "hygiene_score": 96
       },
       "real_bj_hutong": {
@@ -126,12 +126,12 @@
         "auto_shots_detected": 3,
         "faces_blurred": 10,
         "architectural_objects": 10,
-        "high_triangles": 74502,
-        "low_triangles": 12702,
-        "high_kb": 583.7,
-        "mid_kb": 281.7,
-        "low_kb": 148.2,
-        "low_size_reduction_pct": 74.6,
+        "high_triangles": 145426,
+        "low_triangles": 33022,
+        "high_kb": 2305.9,
+        "mid_kb": 1193.7,
+        "low_kb": 614.9,
+        "low_size_reduction_pct": 73.3,
         "hygiene_score": 97
       }
     }
