@@ -56,7 +56,7 @@ def create_app(assets_dir: Path | None = None) -> FastAPI:
     app = FastAPI(
         title="SpatialForge GPU Worker API",
         version="0.1.0",
-        description="End-to-cloud AI 3D spatial creation & adaptive LOD engine",
+        description="Walkthrough video to offline 3D store maps — rider last-100m navigation & open-kitchen inspection",
     )
 
     app.add_middleware(
