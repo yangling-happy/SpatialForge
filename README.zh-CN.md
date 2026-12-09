@@ -4,6 +4,7 @@
 
 [English](README.md) · **简体中文** · [日本語](README.ja.md)
 
+[![在线 3D 体验](https://img.shields.io/badge/在线%203D%20体验-GitHub%20Pages%20(免安装)-2563eb?style=flat-square)](https://yangling-happy.github.io/SpatialForge/)
 [![CI](https://img.shields.io/badge/CI-Python%20%7C%20Go%20%7C%20KMP%20%7C%20Web-18181b?style=flat-square)](.github/workflows/ci.yml)
 [![Colab Pro+ GPU](https://img.shields.io/badge/Colab%20Pro%2B-A100--80GB%20Hunyuan3D--2%20%2B%20Qwen2.5--VL-18181b?style=flat-square)](docs/COLAB_PLAYBOOK.md)
 [![Go Edge Gateway](https://img.shields.io/badge/Go%20边缘网关-6.6MB%20单二进制-18181b?style=flat-square)](gateway-go/)
@@ -118,7 +119,7 @@ SpatialForge/
 └── scripts/          # verify_all.sh、package_deliverables.sh、launch_showcase.sh
 ```
 
-架构与接口见 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)，Colab 算力说明见 [`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md)。
+架构与接口：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Colab 算力说明：[`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) · 前置知识库：[`docs/knowledge/`](docs/knowledge/README.md) · 项目亮点：[`docs/highlights/`](docs/highlights/README.md) · 多平台推广手册：[`docs/promotion/`](docs/promotion/README.md) · 版权与素材说明：[`COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md)。
 
 ---
 
@@ -135,3 +136,5 @@ make verify                                         # 执行 Python / Go / KMP /
 ## 开源协议
 
 MIT License，详见 [LICENSE](LICENSE)。维护者：[`yangling-happy`](https://github.com/yangling-happy/SpatialForge)。
+
+> **第三方素材版权声明**：仓内实拍对比参考源自 B 站公开视频（`BV1Vkk9zaEwy`、`BV1F6kDzTE9n`、`BV1tqCMzwE81`）及公开数据集 `HumynLabs/Street-videos`，原版权归原作者及对应平台所有，仅用于非商业开源技术研究且已对人物做自动人脸模糊脱敏。如权利人认为存在侵权或需要移除，请通过 GitHub Issues 或联系 `yamber0302@qq.com` 第一时间配合处理，详见 [`docs/legal/COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md)。

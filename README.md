@@ -4,6 +4,7 @@
 
 **English** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
+[![Live 3D Demo](https://img.shields.io/badge/Live%203D%20Demo-GitHub%20Pages%20(WebGL2)-2563eb?style=flat-square)](https://yangling-happy.github.io/SpatialForge/)
 [![CI](https://img.shields.io/badge/CI-Python%20%7C%20Go%20%7C%20KMP%20%7C%20Web-18181b?style=flat-square)](.github/workflows/ci.yml)
 [![Colab Pro+ GPU](https://img.shields.io/badge/Colab%20Pro%2B-A100--80GB%20Hunyuan3D--2%20%2B%20Qwen2.5--VL-18181b?style=flat-square)](docs/COLAB_PLAYBOOK.md)
 [![Go Edge Gateway](https://img.shields.io/badge/Go%20Gateway-6.6MB%20Binary-18181b?style=flat-square)](gateway-go/)
@@ -117,7 +118,7 @@ SpatialForge/
 └── scripts/          # verify_all.sh, package_deliverables.sh, launch_showcase.sh
 ```
 
-Architecture & API: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Colab guide: [`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md).
+Architecture & API: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Colab guide: [`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) · Knowledge base: [`docs/knowledge/`](docs/knowledge/README.md) · Highlights: [`docs/highlights/`](docs/highlights/README.md) · Promotion: [`docs/promotion/`](docs/promotion/README.md) · Copyright: [`COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md).
 
 ---
 
@@ -134,3 +135,5 @@ make verify                                         # Run Python, Go, KMP, Andro
 ## License
 
 MIT License — see [LICENSE](LICENSE). Maintained by [`yangling-happy`](https://github.com/yangling-happy/SpatialForge).
+
+> **Third-Party Media & Copyright Notice**: Reference store-tour clips (`BV1Vkk9zaEwy`, `BV1F6kDzTE9n`, `BV1tqCMzwE81`) and `HumynLabs/Street-videos` are used solely for non-commercial open-source research with automated face blurring; copyrights remain with their respective creators and platforms. For attribution details or immediate takedown requests, see [`docs/legal/COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md) or contact GitHub Issues / `yamber0302@qq.com`.

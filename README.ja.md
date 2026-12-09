@@ -4,6 +4,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · **日本語**
 
+[![オンライン 3D デモ](https://img.shields.io/badge/オンライン%203D%20デモ-GitHub%20Pages%20(WebGL2)-2563eb?style=flat-square)](https://yangling-happy.github.io/SpatialForge/)
 [![CI](https://img.shields.io/badge/CI-Python%20%7C%20Go%20%7C%20KMP%20%7C%20Web-18181b?style=flat-square)](.github/workflows/ci.yml)
 [![Colab Pro+ GPU](https://img.shields.io/badge/Colab%20Pro%2B-A100--80GB%20Hunyuan3D--2%20%2B%20Qwen2.5--VL-18181b?style=flat-square)](docs/COLAB_PLAYBOOK.md)
 [![Go Edge Gateway](https://img.shields.io/badge/Go%20Gateway-6.6MB%20Binary-18181b?style=flat-square)](gateway-go/)
@@ -103,7 +104,7 @@
 
 ## クイックスタート
 
-構成・API仕様は [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)、Colab 手順は [`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) を参照してください。
+構成・API仕様：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Colab 手順：[`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) · 前提知識・技術解説：[`docs/knowledge/`](docs/knowledge/README.md) · ハイライト：[`docs/highlights/`](docs/highlights/README.md) · 発信ガイド：[`docs/promotion/`](docs/promotion/README.md) · 著作権表示：[`COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md)
 
 ```bash
 make run                                            # Go ゲートウェイ＋3D店舗UI起動（GPU不要）
@@ -112,3 +113,5 @@ make verify                                         # Python / Go / KMP / Androi
 ```
 
 MIT License — [`yangling-happy`](https://github.com/yangling-happy/SpatialForge)
+
+> **第三者素材の著作権について**：実写比較フレームは公開動画（Bilibili `BV1Vkk9zaEwy`・`BV1F6kDzTE9n`・`BV1tqCMzwE81`）および `HumynLabs/Street-videos` を非営利の研究検証目的で参照し、人物顔ぼかし処理を行っています。著作権は原著作者・各プラットフォームに帰属します。削除等のご要望は [`docs/legal/COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md) を参照のうえ GitHub Issues または `yamber0302@qq.com` までご連絡ください。
