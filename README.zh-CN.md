@@ -13,7 +13,7 @@
 
 </div>
 
-**SpatialForge** 是一套端云协同的 3D 离线门店地图引擎，可将手机实拍视频转为轻量 3D 地图，用于地下商场与城中村的**骑手最后 100 米寻店**，以及消费者的**明厨 3D 巡检**。云端推理跑在 Google Colab Pro+（无额外 API 费用），服务端为独立 **Go 边缘网关**，客户端共享 **Kotlin Multiplatform** 内核。
+**SpatialForge** 是一套端云协同的 3D 离线门店地图引擎，可将任意手机实拍视频转为轻量 3D 门店地图，用于地下商场与城中村的**骑手最后 100 米寻店**与消费者的**明厨 3D 巡检**。内置**任意新店一键建图 CLI**、支持**地下室断网秒开的离线优先 PWA 与单店二维码海报**，云端推理跑在 Google Colab Pro+（无额外 API 费用），服务端为独立 **Go 边缘网关**，客户端共享 **Kotlin Multiplatform** 内核。
 
 ---
 
@@ -126,9 +126,10 @@ SpatialForge/
 ## 快速启动
 
 ```bash
-make run                                            # 启动 Go 网关与 3D 界面 http://127.0.0.1:8080（无需 GPU）
-make ingest VIDEO=path/to/store.mp4 OUT=tmp/out     # 对手机实拍视频抽帧、去模糊并做人脸脱敏
-make verify                                         # 执行 Python / Go / KMP / Android / iOS / Web 全量校验
+make run                                                                              # 启动 Go 网关与离线 PWA 3D 界面 http://127.0.0.1:8080（无需 GPU）
+make onboard VIDEO=path/to/store.mp4 NAME="我的 B1 门店" ARCHETYPE=underground_mall_b1 # 任意新店视频一键抽帧脱敏并生成三档 LOD 3D 门店
+make ingest VIDEO=path/to/store.mp4 OUT=tmp/out                                       # 单独对手机实拍视频抽帧、去模糊并做人脸脱敏
+make verify                                                                           # 执行 Python / Go / KMP / Android / iOS / Web 全量校验
 ```
 
 ---

@@ -12,7 +12,7 @@
 
 </div>
 
-**SpatialForge** turns smartphone walkthrough videos into lightweight offline 3D store maps for **last-100m delivery navigation** (underground malls, dense alleys) and **3D open-kitchen inspection**. Inference runs on Google Colab Pro+ ($0 extra API cost), served through a standalone **Go Edge Gateway** and a **Kotlin Multiplatform** core.
+**SpatialForge** turns smartphone walkthrough videos into lightweight offline 3D store maps for **last-100m delivery navigation** (underground malls, dense alleys) and **3D open-kitchen inspection**. Includes a **self-serve video/blueprint onboarding CLI**, **offline-first PWA** with scannable store QR posters, Google Colab Pro+ GPU inference ($0 extra API cost), a standalone **Go Edge Gateway**, and a **Kotlin Multiplatform** core.
 
 ---
 
@@ -125,9 +125,10 @@ Architecture & API: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Colab guid
 ## Quick Start
 
 ```bash
-make run                                            # Start Go gateway + 3D UI at http://127.0.0.1:8080 (no GPU)
-make ingest VIDEO=path/to/store.mp4 OUT=tmp/out     # Extract sharp, face-blurred keyframes from a walkthrough clip
-make verify                                         # Run Python, Go, KMP, Android, iOS, Web & .glb checks
+make run                                                                            # Start Go gateway + PWA 3D UI at http://127.0.0.1:8080 (no GPU)
+make onboard VIDEO=path/to/store.mp4 NAME="My B1 Cafe" ARCHETYPE=underground_mall_b1 # Onboard any new video into 3-tier LOD 3D store + catalog.json
+make ingest VIDEO=path/to/store.mp4 OUT=tmp/out                                     # Extract sharp, face-blurred keyframes from a walkthrough clip
+make verify                                                                         # Run Python, Go, KMP, Android, iOS, Web & .glb checks
 ```
 
 ---
