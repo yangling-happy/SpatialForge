@@ -6,6 +6,8 @@ import argparse
 import json
 from pathlib import Path
 
+from spatial_forge.blueprint_builder import load_blueprint_json, onboard_store
+from spatial_forge.schemas import StoreArchetype
 from spatial_forge.video_ingest import (
     detect_shot_boundaries,
     extract_frames_ffmpeg,
@@ -35,6 +37,28 @@ def main(argv: list[str] | None = None) -> int:
     p_shots.add_argument("--fps", type=float, default=1.5, help="Extraction FPS (default: 1.5)")
     p_shots.add_argument("--cut-threshold", type=float, default=None, help="Override adaptive shot cut threshold")
 
+    p_onboard = sub.add_parser(
+        "onboard",
+        help="Onboard any smartphone walkthrough video or StoreBlueprint JSON into a 3-tier LOD 3D store",
+    )
+    p_onboard.add_argument("--video", type=Path, default=None, help="Input smartphone walkthrough video (.mp4/.mov)")
+    p_onboard.add_argument("--frames-dir", type=Path, default=None, help="Alternative directory of extracted images")
+    p_onboard.add_argument("--blueprint", type=Path, default=None, help="Optional StoreBlueprint JSON file")
+    p_onboard.add_argument("--name", type=str, default=None, help="Store display name (e.g. '茶百道 B1 旗舰店')")
+    p_onboard.add_argument(
+        "--archetype",
+        type=str,
+        default=StoreArchetype.URBAN_VILLAGE_STREET.value,
+        choices=[a.value for a in StoreArchetype],
+        help="Parametric architectural archetype",
+    )
+    p_onboard.add_argument("--signage", type=str, default=None, help="Front signage fascia text")
+    p_onboard.add_argument("--floor", type=str, default=None, help="Floor tag (e.g. 'B1-12', '1F')")
+    p_onboard.add_argument("--pickup", type=str, default="A01", help="Rider pickup window code")
+    p_onboard.add_argument("--docs-dir", type=Path, default=Path("../docs"), help="Target docs directory")
+    p_onboard.add_argument("--work-dir", type=Path, default=None, help="Optional scratch directory for video frames")
+    p_onboard.add_argument("--no-draco", action="store_true", help="Disable external gltf-transform Draco pass")
+
     p_serve = sub.add_parser("serve", help="Run FastAPI SSE GPU worker locally")
     p_serve.add_argument("--host", default="0.0.0.0")
     p_serve.add_argument("--port", type=int, default=8000)
@@ -57,6 +81,24 @@ def main(argv: list[str] | None = None) -> int:
             apply_privacy_mask=not args.no_privacy_mask,
         )
         print(json.dumps(summary.to_dict(), indent=2, ensure_ascii=False))
+        return 0
+
+    if args.command == "onboard":
+        bp = load_blueprint_json(args.blueprint) if args.blueprint else None
+        result = onboard_store(
+            docs_dir=args.docs_dir.resolve(),
+            blueprint=bp,
+            video_path=args.video.resolve() if args.video else None,
+            frames_dir=args.frames_dir.resolve() if args.frames_dir else None,
+            store_name=args.name,
+            archetype=StoreArchetype(args.archetype),
+            signage_text=args.signage,
+            floor_tag=args.floor,
+            pickup_window_code=args.pickup,
+            work_dir=args.work_dir.resolve() if args.work_dir else None,
+            enable_draco=not args.no_draco,
+        )
+        print(json.dumps(result.model_dump(mode="json"), indent=2, ensure_ascii=False))
         return 0
 
     if args.command == "serve":
