@@ -784,6 +784,11 @@ html, body {
   z-index: 18;
 }
 
+.walk-banner .meta-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .walk-instruction {
   font-size: 12px;
   font-weight: 500;
@@ -1392,6 +1397,223 @@ body[data-device="android"] .mobile-sheet {
   flex: 1;
 }
 
+.mobile-field-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+/* Rider Field Progress & Waypoint Arrival Checkmarks */
+.rider-field-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 9px;
+  border-radius: 9px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+}
+
+.rider-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rider-progress-track {
+  height: 4px;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.rider-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--status-ok);
+  transition: width 220ms ease;
+}
+
+.rider-field-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.wp-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.wp-check-btn {
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: transparent;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.wp-check-btn.checked {
+  background: var(--status-ok);
+  border-color: var(--status-ok);
+  color: #ffffff;
+}
+
+.object-item.wp-arrived .obj-name {
+  text-decoration: line-through;
+  opacity: 0.65;
+}
+
+/* Offline PWA Pack Card */
+.pwa-card {
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  gap: 6px;
+}
+
+.pwa-actions {
+  grid-template-columns: 2fr 1fr;
+}
+
+.meta-pill.status-offline-pill {
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #f59e0b;
+}
+
+.meta-pill.status-online-pill {
+  border-color: rgba(34, 197, 94, 0.38);
+  color: var(--status-ok);
+}
+
+/* Share & QR Poster Modal */
+.modal-share {
+  width: min(400px, calc(100vw - 28px));
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+}
+
+.qr-stage {
+  display: flex;
+  justify-content: center;
+  padding: 4px 0;
+}
+
+.qr-poster-canvas {
+  width: 264px;
+  height: 330px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  display: block;
+}
+
+/* Interactive Blueprint Studio Modal */
+.modal-studio {
+  width: min(560px, calc(100vw - 28px));
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+}
+
+.modal-tab-switch {
+  grid-template-columns: repeat(2, auto);
+}
+
+.modal-tab-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.preset-switch {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.studio-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.studio-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.color-input-row,
+.video-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.color-input-row input[type="color"] {
+  width: 34px;
+  height: 28px;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  cursor: pointer;
+}
+
+.truncate {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.studio-textarea {
+  resize: vertical;
+  min-height: 68px;
+  line-height: 1.45;
+  font-family: inherit;
+}
+
+.studio-cmd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+}
+
+.studio-validate-box {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  min-height: 34px;
+  line-height: 1.4;
+}
+
+.studio-validate-box.valid {
+  border-color: rgba(34, 197, 94, 0.45);
+  color: var(--status-ok);
+}
+
+.studio-validate-box.invalid {
+  border-color: rgba(239, 68, 68, 0.45);
+  color: #f87171;
+}
+
+.studio-actions {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
 @media (max-width: 960px) {
   .topbar,
   .panel,
@@ -1403,5 +1625,11 @@ body[data-device="android"] .mobile-sheet {
   }
   .mobile-hud {
     display: flex;
+  }
+  .studio-grid {
+    grid-template-columns: 1fr;
+  }
+  .preset-switch {
+    grid-template-columns: repeat(2, 1fr);
   }
 }

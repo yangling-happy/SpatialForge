@@ -1,10 +1,52 @@
 import * as THREE from 'three';
-import { RendererCore } from './engine/RendererCore.js?v=ux5';
+import { RendererCore } from './engine/RendererCore.js?v=ux6';
 import { resolveSpatialFocus } from './engine/SpatialFocus.js';
 import { ThemeManager } from './ui/ThemeManager.js';
 import { I18nManager } from './ui/i18n.js';
+import { OfflinePwaManager } from './ui/OfflinePwa.js';
+import { renderStorePosterCanvas } from './ui/QrPoster.js';
+import {
+  BLUEPRINT_PRESETS,
+  buildOnboardCommand,
+  formatWaypointsText,
+  parseWaypointsText,
+  slugifySceneId,
+  validateBlueprintWithGateway,
+} from './ui/BlueprintStudio.js';
 
 const i18n = new I18nManager();
+
+function parseInitialDeepLink() {
+  const params = new URLSearchParams(window.location.search);
+  const scene = params.get('scene') || params.get('store') || '';
+  const mode = params.get('mode');
+  const lod = params.get('lod');
+  const stepRaw = parseInt(params.get('step') || '', 10);
+  return {
+    scene: scene.trim(),
+    mode: mode === 'consumer' || mode === 'rider' ? mode : null,
+    lod: lod === 'high' || lod === 'mid' || lod === 'low' ? lod : null,
+    step: Number.isFinite(stepRaw) && stepRaw > 0 ? stepRaw : null,
+  };
+}
+
+const initialDeepLink = parseInitialDeepLink();
+
+function loadCheckedStepsMap() {
+  try {
+    return JSON.parse(localStorage.getItem('spatialforge_checked_steps_v1') || '{}');
+  } catch {
+    return {};
+  }
+}
+
+function saveCheckedStepsMap(map) {
+  try {
+    localStorage.setItem('spatialforge_checked_steps_v1', JSON.stringify(map));
+  } catch {
+    // Ignore storage quota issues
+  }
+}
 
 const state = {
   workerUrl: localStorage.getItem('spatialforge_worker_url') || '',
@@ -14,8 +56,9 @@ const state = {
   sceneGroup: 'real', // 'real' | 'synthetic'
   activeManifest: null,
   activePortalIndex: 0,
-  activePersona: 'rider', // 'rider' | 'consumer'
-  activeLod: 'high',
+  activePersona: initialDeepLink.mode || 'rider', // 'rider' | 'consumer'
+  activeLod: initialDeepLink.lod || 'high',
+  lodExplicitFromLink: Boolean(initialDeepLink.lod),
   pinsVisible: true,
   leftPanelOpen: localStorage.getItem('spatialforge_left_open') !== '0',
   rightPanelOpen: localStorage.getItem('spatialforge_right_open') !== '0',
@@ -25,7 +68,15 @@ const state = {
   activeWaypointStep: null,
   activeAuditId: null,
   walking: false,
+  voiceEnabled: false,
+  checkedStepsMap: loadCheckedStepsMap(),
+  cachingInProgress: false,
+  studioArchetype: 'urban_village_street',
+  studioVideoName: 'path/to/store.mp4',
+  studioTab: 'studio',
 };
+
+const offlinePwa = new OfflinePwaManager(() => syncOfflineUi());
 
 function resolveInitialDeviceMode() {
   const dev = new URLSearchParams(window.location.search).get('device');
@@ -277,6 +328,305 @@ function renderStoreCard(manifest) {
   updateWalkButtonLabel();
 }
 
+function buildCurrentDeepLink() {
+  const url = new URL(window.location.href);
+  url.search = '';
+  if (state.activeManifest?.scene_id) url.searchParams.set('scene', state.activeManifest.scene_id);
+  url.searchParams.set('mode', state.activePersona);
+  url.searchParams.set('lod', state.activeLod);
+  url.searchParams.set('lang', i18n.lang);
+  if (state.deviceMode !== 'desktop') url.searchParams.set('device', state.deviceMode);
+  if (state.activeWaypointStep && state.activePersona === 'rider') {
+    url.searchParams.set('step', String(state.activeWaypointStep));
+  }
+  return url.toString();
+}
+
+function syncDeepLinkQuery() {
+  if (!state.activeManifest?.scene_id) return;
+  try {
+    const nextUrl = buildCurrentDeepLink();
+    window.history.replaceState(null, '', nextUrl);
+  } catch {
+    // Ignore history API restrictions in sandboxed environments
+  }
+}
+
+function getCheckedSteps(sceneId) {
+  const arr = state.checkedStepsMap[sceneId];
+  return new Set(Array.isArray(arr) ? arr : []);
+}
+
+function speakInstruction(text) {
+  if (!state.voiceEnabled || !text || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = i18n.lang === 'zh-CN' ? 'zh-CN' : i18n.lang === 'ja' ? 'ja-JP' : 'en-US';
+    utter.rate = 1.05;
+    window.speechSynthesis.speak(utter);
+  } catch {
+    // Gracefully ignore speech synthesis failures
+  }
+}
+
+function syncVoiceButtons() {
+  const key = state.voiceEnabled ? 'panel.voiceOn' : 'panel.voiceOff';
+  const label = i18n.t(key);
+  ['btn-rider-voice', 'btn-mobile-voice'].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.textContent = label;
+    btn.classList.toggle('active', state.voiceEnabled);
+  });
+}
+
+function updateRiderProgressUi(manifest) {
+  const fill = document.getElementById('rider-progress-fill');
+  const text = document.getElementById('rider-progress-text');
+  const route = manifest?.navigation_route;
+  if (!fill || !text || !route?.waypoints?.length) return;
+  const total = route.waypoints.length;
+  const checked = getCheckedSteps(manifest.scene_id);
+  const doneCount = route.waypoints.filter((w) => checked.has(w.step_index)).length;
+  const pct = Math.round((doneCount / total) * 100);
+  fill.style.width = `${pct}%`;
+
+  const totalSec = route.estimated_walk_sec || manifest.store_meta?.avg_pickup_sec || 25;
+  const remSec = Math.max(0, Math.round(totalSec * (1 - doneCount / total)));
+  text.textContent = doneCount >= total
+    ? i18n.t('panel.progressComplete', { total })
+    : i18n.t('panel.progressDone', { done: doneCount, total, sec: remSec });
+}
+
+function toggleStepArrived(sceneId, stepIndex) {
+  if (!sceneId) return;
+  const set = getCheckedSteps(sceneId);
+  if (set.has(stepIndex)) set.delete(stepIndex);
+  else set.add(stepIndex);
+  state.checkedStepsMap[sceneId] = Array.from(set).sort((a, b) => a - b);
+  saveCheckedStepsMap(state.checkedStepsMap);
+
+  const manifest = state.activeManifest;
+  if (manifest && manifest.scene_id === sceneId) {
+    renderWaypointList(manifest);
+    renderMobileItems(manifest);
+    updateRiderProgressUi(manifest);
+    const nextWp = (manifest.navigation_route?.waypoints || []).find((w) => !set.has(w.step_index));
+    if (nextWp && set.has(stepIndex)) {
+      const wpLoc = i18n.localizeWaypoint(sceneId, nextWp);
+      speakInstruction(`${wpLoc.label}，${wpLoc.instruction}`);
+    } else if (!nextWp && set.has(stepIndex)) {
+      speakInstruction(i18n.t('panel.arrived'));
+    }
+  }
+}
+
+function recenterToCurrentLandmark() {
+  const manifest = state.activeManifest;
+  const wps = manifest?.navigation_route?.waypoints || [];
+  if (!wps.length) return;
+  const checked = getCheckedSteps(manifest.scene_id);
+  const target = wps.find((w) => !checked.has(w.step_index))
+    || wps.find((w) => w.step_index === state.activeWaypointStep)
+    || wps[0];
+  focusWaypoint(target, true);
+}
+
+function syncOfflineUi() {
+  const netBadge = document.getElementById('pwa-net-badge');
+  const statusEl = document.getElementById('pwa-store-status');
+  const cacheBtn = document.getElementById('btn-cache-store');
+  const clearBtn = document.getElementById('btn-clear-store');
+  const mobCacheBtn = document.getElementById('btn-mobile-cache');
+  const sid = state.activeManifest?.scene_id;
+  const meta = offlinePwa.getStoreMeta(sid);
+
+  if (netBadge) {
+    netBadge.textContent = i18n.t(offlinePwa.isOffline ? 'pwa.netOffline' : 'pwa.netOnline');
+    netBadge.classList.toggle('status-offline-pill', offlinePwa.isOffline);
+    netBadge.classList.toggle('status-online-pill', !offlinePwa.isOffline);
+  }
+  if (state.cachingInProgress) return;
+  if (meta) {
+    const kb = (meta.bytes / 1024).toFixed(0);
+    if (statusEl) statusEl.textContent = i18n.t('pwa.cached', { kb, files: meta.fileCount });
+    if (cacheBtn) cacheBtn.textContent = i18n.t('pwa.cachedBtn');
+    if (mobCacheBtn) {
+      mobCacheBtn.textContent = `${kb} KB ✓`;
+      mobCacheBtn.classList.add('active');
+    }
+    if (clearBtn) clearBtn.disabled = false;
+  } else {
+    if (statusEl) statusEl.textContent = i18n.t('pwa.notCached');
+    if (cacheBtn) cacheBtn.textContent = i18n.t('pwa.cacheBtn');
+    if (mobCacheBtn) {
+      mobCacheBtn.textContent = i18n.t('pwa.cacheBtn');
+      mobCacheBtn.classList.remove('active');
+    }
+    if (clearBtn) clearBtn.disabled = true;
+  }
+}
+
+async function cacheCurrentStore() {
+  const manifest = state.activeManifest;
+  if (!manifest || state.cachingInProgress) return null;
+  state.cachingInProgress = true;
+  const statusEl = document.getElementById('pwa-store-status');
+  const cacheBtn = document.getElementById('btn-cache-store');
+  if (cacheBtn) cacheBtn.disabled = true;
+  try {
+    const meta = await offlinePwa.cacheStorePack(
+      manifest,
+      resolveAssetUrl,
+      ['low', 'mid'],
+      (done, total) => {
+        if (statusEl) statusEl.textContent = i18n.t('pwa.caching', { done, total });
+      },
+    );
+    const kb = (meta.bytes / 1024).toFixed(0);
+    const loc = i18n.localizeStoreMeta(manifest);
+    showToast(i18n.t('pwa.cachedToast', { name: loc.storeName, kb }));
+    return meta;
+  } catch (err) {
+    showToast(`Offline cache error: ${err.message}`);
+    return null;
+  } finally {
+    state.cachingInProgress = false;
+    if (cacheBtn) cacheBtn.disabled = false;
+    syncOfflineUi();
+  }
+}
+
+function openShareModal() {
+  const manifest = state.activeManifest;
+  if (!manifest) return;
+  const link = buildCurrentDeepLink();
+  const input = document.getElementById('share-deeplink-input');
+  if (input) input.value = link;
+
+  const loc = i18n.localizeStoreMeta(manifest);
+  const canvas = document.getElementById('qr-poster-canvas');
+  renderStorePosterCanvas(canvas, {
+    url: link,
+    storeName: loc.storeName,
+    floorTag: loc.floorTag,
+    pickupCode: i18n.t('panel.pickupTag', { code: loc.pickupCode }),
+    hygieneLabel: `${loc.grade} · ${loc.score}`,
+    subtitle: i18n.t('share.subtitle'),
+    hint: i18n.t('share.posterHint'),
+    isLight: themeManager.isLight,
+  });
+  document.getElementById('share-modal')?.classList.remove('hidden');
+}
+
+async function copyTextToClipboard(text) {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fallback below
+  }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  ta.remove();
+  return true;
+}
+
+function setModalTab(tab) {
+  state.studioTab = tab === 'worker' ? 'worker' : 'studio';
+  document.querySelectorAll('#modal-tab-buttons .seg-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.modalTab === state.studioTab);
+  });
+  document.getElementById('modal-tab-studio')?.classList.toggle('hidden', state.studioTab !== 'studio');
+  document.getElementById('modal-tab-worker')?.classList.toggle('hidden', state.studioTab !== 'worker');
+}
+
+function collectStudioBlueprint() {
+  const preset = BLUEPRINT_PRESETS[state.studioArchetype] || BLUEPRINT_PRESETS.urban_village_street;
+  const name = (document.getElementById('bp-store-name')?.value || '').trim();
+  const signage = (document.getElementById('bp-signage')?.value || '').trim();
+  const floor = (document.getElementById('bp-floor')?.value || '').trim();
+  const pickup = (document.getElementById('bp-pickup')?.value || '').trim();
+  const color = (document.getElementById('bp-color')?.value || preset.primary_color).trim();
+  const waypoints = parseWaypointsText(document.getElementById('bp-waypoints')?.value || '');
+  return {
+    scene_id: slugifySceneId(name || signage || preset.scene_id),
+    store_name: name || preset.store_name,
+    store_name_zh: name || preset.store_name_zh,
+    signage_text: signage || name || preset.signage_text,
+    archetype: state.studioArchetype,
+    primary_color: color,
+    accent_color: preset.accent_color,
+    floor_tag: floor || preset.floor_tag,
+    pickup_window_code: pickup || preset.pickup_window_code,
+    waypoints,
+    audit_items: preset.audit_items,
+  };
+}
+
+function syncStudioCommand() {
+  const bp = collectStudioBlueprint();
+  const cmdEl = document.getElementById('bp-onboard-cmd');
+  if (cmdEl) cmdEl.value = buildOnboardCommand(bp, state.studioVideoName);
+  const hexEl = document.getElementById('bp-color-hex');
+  if (hexEl) hexEl.textContent = bp.primary_color;
+}
+
+function loadStudioPreset(archetype) {
+  const key = BLUEPRINT_PRESETS[archetype] ? archetype : 'urban_village_street';
+  state.studioArchetype = key;
+  const p = BLUEPRINT_PRESETS[key];
+  document.querySelectorAll('#studio-preset-buttons .seg-btn').forEach((b) => {
+    b.classList.toggle('active', b.dataset.archetype === key);
+  });
+  const setVal = (id, val) => {
+    const el = document.getElementById(id);
+    if (el) el.value = val;
+  };
+  setVal('bp-store-name', p.store_name_zh);
+  setVal('bp-signage', p.signage_text);
+  setVal('bp-floor', p.floor_tag);
+  setVal('bp-pickup', p.pickup_window_code);
+  setVal('bp-color', p.primary_color);
+  setVal('bp-waypoints', formatWaypointsText(p.waypoints));
+  syncStudioCommand();
+  const resEl = document.getElementById('bp-validate-result');
+  if (resEl) {
+    resEl.className = 'studio-validate-box muted tiny';
+    resEl.textContent = '';
+  }
+}
+
+async function validateStudioBlueprint() {
+  const bp = collectStudioBlueprint();
+  const res = await validateBlueprintWithGateway(bp, state.studioVideoName);
+  const box = document.getElementById('bp-validate-result');
+  const cmdEl = document.getElementById('bp-onboard-cmd');
+  if (res.recommended_command && cmdEl) cmdEl.value = res.recommended_command;
+  if (!box) return res;
+  if (res.valid) {
+    box.className = 'studio-validate-box valid tiny';
+    const low = res.estimated_lod?.low_kb ?? 320;
+    const sav = res.estimated_lod?.low_savings_pct ?? 78;
+    const src = res.source === 'go-gateway' ? 'Go Gateway' : 'Local';
+    box.textContent = (res.collisions_detected || 0) === 0
+      ? i18n.t('studio.validOk', { src, low, sav })
+      : i18n.t('studio.validWarn', { col: res.collisions_detected, low });
+  } else {
+    box.className = 'studio-validate-box invalid tiny';
+    box.textContent = i18n.t('studio.validErr', { errs: (res.errors || []).join('; ') });
+  }
+  return res;
+}
+
 function renderWaypointList(manifest) {
   const list = document.getElementById('waypoint-list');
   if (!list) return;
@@ -284,18 +634,33 @@ function renderWaypointList(manifest) {
   const route = manifest?.navigation_route;
   if (!route) return;
   document.getElementById('route-distance-pill').textContent = `${route.total_distance_m.toFixed(1)}m`;
+  const checked = getCheckedSteps(manifest.scene_id);
 
   for (const wp of route.waypoints) {
     const wpLoc = i18n.localizeWaypoint(manifest.scene_id, wp);
+    const isChecked = checked.has(wp.step_index);
     const div = document.createElement('div');
-    div.className = `object-item ${state.activeWaypointStep === wp.step_index ? 'selected' : ''}`;
+    div.className = `object-item ${state.activeWaypointStep === wp.step_index ? 'selected' : ''} ${isChecked ? 'wp-arrived' : ''}`;
     div.innerHTML = `
-      <div class="obj-name">${wpLoc.label}</div>
-      <div class="obj-meta">${wp.distance_from_start_m.toFixed(1)}m · ${wpLoc.instruction}</div>
+      <div class="wp-row">
+        <button type="button" class="wp-check-btn ${isChecked ? 'checked' : ''}" title="${i18n.t('panel.markArrived')}" aria-pressed="${isChecked ? 'true' : 'false'}">✓</button>
+        <div style="min-width:0;flex:1">
+          <div class="obj-name">${wpLoc.label}</div>
+          <div class="obj-meta">${wp.distance_from_start_m.toFixed(1)}m · ${wpLoc.instruction}</div>
+        </div>
+      </div>
     `;
-    div.onclick = () => focusWaypoint(wp);
+    const checkBtn = div.querySelector('.wp-check-btn');
+    if (checkBtn) {
+      checkBtn.onclick = (e) => {
+        e.stopPropagation();
+        toggleStepArrived(manifest.scene_id, wp.step_index);
+      };
+    }
+    div.onclick = () => focusWaypoint(wp, true);
     list.appendChild(div);
   }
+  updateRiderProgressUi(manifest);
 }
 
 function renderAuditList(manifest) {
@@ -355,12 +720,14 @@ function renderMobileItems(manifest) {
   if (!row || !manifest) return;
   row.innerHTML = '';
   if (state.activePersona === 'rider') {
+    const checked = getCheckedSteps(manifest.scene_id);
     for (const wp of manifest.navigation_route?.waypoints || []) {
       const wpLoc = i18n.localizeWaypoint(manifest.scene_id, wp);
+      const isDone = checked.has(wp.step_index);
       const btn = document.createElement('button');
       btn.className = `mobile-chip ${state.activeWaypointStep === wp.step_index ? 'active' : ''}`;
-      btn.textContent = wpLoc.label;
-      btn.onclick = () => focusWaypoint(wp);
+      btn.textContent = isDone ? `✓ ${wpLoc.label}` : wpLoc.label;
+      btn.onclick = () => focusWaypoint(wp, true);
       row.appendChild(btn);
     }
   } else {
@@ -478,12 +845,13 @@ function updateTelemetryCards(metrics, manifest) {
   document.getElementById('lod-policy-note').textContent = i18n.t(`${keyPrefix}${suffix}`);
 }
 
-function focusWaypoint(wp) {
+function focusWaypoint(wp, speak = false) {
   stopWalkthrough();
   state.activeWaypointStep = wp.step_index;
   engine.storeOverlay.setActiveWaypoint(wp.step_index);
   renderWaypointList(state.activeManifest);
   renderMobileItems(state.activeManifest);
+  syncDeepLinkQuery();
 
   const eyePos = new THREE.Vector3(wp.position.x, 1.48, wp.position.z);
   const lookAt = new THREE.Vector3(wp.look_at.x, wp.look_at.y, wp.look_at.z);
@@ -495,6 +863,7 @@ function focusWaypoint(wp) {
   updateWalkBanner({ stepIndex: wp.step_index, totalSteps, waypoint: wp, remainingM });
 
   const wpLoc = i18n.localizeWaypoint(state.activeManifest?.scene_id, wp);
+  if (speak) speakInstruction(`${wpLoc.label}，${wpLoc.instruction}`);
   document.getElementById('inspector-body').innerHTML = `
     <strong>${wpLoc.label}</strong> (${wp.zone})<br/>
     ${wpLoc.instruction}<br/>
@@ -644,9 +1013,11 @@ async function renderManifest(manifest, lodTier = state.activeLod) {
   });
   engine.setOverlaysVisible(state.pinsVisible);
   applyPanelState();
+  syncOfflineUi();
+  syncDeepLinkQuery();
 }
 
-async function loadSceneById(sceneId) {
+async function loadSceneById(sceneId, lodOverride = null) {
   stopWalkthrough();
   updateWalkBanner(null);
   state.selectedObjectId = null;
@@ -663,12 +1034,19 @@ async function loadSceneById(sceneId) {
   if (state.workerLive && state.workerUrl) {
     url = `${state.workerUrl.replace(/\/$/, '')}/api/v1/scenes/${sceneId}`;
   }
-  const resp = await fetch(`${url}${url.includes('?') ? '&' : '?'}v=ux5`);
+  const resp = await fetch(url);
   const manifest = await resp.json();
-  const defaultLod =
-    manifest.scene_type === 'real_video_architecture'
-      ? (state.activeLod || 'high')
-      : (state.activePersona === 'rider' ? 'mid' : 'high');
+  let defaultLod = lodOverride;
+  if (!defaultLod) {
+    if (offlinePwa.isOffline && offlinePwa.getStoreMeta(sceneId)) {
+      defaultLod = state.activeLod === 'mid' ? 'mid' : 'low';
+    } else {
+      defaultLod =
+        manifest.scene_type === 'real_video_architecture'
+          ? (state.activeLod || 'high')
+          : (state.activePersona === 'rider' ? 'mid' : 'high');
+    }
+  }
   await renderManifest(manifest, defaultLod);
   if (!isRealPortalManifest(manifest)) engine.resetCamera(520);
 }
@@ -711,16 +1089,36 @@ async function bootstrapCatalog() {
     state.catalog = data.scenes || [];
   }
   const hasReal = state.catalog.some((s) => isRealVideoScene(s));
-  state.sceneGroup = hasReal ? 'real' : 'synthetic';
-  renderScenePills();
-  const initialList = filteredCatalog();
-  if (initialList.length > 0) await loadSceneById(initialList[0].scene_id);
+  const deepScene = initialDeepLink.scene && state.catalog.find((s) => s.scene_id === initialDeepLink.scene);
+  if (deepScene) {
+    state.sceneGroup = isRealVideoScene(deepScene) ? 'real' : 'synthetic';
+    renderScenePills();
+    const initialLod = state.lodExplicitFromLink ? state.activeLod : null;
+    await loadSceneById(deepScene.scene_id, initialLod);
+    if (initialDeepLink.mode) {
+      document.querySelectorAll('#persona-buttons .seg-btn, #mobile-persona-buttons .seg-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.persona === state.activePersona);
+      });
+      syncLeftPaneVisibility(state.activeManifest);
+    }
+    if (initialDeepLink.step && state.activeManifest?.navigation_route?.waypoints) {
+      const wp = state.activeManifest.navigation_route.waypoints.find((w) => w.step_index === initialDeepLink.step);
+      if (wp) focusWaypoint(wp, false);
+    }
+  } else {
+    state.sceneGroup = hasReal ? 'real' : 'synthetic';
+    renderScenePills();
+    const initialList = filteredCatalog();
+    if (initialList.length > 0) await loadSceneById(initialList[0].scene_id, state.lodExplicitFromLink ? state.activeLod : null);
+  }
+  if (offlinePwa.isOffline) showToast(i18n.t('pwa.offlineBanner'));
 }
 
 async function runLiveGeneration(prompt) {
   if (!prompt.trim()) return;
   if (!state.workerLive || !state.workerUrl) {
     showToast(i18n.t('toast.workerOffline'));
+    setModalTab('worker');
     document.getElementById('worker-modal').classList.remove('hidden');
     return;
   }
@@ -773,6 +1171,8 @@ function refreshLocalizedViews() {
   i18n.applyDom(document);
   syncThemeButtonLabels(themeManager.isLight);
   syncPinsButtonLabels();
+  syncVoiceButtons();
+  syncOfflineUi();
   syncWorkerBadge();
   renderScenePills();
   if (state.activeManifest) {
@@ -790,6 +1190,7 @@ function refreshLocalizedViews() {
     const suffix = state.activeLod.charAt(0).toUpperCase() + state.activeLod.slice(1);
     const keyPrefix = isRealPortalManifest(state.activeManifest) ? 'panel.policyPortal' : 'panel.policy';
     document.getElementById('lod-policy-note').textContent = i18n.t(`${keyPrefix}${suffix}`);
+    syncDeepLinkQuery();
   }
   document.getElementById('inspector-body').textContent = i18n.t('panel.inspectorDefault');
 }
@@ -886,7 +1287,7 @@ document.getElementById('btn-hud-restore').onclick = () => {
 };
 
 window.addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'INPUT') return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
   const k = e.key.toLowerCase();
   if (k === 'h') {
     const hidden = themeManager.toggleHud();
@@ -947,11 +1348,94 @@ document.getElementById('command-input').addEventListener('keydown', (e) => {
 
 document.getElementById('btn-worker-modal').onclick = () => {
   document.getElementById('worker-url-input').value = state.workerUrl;
+  setModalTab('studio');
   document.getElementById('worker-modal').classList.remove('hidden');
 };
 document.getElementById('btn-close-modal').onclick = () => {
   document.getElementById('worker-modal').classList.add('hidden');
 };
+document.querySelectorAll('#modal-tab-buttons .seg-btn').forEach((btn) => {
+  btn.onclick = () => setModalTab(btn.dataset.modalTab);
+});
+document.querySelectorAll('#studio-preset-buttons .seg-btn').forEach((btn) => {
+  btn.onclick = () => loadStudioPreset(btn.dataset.archetype);
+});
+['bp-store-name', 'bp-signage', 'bp-floor', 'bp-pickup', 'bp-color', 'bp-waypoints'].forEach((id) => {
+  document.getElementById(id)?.addEventListener('input', () => syncStudioCommand());
+});
+document.getElementById('btn-bp-pick-video')?.addEventListener('click', () => {
+  document.getElementById('bp-video-file')?.click();
+});
+document.getElementById('bp-video-file')?.addEventListener('change', (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  state.studioVideoName = file.name;
+  const nameEl = document.getElementById('bp-video-name');
+  if (nameEl) nameEl.textContent = `${file.name} (${(file.size / (1024 * 1024)).toFixed(1)} MB)`;
+  syncStudioCommand();
+});
+document.getElementById('btn-bp-validate')?.addEventListener('click', () => validateStudioBlueprint());
+document.getElementById('btn-bp-export')?.addEventListener('click', () => {
+  const bp = collectStudioBlueprint();
+  const blob = new Blob([JSON.stringify(bp, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `blueprint_${bp.scene_id}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  showToast(i18n.t('studio.exportedJson'));
+});
+document.getElementById('btn-bp-copy-cmd')?.addEventListener('click', async () => {
+  const cmd = document.getElementById('bp-onboard-cmd')?.value || '';
+  if (cmd) {
+    await copyTextToClipboard(cmd);
+    showToast(i18n.t('studio.copiedCmd'));
+  }
+});
+
+// Share & Offline QR Poster Modal Controls
+document.getElementById('btn-share-modal')?.addEventListener('click', openShareModal);
+document.getElementById('btn-mobile-share')?.addEventListener('click', openShareModal);
+document.getElementById('btn-close-share')?.addEventListener('click', () => {
+  document.getElementById('share-modal')?.classList.add('hidden');
+});
+document.getElementById('btn-copy-deeplink')?.addEventListener('click', async () => {
+  const val = document.getElementById('share-deeplink-input')?.value || buildCurrentDeepLink();
+  await copyTextToClipboard(val);
+  showToast(i18n.t('share.copiedToast'));
+});
+document.getElementById('btn-download-poster')?.addEventListener('click', () => {
+  const canvas = document.getElementById('qr-poster-canvas');
+  if (!canvas) return;
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = `spatialforge_${state.activeManifest?.scene_id || 'store'}_qr.png`;
+  a.click();
+  showToast(i18n.t('share.downloadedToast'));
+});
+
+// Offline Store Pack Controls
+document.getElementById('btn-cache-store')?.addEventListener('click', () => cacheCurrentStore());
+document.getElementById('btn-mobile-cache')?.addEventListener('click', () => cacheCurrentStore());
+document.getElementById('btn-clear-store')?.addEventListener('click', async () => {
+  if (!state.activeManifest?.scene_id) return;
+  await offlinePwa.clearStorePack(state.activeManifest.scene_id);
+  showToast(i18n.t('pwa.clearedToast'));
+});
+
+// Rider Field Navigation Controls (Recenter + Voice)
+document.getElementById('btn-rider-recenter')?.addEventListener('click', recenterToCurrentLandmark);
+document.getElementById('btn-mobile-recenter')?.addEventListener('click', recenterToCurrentLandmark);
+const toggleVoice = () => {
+  state.voiceEnabled = !state.voiceEnabled;
+  if (!state.voiceEnabled && typeof window !== 'undefined' && 'speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
+  syncVoiceButtons();
+};
+document.getElementById('btn-rider-voice')?.addEventListener('click', toggleVoice);
+document.getElementById('btn-mobile-voice')?.addEventListener('click', toggleVoice);
+
 document.getElementById('btn-connect-worker').onclick = async () => {
   if (await probeWorker(document.getElementById('worker-url-input').value)) {
     await bootstrapCatalog();
@@ -972,6 +1456,7 @@ window.__SPATIALFORGE__ = {
   engine,
   themeManager,
   i18n,
+  offlinePwa,
   loadSceneById,
   setSceneGroup,
   focusKeyframe: focusSourceKeyframe,
@@ -989,6 +1474,17 @@ window.__SPATIALFORGE__ = {
   setRightPanelOpen,
   setDeviceMode,
   setMobileSheetExpanded,
+  openShareModal,
+  openStudioModal: (tab = 'studio') => {
+    setModalTab(tab);
+    document.getElementById('worker-modal')?.classList.remove('hidden');
+  },
+  loadStudioPreset,
+  validateStudioBlueprint,
+  cacheCurrentStore,
+  toggleStepArrived,
+  recenterToCurrentLandmark,
+  buildCurrentDeepLink,
   setWalkProgress: (u) => {
     const route = state.activeManifest?.navigation_route;
     if (!route) return null;
@@ -1018,7 +1514,9 @@ window.__SPATIALFORGE__ = {
   },
 };
 
+loadStudioPreset('urban_village_street');
 refreshLocalizedViews();
 applyPanelState();
 setDeviceMode(state.deviceMode);
+offlinePwa.registerServiceWorker();
 bootstrapCatalog();
