@@ -211,3 +211,72 @@ class CameraFocusResult(BaseModel):
     target: Vec3
     camera_position: Vec3
     explanation: str
+
+
+class StoreArchetype(str, Enum):
+    URBAN_VILLAGE_STREET = "urban_village_street"
+    UNDERGROUND_MALL_B1 = "underground_mall_b1"
+    HUTONG_COURTYARD = "hutong_courtyard"
+    MALL_OPEN_KITCHEN = "mall_open_kitchen"
+
+
+class BlueprintWaypoint(BaseModel):
+    label: str = Field(min_length=1, max_length=64)
+    instruction: str = Field(min_length=1, max_length=160)
+    zone: str = "corridor"
+    distance_from_start_m: float = Field(ge=0.0, default=0.0)
+
+
+class BlueprintAuditPin(BaseModel):
+    area_name: str = Field(min_length=1, max_length=64)
+    summary: str = Field(min_length=1, max_length=200)
+    score: int = Field(ge=0, le=100, default=96)
+    status: KitchenAuditStatus = KitchenAuditStatus.VERIFIED
+
+
+class ExternalHeroProp(BaseModel):
+    id: str = Field(min_length=1, max_length=48)
+    name: str = Field(min_length=1, max_length=64)
+    glb_path: str = Field(min_length=1)
+    position: Vec3 = Field(default_factory=lambda: Vec3(x=1.55, y=0.0, z=0.85))
+    target_height_m: float = Field(gt=0.1, le=4.0, default=1.15)
+    rotation_y_deg: float = 0.0
+
+
+class StoreBlueprint(BaseModel):
+    """Decoupled, reusable store specification for any new video or merchant onboarding."""
+
+    scene_id: str = Field(min_length=2, max_length=48, pattern=r"^[a-z0-9_]+$")
+    store_name: str = Field(min_length=1, max_length=80)
+    store_name_zh: str = Field(min_length=1, max_length=80)
+    signage_text: str = Field(min_length=1, max_length=48)
+    signage_subtitle: str = Field(default="", max_length=64)
+    archetype: StoreArchetype = StoreArchetype.URBAN_VILLAGE_STREET
+    primary_color: str = Field(default="#167644", pattern=r"^#[0-9a-fA-F]{6}$")
+    accent_color: str = Field(default="#f59e0b", pattern=r"^#[0-9a-fA-F]{6}$")
+    mall_zone: str = Field(default="1F 临街主干道", max_length=80)
+    floor_tag: str = Field(default="1F", max_length=24)
+    category: str = Field(default="Open Kitchen · Local Store", max_length=64)
+    pickup_window_code: str = Field(default="A01", min_length=1, max_length=24)
+    hygiene_grade: str = Field(default="A", min_length=1, max_length=4)
+    hygiene_score: int = Field(ge=0, le=100, default=96)
+    avg_pickup_sec: int = Field(ge=5, le=300, default=26)
+    lighting: LightingPreset = LightingPreset.ZEN_DAYLIGHT
+    source_ref: str = Field(default="merchant_capture", max_length=120)
+    waypoints: list[BlueprintWaypoint] = Field(min_length=3, max_length=8)
+    audit_items: list[BlueprintAuditPin] = Field(min_length=3, max_length=6)
+    hero_props: list[ExternalHeroProp] = Field(default_factory=list)
+
+
+class OnboardResult(BaseModel):
+    scene_id: str
+    archetype: StoreArchetype
+    manifest_path: str
+    catalog_path: str
+    object_count: int
+    glb_count: int
+    keyframes_count: int
+    collisions_after_solver: int
+    high_total_bytes: int
+    low_total_bytes: int
+    low_size_reduction_pct: float

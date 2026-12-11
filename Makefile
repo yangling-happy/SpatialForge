@@ -1,4 +1,4 @@
-.PHONY: help lint test build run verify package ingest clean
+.PHONY: help lint test build run verify package ingest onboard clean
 
 SHELL := /bin/bash
 PYTHON := cloud/.venv/bin/python
@@ -39,6 +39,20 @@ package: ## Build out-of-the-box release deliverables into dist/
 ingest: ## Run real video ingest pipeline: make ingest VIDEO=path/to/clip.mp4 OUT=tmp/out
 	@test -n "$(VIDEO)" || (echo "Usage: make ingest VIDEO=clip.mp4 OUT=tmp/out" && exit 1)
 	cd cloud && PYTHONPATH=. .venv/bin/python -m spatial_forge.cli ingest "$(abspath $(VIDEO))" --out "$(abspath $(or $(OUT),real_video_test/cli_out))"
+
+onboard: ## Onboard any new store video or blueprint into 3-tier LOD 3D store: make onboard VIDEO=clip.mp4 NAME="My Store" ARCHETYPE=underground_mall_b1
+	@test -n "$(VIDEO)$(BLUEPRINT)$(FRAMES)" || (echo "Usage: make onboard VIDEO=store.mp4 NAME='My Store' [ARCHETYPE=urban_village_street|underground_mall_b1|hutong_courtyard|mall_open_kitchen] [PICKUP=A01] [DOCS=docs]" && exit 1)
+	cd cloud && PYTHONPATH=. .venv/bin/python -m spatial_forge.cli onboard \
+		$(if $(VIDEO),--video "$(abspath $(VIDEO))",) \
+		$(if $(FRAMES),--frames-dir "$(abspath $(FRAMES))",) \
+		$(if $(BLUEPRINT),--blueprint "$(abspath $(BLUEPRINT))",) \
+		$(if $(NAME),--name "$(NAME)",) \
+		--archetype "$(or $(ARCHETYPE),urban_village_street)" \
+		$(if $(SIGNAGE),--signage "$(SIGNAGE)",) \
+		$(if $(FLOOR),--floor "$(FLOOR)",) \
+		--pickup "$(or $(PICKUP),A01)" \
+		--docs-dir "$(abspath $(or $(DOCS),docs))" \
+		--work-dir "$(abspath $(or $(OUT),real_video_test/onboard_tmp))"
 
 clean: ## Clean local temporary caches and scratch artifacts
 	rm -rf cloud/.pytest_cache cloud/.ruff_cache docs/scenes/_cache docs/scenes/_jobs.sqlite3
