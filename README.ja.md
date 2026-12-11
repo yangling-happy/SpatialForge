@@ -13,7 +13,7 @@
 
 </div>
 
-**SpatialForge** は、スマホの店舗動画から軽量なオフライン 3D 店舗マップを構築するエンジンです。地下街や密集路地での**配達員ラスト 100m 案内**と、消費者の**オープンキッチン 3D 確認**を、Google Colab Pro+（追加 API 費ゼロ）・Go ゲートウェイ・Kotlin Multiplatform で実現します。
+**SpatialForge** は、スマホの店舗動画から軽量なオフライン 3D 店舗マップを構築するエンジンです。任意の店舗動画を取り込む**セルフ 3D 構築 CLI**、地下街の圏外でも開ける**オフライン PWA・QR ポスター配布**、Google Colab Pro+（追加 API 費ゼロ）・Go ゲートウェイ・Kotlin Multiplatform を備えています。
 
 ---
 
@@ -107,9 +107,10 @@
 構成・API仕様：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Colab 手順：[`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) · 前提知識・技術解説：[`docs/knowledge/`](docs/knowledge/README.md) · ハイライト：[`docs/highlights/`](docs/highlights/README.md) · 発信ガイド：[`docs/promotion/`](docs/promotion/README.md) · 著作権表示：[`COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md)
 
 ```bash
-make run                                            # Go ゲートウェイ＋3D店舗UI起動（GPU不要）
-make ingest VIDEO=path/to/store.mp4 OUT=tmp/out     # 実写動画のブレ除去＆顔ぼかし抽出
-make verify                                         # Python / Go / KMP / Android / iOS / Web 一括検証
+make run                                                                            # Go ゲートウェイ＋オフライン PWA 3D UI 起動（GPU不要）
+make onboard VIDEO=path/to/store.mp4 NAME="B1 Cafe" ARCHETYPE=underground_mall_b1   # 任意の新規店舗動画から 3 段階 LOD 3D 店舗を自動生成
+make ingest VIDEO=path/to/store.mp4 OUT=tmp/out                                     # 実写動画のブレ除去＆顔ぼかし抽出
+make verify                                                                         # Python / Go / KMP / Android / iOS / Web 一括検証
 ```
 
 MIT License — [`yangling-happy`](https://github.com/yangling-happy/SpatialForge)

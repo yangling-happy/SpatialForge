@@ -34,14 +34,14 @@ flowchart LR
 
 | Directory | Responsibility | Primary Verification |
 | :--- | :--- | :--- |
-| `cloud/` | Python ingest, AABB physics solver, QLoRA/DPO dataset builder, LOD baker, FastAPI SSE server & CLI | `ruff check .` + `pytest -v` |
+| `cloud/` | Python ingest, generic `StoreBlueprint` 3D onboarding (`blueprint_builder.py`), AABB solver, QLoRA/DPO, LOD baker & CLI | `ruff check .` + `pytest -v` |
 | `colab/` | 4 self-contained Google Colab Pro+ GPU notebooks (01 SFT/DPO/GGUF, 02 VLM/LOD, 03 Live Worker, 04 Video→3DGS) | Validated JSON nbformat v4 |
 | `gateway-go/` | Standalone Go edge gateway with circuit breaker, token-bucket rate limiter, SSE proxy & offline store fallback | `go vet ./...` + `go test -v -race ./...` |
-| `shared/` | Kotlin Multiplatform shared core (`Android`, `iOS`, `JVM`, `JS`) with `allWarningsAsErrors=true` | `./gradlew :shared:jvmTest :shared:compileKotlinJs :shared:compileKotlinIosSimulatorArm64` |
+| `shared/` | Kotlin Multiplatform shared core (`DeepLinkRouter`, `OfflineStorePack`, `BvhSpatialIndex`, `AdaptiveLodPolicy`) with `allWarningsAsErrors=true` | `./gradlew :shared:jvmTest :shared:compileKotlinJs :shared:compileKotlinIosSimulatorArm64` |
 | `androidApp/` | Native Android Jetpack Compose + Google Filament 3D viewport | `./gradlew :androidApp:compileDebugKotlin` |
 | `iosApp/` | Native iOS SwiftUI + RealityKit / ARKit 3D viewport | `swiftc -parse iosApp/SpatialForgeApp/*.swift` |
 | `desktop/` | Tauri v2 Rust desktop shell wrapping the web viewport | `Cargo.toml` + `tauri.conf.json` |
-| `docs/` | Modular ES Three.js WebGL2 app, baked 3-tier `.glb` store scenes, HDRIs, media demos & playbooks | `node --check` + `.glb` binary checks |
+| `docs/` | Offline-first PWA (`sw.js`, `manifest.webmanifest`), Three.js WebGL2 app, offline QR poster, Blueprint Studio & baked `.glb` scenes | `node --check` + `.glb` binary checks |
 | `benchmarks/` | Reproducible JSON benchmarks (`lod_benchmark.json`, `collision_benchmark.json`, `real_video_cases.json`) | Verified by `scripts/verify_all.sh` |
 | `scripts/` | Automation helpers (`verify_all.sh`, `package_deliverables.sh`, `launch_showcase.sh`) | Executable bash with `set -euo pipefail` |
 
@@ -54,5 +54,6 @@ flowchart LR
 | `GET /api/v1/scenes/{sceneId}` | Full 3D store manifest (`objects`, `store_meta`, `navigation_route`, `kitchen_audit`) | Serves `docs/scenes/{sceneId}/scene.json` |
 | `GET /api/v1/stores/{sceneId}/navigation` | Rider last-100m waypoints & pickup metadata | Projected from local `scene.json` with `X-SpatialForge-Source: offline-fallback` |
 | `GET /api/v1/stores/{sceneId}/audit` | Consumer open-kitchen hygiene audit pins | Projected from local `scene.json` |
+| `POST /api/v1/blueprints/validate` | Validate `StoreBlueprint` JSON, pre-check AABB overlaps & estimate 3-tier LOD budget | Always handled directly by Go gateway (zero GPU required) |
 | `POST /api/v1/generate` | Live SSE streaming reconstruction via Colab GPU | Structured SSE offline notice when GPU worker is asleep |
 | `GET /metrics` | Prometheus text exposition format | Always served from Go gateway memory counters |

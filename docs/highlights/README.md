@@ -46,7 +46,8 @@
 | **弱网极速压降与加载** | 三档 Draco/WebP LOD 把实拍建筑 LOW 档压至 `220–615 KB`（压缩率 `-73.3%` 至 `-81.0%`）；商业门店压至 `355–380 KB`（`-87.9%` 至 `-88.9%`），MID 档平均 Chamfer 几何误差仅 `3.6 mm`；WebGL2 实机加载 `40–124 ms`，稳定 `60–120 FPS` | [`benchmarks/lod_benchmark.json`](../../benchmarks/lod_benchmark.json) |
 | **物理 0 穿模门禁** | 60 组模拟原始布局共出现 `407` 次穿模与 `400` 个悬空物体，经过迭代 AABB 与支撑层级求解器后归零（`100%` 零缺陷）；全仓 6 套场景共 `210` 个 `.glb` 均通过二进制校验 | [`benchmarks/collision_benchmark.json`](../../benchmarks/collision_benchmark.json) 与 [`scripts/verify_all.sh`](../../scripts/verify_all.sh) |
 | **零商业 API 成本与零停机兜底** | 模型训练与推理全部跑在 Colab Pro+ 开源权重上；线上服务端由仅 `6.6 MB` 的 Go 单二进制网关承载限流与 SSE 代理，GPU 休眠时自动切到离线预烘焙兜底，无 GPU 本机 `make run` 也能秒起 | [`docs/COLAB_PLAYBOOK.md`](../COLAB_PLAYBOOK.md) 与 [`gateway-go/`](../../gateway-go/) |
-| **KMP 一核四端复用** | BVH 射线拾取、八叉树空间查询、6 平面视锥剔除、自适应 LOD 策略与 MVI 状态机收口在 `shared/`，同时服务 Web（WebGL2 三语 + 移动端预览）、Android（Compose + Filament）、iOS（SwiftUI + RealityKit）与 Tauri v2 桌面端 | [`shared/`](../../shared/) |
+| **KMP 一核四端复用** | BVH 射线拾取、八叉树空间查询、6 平面视锥剔除、自适应 LOD、`DeepLinkRouter` 与 `OfflineStorePack` 收口在 `shared/`，同时服务 Web（离线优先 PWA + 三语 + 移动端预览）、Android（Compose + Filament）、iOS（SwiftUI + RealityKit）与 Tauri v2 桌面端 | [`shared/`](../../shared/) |
+| **任意新店自助建图与地下室真断网可用** | 通过 `make onboard` 与 `StoreBlueprint` 参数化生成器支持 4 种建筑原型一键产出 0 穿模三档 `.glb`；Web 端接入 Service Worker（`docs/sw.js`）、零依赖可扫码二维码海报（`QrPoster.js`）、骑手分步到达打卡/语音播报与 Go 蓝图预检接口 `POST /api/v1/blueprints/validate` | [`cloud/spatial_forge/blueprint_builder.py`](../../cloud/spatial_forge/blueprint_builder.py) 与 [`docs/sw.js`](../sw.js) |
 
 <div align="center">
   <img src="../media/mobile-android-ios-demo.png" alt="SpatialForge iOS 与 Android 移动端演示视图" width="90%"/>
