@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
   <title>SpatialForge</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2'%3E%3Crect width='24' height='24' rx='6' fill='%230d0f13'/%3E%3Cpolygon points='12 4 19 8 19 16 12 20 5 16 5 8'/%3E%3Cpolyline points='5 8 12 12 19 8'/%3E%3Cline x1='12' y1='12' x2='12' y2='20'/%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="./styles.css?v=ux5" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css?v=ux6" />
   <script type="importmap">
     {
       "imports": {
@@ -50,6 +52,7 @@
           </div>
           <div class="mobile-top-actions">
             <span id="m-hygiene-pill" class="hygiene-pill"><span class="dot"></span>A · 95</span>
+            <button id="btn-mobile-share" class="btn btn-ghost btn-compact" data-i18n="nav.share"></button>
             <button id="btn-mobile-pins" class="btn btn-ghost btn-compact active" data-i18n="nav.pinsClean"></button>
           </div>
         </div>
@@ -86,6 +89,11 @@
               <button data-lod="low" class="seg-btn" data-i18n="panel.lodLow"></button>
             </div>
             <span id="mobile-telemetry-pill" class="meta-pill tabular"></span>
+          </div>
+          <div class="mobile-field-row">
+            <button id="btn-mobile-recenter" class="btn btn-ghost btn-compact" data-i18n="panel.recenter"></button>
+            <button id="btn-mobile-voice" class="btn btn-ghost btn-compact" data-i18n="panel.voiceOff"></button>
+            <button id="btn-mobile-cache" class="btn btn-ghost btn-compact" data-i18n="pwa.cacheBtn"></button>
           </div>
         </div>
       </section>
@@ -132,6 +140,7 @@
     <div class="topbar-actions">
       <span id="worker-badge" class="status-pill status-offline"><span class="dot"></span><span id="worker-badge-text" data-i18n="nav.statusLocal"></span></span>
       <button id="btn-pins-toggle" class="btn btn-ghost active" data-i18n="nav.pinsClean" data-i18n-title="nav.pinsTitle"></button>
+      <button id="btn-share-modal" class="btn btn-ghost" data-i18n="nav.share" data-i18n-title="nav.shareTitle"></button>
       <button id="btn-mobile-preview" class="btn btn-ghost" data-i18n="nav.mobile" data-i18n-title="nav.mobileTitle"></button>
       <button id="btn-lang-toggle" class="btn btn-ghost" data-i18n="nav.langButton" data-i18n-title="nav.langTitle"></button>
       <button id="btn-theme-toggle" class="btn btn-ghost" data-i18n="nav.themeLight" data-i18n-title="nav.themeTitle"></button>
@@ -173,6 +182,16 @@
     <!-- Rider Mode Body -->
     <div id="rider-pane" class="persona-pane">
       <button id="btn-start-walk" class="btn btn-primary walk-cta"></button>
+      <div class="rider-field-bar">
+        <div class="rider-progress-wrap">
+          <div class="rider-progress-track"><div id="rider-progress-fill" class="rider-progress-fill" style="width: 0%"></div></div>
+          <span id="rider-progress-text" class="muted tiny tabular"></span>
+        </div>
+        <div class="rider-field-actions">
+          <button id="btn-rider-recenter" class="btn btn-ghost btn-compact" type="button" data-i18n="panel.recenter"></button>
+          <button id="btn-rider-voice" class="btn btn-ghost btn-compact" type="button" data-i18n="panel.voiceOff"></button>
+        </div>
+      </div>
       <div class="panel-header">
         <h2 data-i18n="panel.waypointsHeader"></h2>
         <span id="route-distance-pill" class="meta-pill tabular"></span>
@@ -264,6 +283,18 @@
       </div>
     </div>
 
+    <div class="control-group pwa-card">
+      <div class="panel-header">
+        <label data-i18n="pwa.header"></label>
+        <span id="pwa-net-badge" class="meta-pill tabular" data-i18n="pwa.netOnline"></span>
+      </div>
+      <p id="pwa-store-status" class="muted tiny" data-i18n="pwa.notCached"></p>
+      <div class="row-actions pwa-actions">
+        <button id="btn-cache-store" class="btn btn-ghost btn-sm" type="button" data-i18n="pwa.cacheBtn"></button>
+        <button id="btn-clear-store" class="btn btn-ghost btn-sm" type="button" disabled data-i18n="pwa.clearBtn"></button>
+      </div>
+    </div>
+
     <div class="control-group">
       <label data-i18n="panel.lightingLabel"></label>
       <div class="segmented lighting-grid" id="lighting-buttons">
@@ -308,52 +339,140 @@
     <div id="focus-toast" class="toast hidden"></div>
   </footer>
 
-  <!-- Capture & Colab A100 Worker Sheet -->
-  <div id="worker-modal" class="modal-backdrop hidden">
-    <div class="modal surface">
+  <!-- Share Deep Link & Offline QR Poster Modal -->
+  <div id="share-modal" class="modal-backdrop hidden">
+    <div class="modal surface modal-share">
       <div class="panel-header">
-        <h2 data-i18n="modal.title"></h2>
-        <button id="btn-close-modal" class="btn-inline" data-i18n="modal.close"></button>
+        <h2 data-i18n="share.title"></h2>
+        <button id="btn-close-share" class="btn-inline" data-i18n="modal.close"></button>
       </div>
-      <p class="muted small" data-i18n="modal.summary"></p>
-      <div class="ingest-steps">
-        <div class="ingest-step">
-          <span class="meta-pill tabular">01</span>
-          <div>
-            <strong data-i18n="modal.step1Title"></strong>
-            <div class="muted tiny" data-i18n="modal.step1Desc"></div>
-          </div>
-        </div>
-        <div class="ingest-step">
-          <span class="meta-pill tabular">02</span>
-          <div>
-            <strong data-i18n="modal.step2Title"></strong>
-            <div class="muted tiny" data-i18n="modal.step2Desc"></div>
-          </div>
-        </div>
-        <div class="ingest-step">
-          <span class="meta-pill tabular">03</span>
-          <div>
-            <strong data-i18n="modal.step3Title"></strong>
-            <div class="muted tiny" data-i18n="modal.step3Desc"></div>
-          </div>
-        </div>
+      <div class="qr-stage">
+        <canvas id="qr-poster-canvas" class="qr-poster-canvas" width="640" height="800"></canvas>
       </div>
-      <label class="modal-label" for="worker-url-input" data-i18n="modal.urlLabel"></label>
-      <input
-        id="worker-url-input"
-        type="url"
-        data-i18n-placeholder="modal.urlPlaceholder"
-        class="modal-input"
-      />
-      <div id="worker-probe-result" class="muted small"></div>
+      <label class="modal-label" for="share-deeplink-input" data-i18n="share.linkLabel"></label>
+      <input id="share-deeplink-input" class="modal-input tabular" type="text" readonly />
       <div class="modal-actions">
-        <button id="btn-disconnect-worker" class="btn btn-ghost" data-i18n="modal.useLocal"></button>
-        <button id="btn-connect-worker" class="btn btn-primary" data-i18n="modal.connect"></button>
+        <button id="btn-copy-deeplink" class="btn btn-ghost" type="button" data-i18n="share.copyBtn"></button>
+        <button id="btn-download-poster" class="btn btn-primary" type="button" data-i18n="share.downloadBtn"></button>
       </div>
     </div>
   </div>
 
-  <script type="module" src="./src/main.js?v=ux5"></script>
+  <!-- Self-Serve Blueprint Studio & Colab A100 Worker Sheet -->
+  <div id="worker-modal" class="modal-backdrop hidden">
+    <div class="modal surface modal-studio">
+      <div class="panel-header">
+        <div class="segmented modal-tab-switch" id="modal-tab-buttons">
+          <button data-modal-tab="studio" class="seg-btn active" type="button" data-i18n="studio.tabStudio"></button>
+          <button data-modal-tab="worker" class="seg-btn" type="button" data-i18n="studio.tabWorker"></button>
+        </div>
+        <button id="btn-close-modal" class="btn-inline" data-i18n="modal.close"></button>
+      </div>
+
+      <!-- Tab 1: Self-Serve Store Blueprint Studio -->
+      <div id="modal-tab-studio" class="modal-tab-pane">
+        <div class="segmented preset-switch" id="studio-preset-buttons">
+          <button data-archetype="urban_village_street" class="seg-btn active" type="button" data-i18n="studio.presetVillage"></button>
+          <button data-archetype="underground_mall_b1" class="seg-btn" type="button" data-i18n="studio.presetMallB1"></button>
+          <button data-archetype="hutong_courtyard" class="seg-btn" type="button" data-i18n="studio.presetHutong"></button>
+          <button data-archetype="mall_open_kitchen" class="seg-btn" type="button" data-i18n="studio.presetKitchen"></button>
+        </div>
+
+        <div class="studio-grid">
+          <label class="studio-field">
+            <span class="modal-label" data-i18n="studio.nameLabel"></span>
+            <input id="bp-store-name" class="modal-input" type="text" />
+          </label>
+          <label class="studio-field">
+            <span class="modal-label" data-i18n="studio.signageLabel"></span>
+            <input id="bp-signage" class="modal-input" type="text" />
+          </label>
+          <label class="studio-field">
+            <span class="modal-label" data-i18n="studio.floorLabel"></span>
+            <input id="bp-floor" class="modal-input" type="text" />
+          </label>
+          <label class="studio-field">
+            <span class="modal-label" data-i18n="studio.pickupLabel"></span>
+            <input id="bp-pickup" class="modal-input" type="text" />
+          </label>
+          <label class="studio-field">
+            <span class="modal-label" data-i18n="studio.colorLabel"></span>
+            <div class="color-input-row">
+              <input id="bp-color" type="color" value="#167644" />
+              <span id="bp-color-hex" class="meta-pill tabular">#167644</span>
+            </div>
+          </label>
+          <label class="studio-field">
+            <span class="modal-label" data-i18n="studio.videoLabel"></span>
+            <div class="video-pick-row">
+              <input id="bp-video-file" type="file" accept="video/*" class="hidden" />
+              <button id="btn-bp-pick-video" class="btn btn-ghost btn-compact" type="button" data-i18n="studio.videoNone"></button>
+              <span id="bp-video-name" class="muted tiny truncate"></span>
+            </div>
+          </label>
+        </div>
+
+        <label class="studio-field">
+          <span class="modal-label" data-i18n="studio.waypointsLabel"></span>
+          <textarea id="bp-waypoints" class="modal-input studio-textarea" rows="3"></textarea>
+        </label>
+
+        <div id="bp-validate-result" class="studio-validate-box muted tiny"></div>
+
+        <label class="studio-field">
+          <span class="modal-label" data-i18n="studio.cmdLabel"></span>
+          <input id="bp-onboard-cmd" class="modal-input studio-cmd tabular" type="text" readonly />
+        </label>
+
+        <div class="modal-actions studio-actions">
+          <button id="btn-bp-validate" class="btn btn-primary" type="button" data-i18n="studio.validateBtn"></button>
+          <button id="btn-bp-export" class="btn btn-ghost" type="button" data-i18n="studio.exportBtn"></button>
+          <button id="btn-bp-copy-cmd" class="btn btn-ghost" type="button" data-i18n="studio.copyCmdBtn"></button>
+        </div>
+      </div>
+
+      <!-- Tab 2: Live Colab GPU Worker -->
+      <div id="modal-tab-worker" class="modal-tab-pane hidden">
+        <p class="muted small" data-i18n="modal.summary"></p>
+        <div class="ingest-steps">
+          <div class="ingest-step">
+            <span class="meta-pill tabular">01</span>
+            <div>
+              <strong data-i18n="modal.step1Title"></strong>
+              <div class="muted tiny" data-i18n="modal.step1Desc"></div>
+            </div>
+          </div>
+          <div class="ingest-step">
+            <span class="meta-pill tabular">02</span>
+            <div>
+              <strong data-i18n="modal.step2Title"></strong>
+              <div class="muted tiny" data-i18n="modal.step2Desc"></div>
+            </div>
+          </div>
+          <div class="ingest-step">
+            <span class="meta-pill tabular">03</span>
+            <div>
+              <strong data-i18n="modal.step3Title"></strong>
+              <div class="muted tiny" data-i18n="modal.step3Desc"></div>
+            </div>
+          </div>
+        </div>
+        <label class="modal-label" for="worker-url-input" data-i18n="modal.urlLabel"></label>
+        <input
+          id="worker-url-input"
+          type="url"
+          data-i18n-placeholder="modal.urlPlaceholder"
+          class="modal-input"
+        />
+        <div id="worker-probe-result" class="muted small"></div>
+        <div class="modal-actions">
+          <button id="btn-disconnect-worker" class="btn btn-ghost" data-i18n="modal.useLocal"></button>
+          <button id="btn-connect-worker" class="btn btn-primary" data-i18n="modal.connect"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js?v=ux6"></script>
 </body>
 </html>

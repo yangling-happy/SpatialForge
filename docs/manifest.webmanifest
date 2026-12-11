@@ -1,0 +1,19 @@
+{
+  "name": "SpatialForge — 3D Store Maps",
+  "short_name": "SpatialForge",
+  "description": "Offline-first 3D store maps for last-100m delivery navigation and open-kitchen inspection.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
