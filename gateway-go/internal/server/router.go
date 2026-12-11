@@ -49,6 +49,7 @@ func New(cfg Config, reg *registry.WorkerRegistry) *Gateway {
 	mux.HandleFunc("GET /api/v1/stores/{sceneId}/navigation", g.handleGetStoreNavigation)
 	mux.HandleFunc("GET /api/v1/stores/{sceneId}/audit", g.handleGetStoreAudit)
 	mux.HandleFunc("GET /api/v1/stores/{sceneId}/portals", g.handleGetStorePortals)
+	mux.HandleFunc("POST /api/v1/blueprints/validate", g.handleValidateBlueprint)
 	mux.HandleFunc("POST /api/v1/generate", g.handleGenerate)
 
 	if cfg.DocsDir != "" {
@@ -84,6 +85,9 @@ func (g *Gateway) withStaticCacheHeaders(next http.Handler) http.Handler {
 		if strings.HasSuffix(p, ".glb") || strings.HasSuffix(p, ".hdr") {
 			w.Header().Set("Cache-Control", "public, max-age=604800, immutable")
 		} else {
+			if strings.HasSuffix(p, ".webmanifest") {
+				w.Header().Set("Content-Type", "application/manifest+json; charset=utf-8")
+			}
 			w.Header().Set("Cache-Control", "no-cache")
 		}
 		next.ServeHTTP(w, r)

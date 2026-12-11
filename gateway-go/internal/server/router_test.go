@@ -187,3 +187,75 @@ func TestStoreNavigationAndKitchenAuditEndpoints(t *testing.T) {
 		t.Fatalf("unexpected portals response (%d): %s", rec.Code, rec.Body.String())
 	}
 }
+
+func TestBlueprintValidationEndpoint(t *testing.T) {
+	docs := setupTestDocs(t)
+	reg := registry.New(2, time.Second)
+	gw := server.New(server.Config{DocsDir: docs, RateLimitRPS: 50, RateLimitBurst: 50}, reg)
+
+	// 1. Valid self-serve store blueprint returns 200 with 0 collisions and LOD budget
+	validPayload := `{
+		"scene_id": "b1_tea_shop",
+		"store_name": "B1 Craft Tea Bar",
+		"store_name_zh": "地下街手作茶饮",
+		"signage_text": "手作鲜茶",
+		"archetype": "underground_mall_b1",
+		"primary_color": "#ea580c",
+		"floor_tag": "B1-16",
+		"pickup_window_code": "T16",
+		"waypoints": [
+			{"label": "① 地铁7号口", "instruction": "乘下行扶梯至B1", "zone": "corridor", "distance_from_start_m": 0},
+			{"label": "② 连廊拐角", "instruction": "右转直行15米", "zone": "entrance", "distance_from_start_m": 15},
+			{"label": "③ 取餐窗 T16", "instruction": "凭尾号快速取餐", "zone": "pickup", "distance_from_start_m": 24}
+		],
+		"audit_items": [
+			{"area_name": "明厨制茶台", "summary": "不锈钢冰槽洁净", "score": 97}
+		]
+	}`
+	rec := httptest.NewRecorder()
+	gw.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/blueprints/validate", strings.NewReader(validPayload)))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200 for valid blueprint, got %d: %s", rec.Code, rec.Body.String())
+	}
+	var okResp map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &okResp); err != nil {
+		t.Fatalf("failed to parse validation response: %v", err)
+	}
+	if okResp["valid"] != true || okResp["collisions_detected"].(float64) != 0 {
+		t.Fatalf("unexpected validation payload: %+v", okResp)
+	}
+
+	// 2. Overlapping external hero prop is flagged by AABB collision pre-check
+	overlapPayload := `{
+		"scene_id": "overlap_check",
+		"store_name": "Overlap Check",
+		"signage_text": "Overlap",
+		"archetype": "urban_village_street",
+		"primary_color": "#167644",
+		"pickup_window_code": "A01",
+		"waypoints": [
+			{"label": "1", "instruction": "A"},
+			{"label": "2", "instruction": "B"},
+			{"label": "3", "instruction": "C"}
+		],
+		"hero_props": [
+			{"id": "blocked_prop", "name": "Prop", "position": {"x": 1.22, "y": 0, "z": 0.72}, "target_height_m": 1.2}
+		]
+	}`
+	rec = httptest.NewRecorder()
+	gw.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/blueprints/validate", strings.NewReader(overlapPayload)))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("expected 200 with collision report, got %d: %s", rec.Code, rec.Body.String())
+	}
+	if !strings.Contains(rec.Body.String(), `"collisions_detected":1`) {
+		t.Fatalf("expected 1 detected collision, got %s", rec.Body.String())
+	}
+
+	// 3. Invalid blueprint returns 400 with structured error list
+	invalidPayload := `{"archetype":"unknown_type","store_name":"","signage_text":"","primary_color":"green","waypoints":[]}`
+	rec = httptest.NewRecorder()
+	gw.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/api/v1/blueprints/validate", strings.NewReader(invalidPayload)))
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), `"valid":false`) {
+		t.Fatalf("expected 400 invalid blueprint, got %d: %s", rec.Code, rec.Body.String())
+	}
+}
