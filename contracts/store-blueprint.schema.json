@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spatialforge.dev/contracts/store-blueprint.schema.json",
+  "title": "SpatialForge StoreBlueprint",
+  "description": "Shared onboarding blueprint schema consumed by Python blueprint_builder, Go /api/v1/blueprints/validate, and Web BlueprintStudio.",
+  "type": "object",
+  "required": [
+    "scene_id",
+    "store_name",
+    "signage_text",
+    "archetype",
+    "primary_color",
+    "pickup_window_code",
+    "waypoints"
+  ],
+  "properties": {
+    "scene_id": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 48,
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "store_name": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "store_name_zh": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "signage_text": { "type": "string", "minLength": 1, "maxLength": 48 },
+    "signage_subtitle": { "type": "string", "maxLength": 64 },
+    "archetype": {
+      "type": "string",
+      "enum": [
+        "urban_village_street",
+        "underground_mall_b1",
+        "hutong_courtyard",
+        "mall_open_kitchen"
+      ]
+    },
+    "primary_color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "accent_color": {
+      "type": "string",
+      "pattern": "^#[0-9a-fA-F]{6}$"
+    },
+    "mall_zone": { "type": "string", "maxLength": 80 },
+    "floor_tag": { "type": "string", "maxLength": 24 },
+    "category": { "type": "string", "maxLength": 64 },
+    "pickup_window_code": { "type": "string", "minLength": 1, "maxLength": 24 },
+    "hygiene_grade": { "type": "string", "minLength": 1, "maxLength": 4 },
+    "hygiene_score": { "type": "integer", "minimum": 0, "maximum": 100 },
+    "avg_pickup_sec": { "type": "integer", "minimum": 5, "maximum": 300 },
+    "lighting": {
+      "type": "string",
+      "enum": ["cyberpunk", "studio", "zen_daylight", "mars_orbit"]
+    },
+    "source_ref": { "type": "string", "maxLength": 120 },
+    "waypoints": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["label", "instruction"],
+        "properties": {
+          "label": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "instruction": { "type": "string", "minLength": 1, "maxLength": 160 },
+          "zone": { "type": "string" },
+          "distance_from_start_m": { "type": "number", "minimum": 0 }
+        }
+      }
+    },
+    "audit_items": {
+      "type": "array",
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "required": ["area_name", "summary"],
+        "properties": {
+          "area_name": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "summary": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "score": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "status": { "type": "string", "enum": ["verified", "attention", "pending"] }
+        }
+      }
+    },
+    "hero_props": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 48 },
+          "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "glb_path": { "type": "string", "minLength": 1 },
+          "position": {
+            "type": "object",
+            "required": ["x", "y", "z"],
+            "properties": {
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "z": { "type": "number" }
+            }
+          },
+          "target_height_m": { "type": "number", "exclusiveMinimum": 0.1, "maximum": 4.0 },
+          "rotation_y_deg": { "type": "number" }
+        }
+      }
+    }
+  }
+}

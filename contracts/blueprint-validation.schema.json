@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spatialforge.dev/contracts/blueprint-validation.schema.json",
+  "title": "SpatialForge BlueprintValidationResponse",
+  "description": "Response schema for Go Edge Gateway POST /api/v1/blueprints/validate and Web offline fallback validator.",
+  "type": "object",
+  "required": ["valid"],
+  "properties": {
+    "valid": { "type": "boolean" },
+    "archetype": {
+      "type": "string",
+      "enum": [
+        "urban_village_street",
+        "underground_mall_b1",
+        "hutong_courtyard",
+        "mall_open_kitchen"
+      ]
+    },
+    "object_count": { "type": "integer", "minimum": 1 },
+    "collisions_detected": { "type": "integer", "minimum": 0 },
+    "collision_pairs": {
+      "type": ["array", "null"],
+      "items": { "type": "string" }
+    },
+    "auto_solver_guaranteed": { "type": "boolean" },
+    "estimated_lod": {
+      "type": "object",
+      "required": [
+        "high_triangles",
+        "low_triangles",
+        "high_kb",
+        "mid_kb",
+        "low_kb",
+        "mid_savings_pct",
+        "low_savings_pct",
+        "weak_signal_safe"
+      ],
+      "properties": {
+        "high_triangles": { "type": "integer", "minimum": 0 },
+        "low_triangles": { "type": "integer", "minimum": 0 },
+        "high_kb": { "type": "number", "minimum": 0 },
+        "mid_kb": { "type": "number", "minimum": 0 },
+        "low_kb": { "type": "number", "minimum": 0 },
+        "mid_savings_pct": { "type": "number" },
+        "low_savings_pct": { "type": "number" },
+        "weak_signal_safe": { "type": "boolean" }
+      }
+    },
+    "recommended_command": { "type": "string" },
+    "errors": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}
