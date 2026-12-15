@@ -36,12 +36,13 @@ else
   echo "swiftc not present on this OS; skipped"
 fi
 
-echo "[5/6] Web ES Modules Syntax Check (docs/src/)"
-for f in docs/src/*.js docs/src/engine/*.js docs/src/ui/*.js; do
+echo "[5/6] Web ES Modules Syntax Check & Node Native Unit/Contract Tests (docs/)"
+for f in docs/src/*.js docs/src/app/*.js docs/src/engine/*.js docs/src/ui/*.js docs/src/ui/locales/*.js docs/sw.js; do
   node --check "$f"
 done
+node --test docs/tests/*.test.mjs
 
-echo "[6/6] Static Store Maps, Real-Video 3D Architecture & All .glb Integrity Check"
+echo "[6/6] Static Store Maps, Contracts, Real-Video 3D Architecture & All .glb Integrity Check"
 PY_BIN="python3"
 [[ -x cloud/.venv/bin/python ]] && PY_BIN="cloud/.venv/bin/python"
 "$PY_BIN" - <<'PY'
@@ -53,6 +54,9 @@ required = [
     "docs/scenes/catalog.json",
     "docs/media/product-user-flow.gif",
     "docs/media/spatialforge-demo.mp4",
+    "contracts/scene-manifest.schema.json",
+    "contracts/store-blueprint.schema.json",
+    "contracts/blueprint-validation.schema.json",
     "benchmarks/lod_benchmark.json",
     "benchmarks/collision_benchmark.json",
     "benchmarks/real_video_cases.json",

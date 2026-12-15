@@ -69,14 +69,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate modular Three.js syntax & binary .glb assets
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate modular Three.js syntax, Node tests, contracts & binary .glb assets
         run: |
-          for f in docs/src/*.js docs/src/engine/*.js docs/src/ui/*.js; do
+          for f in docs/src/*.js docs/src/app/*.js docs/src/engine/*.js docs/src/ui/*.js docs/src/ui/locales/*.js docs/sw.js; do
             node --check "$f"
           done
+          node --test docs/tests/*.test.mjs
           python3 - <<'PY'
           import json
           from pathlib import Path
+          for schema in (
+              "contracts/scene-manifest.schema.json",
+              "contracts/store-blueprint.schema.json",
+              "contracts/blueprint-validation.schema.json",
+          ):
+              assert Path(schema).exists(), f"Missing contract schema: {schema}"
           catalog = json.loads(Path("docs/scenes/catalog.json").read_text())
           assert len(catalog["scenes"]) >= 3
           for s in catalog["scenes"]:

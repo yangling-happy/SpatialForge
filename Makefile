@@ -13,13 +13,14 @@ help: ## Show available SpatialForge engineering commands
 lint: ## Run linters across Python, Go, Web JS and iOS Swift
 	cd cloud && .venv/bin/ruff check .
 	cd gateway-go && go vet ./...
-	for f in docs/src/*.js docs/src/engine/*.js docs/src/ui/*.js; do node --check "$$f"; done
+	for f in docs/src/*.js docs/src/app/*.js docs/src/engine/*.js docs/src/ui/*.js docs/src/ui/locales/*.js docs/sw.js; do node --check "$$f"; done
 	@if command -v swiftc >/dev/null 2>&1; then swiftc -parse iosApp/SpatialForgeApp/*.swift; fi
 
-test: ## Run unit & race-checked test suites (Python, Go, KMP)
+test: ## Run unit & race-checked test suites (Python, Go, KMP, Web Node)
 	cd cloud && PYTHONPATH=. .venv/bin/pytest -v
 	cd gateway-go && go test -v -race ./...
 	./gradlew :shared:jvmTest --no-daemon
+	node --test docs/tests/*.test.mjs
 
 build: ## Build Go gateway binary, KMP targets and Android debug Kotlin
 	mkdir -p dist
