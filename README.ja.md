@@ -104,7 +104,7 @@
 
 ## クイックスタート
 
-構成・API仕様：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Colab 手順：[`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) · 前提知識・技術解説：[`docs/knowledge/`](docs/knowledge/README.md) · ハイライト：[`docs/highlights/`](docs/highlights/README.md) · 著作権表示：[`COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md)
+構成・API仕様：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · 設計判断（ADR）：[`docs/adr/`](docs/adr/README.md) · 共通データ契約（SSOT）：[`contracts/`](contracts/README.md) · Colab 手順：[`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) · 前提知識・技術解説：[`docs/knowledge/`](docs/knowledge/README.md) · ハイライト：[`docs/highlights/`](docs/highlights/README.md) · 著作権表示：[`COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md)
 
 ```bash
 make run                                                                            # Go ゲートウェイ＋オフライン PWA 3D UI 起動（GPU不要）

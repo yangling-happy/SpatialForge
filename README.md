@@ -106,19 +106,20 @@ Tested end-to-end across 5 clips (`video_ingest.py` blur filtering + face blur +
 ```text
 SpatialForge/
 ├── Makefile          # lint / test / build / run / verify / ingest / package
-├── cloud/            # Video ingest, AABB solver, QLoRA/DPO, LOD baker & CLI
+├── cloud/            # Video ingest, OCP archetype plugins, AABB solver, QLoRA/DPO & LOD baker
 ├── colab/            # 4 Colab Pro+ notebooks (SFT, VLM/LOD, Worker, 3DGS)
+├── contracts/        # Cross-stack JSON Schema SSOT (scene manifest, blueprint & validation)
 ├── gateway-go/       # Go edge gateway (circuit breaker, rate limit, SSE, fallback)
 ├── shared/           # Kotlin Multiplatform core (Android / iOS / JVM / JS)
 ├── androidApp/       # Android Compose + Google Filament
 ├── iosApp/           # iOS SwiftUI + RealityKit / ARKit
 ├── desktop/          # Tauri v2 Rust desktop shell
-├── docs/             # Three.js WebGL2 app, .glb scenes, media & ARCHITECTURE.md
+├── docs/             # Three.js WebGL2 PWA, .glb scenes, ADRs & knowledge docs
 ├── benchmarks/       # LOD, collision & real-video GPU JSON benchmarks
 └── scripts/          # verify_all.sh, package_deliverables.sh, launch_showcase.sh
 ```
 
-Architecture & API: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Colab guide: [`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) · Knowledge base: [`docs/knowledge/`](docs/knowledge/README.md) · Highlights: [`docs/highlights/`](docs/highlights/README.md) · Copyright: [`COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md).
+Architecture & API: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · ADRs: [`docs/adr/`](docs/adr/README.md) · Contracts (SSOT): [`contracts/`](contracts/README.md) · Colab guide: [`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) · Knowledge base: [`docs/knowledge/`](docs/knowledge/README.md) · Highlights: [`docs/highlights/`](docs/highlights/README.md) · Copyright: [`COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md).
 
 ---
 
