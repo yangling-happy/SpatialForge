@@ -3,6 +3,10 @@
 Turns any smartphone walkthrough video (or directory of frames + StoreBlueprint JSON)
 into a watertight, zero-collision PBR 3D store twin with 3-tier LOD `.glb` assets,
 privacy-masked reference keyframes, `scene.json`, and `catalog.json` registration.
+
+Architectural styles are decoupled via `spatial_forge.archetypes.ArchetypeRegistry`
+so adding a new business archetype requires only registering a new `StoreArchetypePlugin`
+without modifying this core pipeline (Open/Closed Principle).
 """
 
 from __future__ import annotations
@@ -16,9 +20,17 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
+from .archetypes import DEFAULT_REGISTRY, ArchetypeRegistry, MaterialPalette, StoreArchetypePlugin
 from .collision import resolve_layout_collisions
+from .geometry_primitives import (
+    box_mesh,
+    cylinder_mesh,
+    hex_to_rgb,
+    normalize_to_origin_ground,
+    pbr_material,
+)
 from .mesh_optimizer import generate_lod_pyramid
 from .schemas import (
     BlueprintAuditPin,
@@ -26,7 +38,6 @@ from .schemas import (
     BoundingBox3D,
     ExternalHeroProp,
     KitchenAuditItem,
-    LightingPreset,
     LodTier,
     NavigationWaypoint,
     OnboardResult,
@@ -41,82 +52,11 @@ from .schemas import (
     Transform3D,
     Vec3,
 )
+from .texture_factory import render_signage_texture
 from .video_ingest import curate_keyframes, ingest_walkthrough_video
 
-ARCHETYPE_DEFAULTS: dict[StoreArchetype, dict] = {
-    StoreArchetype.URBAN_VILLAGE_STREET: {
-        "primary_color": "#167644",
-        "accent_color": "#f59e0b",
-        "floor_tag": "1F 临街",
-        "mall_zone": "城中村主巷 · 临街明厨",
-        "category": "Urban-Village Open Kitchen",
-        "lighting": LightingPreset.ZEN_DAYLIGHT,
-        "waypoints": [
-            ("① 巷口地标", "沿消防通道主巷直行 18 米", "corridor", 0.0),
-            ("② 临街门头", "右侧可见醒目主招牌与外摆区", "entrance", 14.0),
-            ("③ 骑手快取窗", "免排队直达明厨快取窗核销取餐", "pickup", 22.0),
-        ],
-        "audits": [
-            ("临街开放明厨", "玻璃透视操作台整洁，工具分区摆放", 96),
-            ("热食加工区", "排烟罩与不锈钢操作台无油渍堆积", 95),
-            ("骑手快取台", "出餐与取餐分离，保温箱整齐标注", 97),
-        ],
-    },
-    StoreArchetype.UNDERGROUND_MALL_B1: {
-        "primary_color": "#ea580c",
-        "accent_color": "#2563eb",
-        "floor_tag": "B1 商业街",
-        "mall_zone": "地铁连廊 · B1 下沉商业街",
-        "category": "Underground Arcade · B1",
-        "lighting": LightingPreset.STUDIO,
-        "waypoints": [
-            ("① 地铁站出口", "认准出口导向灯箱下扶梯至 B1 层", "corridor", 0.0),
-            ("② B1 商业连廊", "下扶梯后右转沿玻璃橱窗连廊前行", "entrance", 16.5),
-            ("③ 商铺取餐口", "橱窗右侧专属窗口核对尾号取餐", "pickup", 26.0),
-        ],
-        "audits": [
-            ("B1 透明橱窗", "前场展示柜明亮洁净，通道无遮挡", 96),
-            ("饮品/轻食吧台", "操作台面干爽，原料加盖冷藏存放", 97),
-            ("专属交接区", "高峰期骑手分流标识清晰明确", 95),
-        ],
-    },
-    StoreArchetype.HUTONG_COURTYARD: {
-        "primary_color": "#991b1b",
-        "accent_color": "#d97706",
-        "floor_tag": "1F 院落",
-        "mall_zone": "历史街区 · 独立院落门店",
-        "category": "Courtyard Cafe & Craft",
-        "lighting": LightingPreset.MARS_ORBIT,
-        "waypoints": [
-            ("① 胡同拱门入口", "穿过砖雕院门并沿青石板路步入", "corridor", 0.0),
-            ("② 院落外摆区", "绕过中庭景树面向深木落地玻璃门", "entrance", 12.0),
-            ("③ 吧台取餐窗", "推门左侧窗口报单号快速提取", "pickup", 19.5),
-        ],
-        "audits": [
-            ("深木落地窗吧台", "意式机与器皿陈列整齐，光源通透", 97),
-            ("后场洗涤台", "冷热水分区明确，地面防滑无积水", 96),
-            ("院落打包台", "环保外带杯与防洒托盘规范收纳", 98),
-        ],
-    },
-    StoreArchetype.MALL_OPEN_KITCHEN: {
-        "primary_color": "#0f766e",
-        "accent_color": "#38bdf8",
-        "floor_tag": "B1-12",
-        "mall_zone": "商业综合体 · 明厨餐饮区",
-        "category": "Mall Open Kitchen",
-        "lighting": LightingPreset.STUDIO,
-        "waypoints": [
-            ("① 商场扶梯口", "下扶梯直行经过中庭指示牌", "corridor", 0.0),
-            ("② 餐饮区拐角", "沿左侧玻璃明厨长廊直走 10 米", "entrance", 11.0),
-            ("③ 闪取窗口", "直达骑手保温架核验单号取餐", "pickup", 18.0),
-        ],
-        "audits": [
-            ("全透明不锈钢明厨", "304 不锈钢台面与明火区实时可见", 98),
-            ("冷链食材备餐柜", "密封冷链分装，温控数显正常", 97),
-            ("非接触取餐架", "分层保温格位编号清晰无混放", 98),
-        ],
-    },
-}
+# Backward-compatible export backed by the plugin registry.
+ARCHETYPE_DEFAULTS: dict[StoreArchetype | str, dict] = DEFAULT_REGISTRY.defaults_map()
 
 
 def slugify_scene_id(raw_name: str, prefix: str = "store") -> str:
@@ -126,16 +66,6 @@ def slugify_scene_id(raw_name: str, prefix: str = "store") -> str:
         return ascii_slug[:36]
     digest = hashlib.sha1(raw_name.encode("utf-8")).hexdigest()[:8]
     return f"{prefix}_{digest}"
-
-
-def _hex_to_rgb(hex_color: str, fallback: tuple[int, int, int] = (22, 118, 68)) -> tuple[int, int, int]:
-    cleaned = hex_color.strip().lstrip("#")
-    if len(cleaned) != 6:
-        return fallback
-    try:
-        return (int(cleaned[0:2], 16), int(cleaned[2:4], 16), int(cleaned[4:6], 16))
-    except ValueError:
-        return fallback
 
 
 def _extract_dominant_color_hex(frame_paths: list[Path], fallback: str) -> str:
@@ -167,9 +97,11 @@ def default_blueprint(
     pickup_window_code: str = "A01",
     primary_color: str | None = None,
     source_ref: str = "merchant_capture",
+    registry: ArchetypeRegistry | None = None,
 ) -> StoreBlueprint:
     """Build a complete, zero-GPU StoreBlueprint from minimal merchant parameters."""
-    preset = ARCHETYPE_DEFAULTS[archetype]
+    reg = registry or DEFAULT_REGISTRY
+    spec = reg.get(archetype).spec
     sid = scene_id or slugify_scene_id(store_name)
     sign = (signage_text or store_name).strip()[:48]
     return StoreBlueprint(
@@ -177,26 +109,26 @@ def default_blueprint(
         store_name=store_name,
         store_name_zh=store_name,
         signage_text=sign,
-        signage_subtitle=f"{floor_tag or preset['floor_tag']} · 取餐 {pickup_window_code}",
+        signage_subtitle=f"{floor_tag or spec.floor_tag} · 取餐 {pickup_window_code}",
         archetype=archetype,
-        primary_color=primary_color or preset["primary_color"],
-        accent_color=preset["accent_color"],
-        mall_zone=preset["mall_zone"],
-        floor_tag=floor_tag or preset["floor_tag"],
-        category=preset["category"],
+        primary_color=primary_color or spec.primary_color,
+        accent_color=spec.accent_color,
+        mall_zone=spec.mall_zone,
+        floor_tag=floor_tag or spec.floor_tag,
+        category=spec.category,
         pickup_window_code=pickup_window_code,
         hygiene_grade="A",
         hygiene_score=96,
         avg_pickup_sec=26,
-        lighting=preset["lighting"],
+        lighting=spec.lighting,
         source_ref=source_ref,
         waypoints=[
             BlueprintWaypoint(label=lbl, instruction=inst, zone=zone, distance_from_start_m=dist)
-            for lbl, inst, zone, dist in preset["waypoints"]
+            for lbl, inst, zone, dist in spec.waypoints
         ],
         audit_items=[
             BlueprintAuditPin(area_name=area, summary=summary, score=score)
-            for area, summary, score in preset["audits"]
+            for area, summary, score in spec.audits
         ],
     )
 
@@ -212,10 +144,12 @@ def heuristic_blueprint_from_frames(
     pickup_window_code: str = "A01",
     primary_color: str | None = None,
     source_ref: str = "merchant_video",
+    registry: ArchetypeRegistry | None = None,
 ) -> StoreBlueprint:
     """Infer a sensible StoreBlueprint from extracted keyframes when no VLM JSON is supplied."""
-    preset = ARCHETYPE_DEFAULTS[archetype]
-    inferred_color = primary_color or _extract_dominant_color_hex(frame_paths, preset["primary_color"])
+    reg = registry or DEFAULT_REGISTRY
+    spec = reg.get(archetype).spec
+    inferred_color = primary_color or _extract_dominant_color_hex(frame_paths, spec.primary_color)
     return default_blueprint(
         store_name=store_name,
         archetype=archetype,
@@ -225,6 +159,7 @@ def heuristic_blueprint_from_frames(
         pickup_window_code=pickup_window_code,
         primary_color=inferred_color,
         source_ref=source_ref,
+        registry=reg,
     )
 
 
@@ -232,179 +167,54 @@ def load_blueprint_json(path: Path) -> StoreBlueprint:
     return StoreBlueprint.model_validate_json(path.read_text(encoding="utf-8"))
 
 
-# ---------------------------------------------------------------------------
-# Parametric PBR Geometry & CJK Signage Texture Helpers
-# ---------------------------------------------------------------------------
-
-def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    candidates = [
-        "/System/Library/Fonts/PingFang.ttc",
-        "/System/Library/Fonts/STHeiti Medium.ttc",
-        "/System/Library/Fonts/Hiragino Sans GB.ttc",
-        "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
-        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-    ]
-    for p in candidates:
-        if Path(p).exists():
-            try:
-                return ImageFont.truetype(p, size)
-            except Exception:
-                continue
-    return ImageFont.load_default()
-
-
-def _render_signage_texture(
-    title: str,
-    subtitle: str,
-    bg_rgb: tuple[int, int, int],
-    accent_rgb: tuple[int, int, int],
-    size: tuple[int, int] = (640, 200),
-) -> Image.Image:
-    w, h = size
-    img = Image.new("RGBA", (w, h), (*bg_rgb, 255))
-    draw = ImageDraw.Draw(img)
-    draw.rectangle([6, 6, w - 7, h - 7], outline=(*accent_rgb, 255), width=5)
-    draw.rectangle([16, 16, w - 17, h - 17], outline=(245, 245, 244, 180), width=2)
-
-    title_font = _load_font(56 if len(title) <= 10 else 42)
-    sub_font = _load_font(24)
-    tb = draw.textbbox((0, 0), title, font=title_font)
-    tw, th = tb[2] - tb[0], tb[3] - tb[1]
-    tx = max(24, (w - tw) // 2)
-    ty = max(22, int(h * 0.24) - th // 4)
-    draw.text((tx, ty), title, fill=(252, 252, 250, 255), font=title_font)
-
-    if subtitle:
-        sb = draw.textbbox((0, 0), subtitle, font=sub_font)
-        sw = sb[2] - sb[0]
-        draw.text((max(24, (w - sw) // 2), int(h * 0.68)), subtitle, fill=(235, 238, 240, 240), font=sub_font)
-    return img
-
-
-def _pbr_mat(
-    name: str,
-    rgba: tuple[int, int, int, int],
-    *,
-    metallic: float = 0.08,
-    roughness: float = 0.62,
-    emissive: tuple[int, int, int] | None = None,
-    texture: Image.Image | None = None,
-) -> trimesh.visual.material.PBRMaterial:
-    kwargs: dict = {
-        "name": name,
-        "metallicFactor": float(metallic),
-        "roughnessFactor": float(roughness),
-    }
-    if texture is not None:
-        kwargs["baseColorTexture"] = texture
-        kwargs["baseColorFactor"] = [1.0, 1.0, 1.0, 1.0]
-    else:
-        kwargs["baseColorFactor"] = [c / 255.0 for c in rgba]
-    if emissive is not None:
-        kwargs["emissiveFactor"] = [c / 255.0 for c in emissive]
-    return trimesh.visual.material.PBRMaterial(**kwargs)
-
-
-def _box_mesh(
-    size: tuple[float, float, float],
-    center: tuple[float, float, float],
-    material: trimesh.visual.material.PBRMaterial,
-    subdivide: int = 1,
-) -> trimesh.Trimesh:
-    mesh = trimesh.creation.box(extents=size)
-    for _ in range(subdivide):
-        if len(mesh.faces) < 768:
-            mesh = mesh.subdivide()
-    mesh.apply_translation(center)
-    uv = np.zeros((len(mesh.vertices), 2), dtype=np.float32)
-    # Planar front-facing UV mapping for clean signage & wall projection
-    xs = mesh.vertices[:, 0]
-    ys = mesh.vertices[:, 1]
-    span_x = max(float(xs.max() - xs.min()), 1e-4)
-    span_y = max(float(ys.max() - ys.min()), 1e-4)
-    uv[:, 0] = (xs - xs.min()) / span_x
-    uv[:, 1] = 1.0 - (ys - ys.min()) / span_y
-    mesh.visual = trimesh.visual.TextureVisuals(uv=uv, material=material)
-    return mesh
-
-
-def _cylinder_mesh(
-    radius: float,
-    height: float,
-    center: tuple[float, float, float],
-    material: trimesh.visual.material.PBRMaterial,
-    sections: int = 24,
-) -> trimesh.Trimesh:
-    mesh = trimesh.creation.cylinder(radius=radius, height=height, sections=sections)
-    mesh.apply_translation(center)
-    mesh.visual = trimesh.visual.TextureVisuals(material=material)
-    return mesh
-
-
-def _normalize_to_origin_ground(scene: trimesh.Scene) -> trimesh.Scene:
-    bounds = scene.bounds
-    if bounds is None:
-        return scene
-    cx = 0.5 * (bounds[0][0] + bounds[1][0])
-    cz = 0.5 * (bounds[0][2] + bounds[1][2])
-    min_y = bounds[0][1]
-    scene.apply_translation([-cx, -min_y, -cz])
-    return scene
-
-
-def _build_archetype_meshes(blueprint: StoreBlueprint) -> list[tuple[PlannedObject, trimesh.Scene]]:
-    """Synthesize a complete, watertight multi-object PBR 3D store tailored to the archetype."""
-    primary = _hex_to_rgb(blueprint.primary_color)
-    accent = _hex_to_rgb(blueprint.accent_color, (245, 158, 11))
-    arch = blueprint.archetype
-
-    # Shared materials
-    mat_plinth = _pbr_mat("plinth_slate", (44, 48, 56, 255), metallic=0.05, roughness=0.86)
-    mat_floor = _pbr_mat(
-        "lane_surface",
-        (188, 192, 198, 255) if arch == StoreArchetype.UNDERGROUND_MALL_B1 else (112, 118, 126, 255),
-        metallic=0.04,
-        roughness=0.78,
-    )
-    mat_wall = _pbr_mat(
-        "facade_wall",
-        (228, 224, 214, 255)
-        if arch in (StoreArchetype.URBAN_VILLAGE_STREET, StoreArchetype.MALL_OPEN_KITCHEN)
-        else (146, 150, 156, 255),
-        metallic=0.05,
-        roughness=0.74,
-    )
-    mat_primary = _pbr_mat("brand_primary", (*primary, 255), metallic=0.12, roughness=0.45)
-    mat_accent = _pbr_mat("brand_accent", (*accent, 255), metallic=0.18, roughness=0.38, emissive=(accent[0] // 5, accent[1] // 5, accent[2] // 5))
-    mat_steel = _pbr_mat("stainless_304", (206, 212, 220, 255), metallic=0.82, roughness=0.26)
-    mat_wood = _pbr_mat("warm_timber", (128, 86, 54, 255), metallic=0.04, roughness=0.68)
-    mat_glass = _pbr_mat("open_kitchen_glass", (190, 225, 240, 115), metallic=0.08, roughness=0.12)
-    mat_roof = _pbr_mat(
-        "roof_tiles",
-        (36, 98, 66, 255)
-        if arch == StoreArchetype.URBAN_VILLAGE_STREET
-        else (72, 76, 84, 255),
-        metallic=0.15,
-        roughness=0.52,
-    )
-    mat_glow = _pbr_mat("warm_lightbox", (255, 240, 208, 255), metallic=0.02, roughness=0.25, emissive=(165, 130, 72))
-
-    sign_tex = _render_signage_texture(
+def _build_material_palette(blueprint: StoreBlueprint, plugin: StoreArchetypePlugin) -> MaterialPalette:
+    primary = hex_to_rgb(blueprint.primary_color)
+    accent = hex_to_rgb(blueprint.accent_color, (245, 158, 11))
+    sign_tex = render_signage_texture(
         blueprint.signage_text,
         blueprint.signage_subtitle or f"{blueprint.floor_tag} · {blueprint.pickup_window_code}",
-        primary,
-        accent,
+        bg=primary,
+        accent=accent,
+        size=(640, 200),
+        border_px=6,
     )
-    mat_sign = _pbr_mat("store_signage_tex", (255, 255, 255, 255), metallic=0.08, roughness=0.36, texture=sign_tex)
+    return MaterialPalette(
+        plinth=pbr_material("plinth_slate", (44, 48, 56, 255), metallic=0.05, roughness=0.86),
+        floor=pbr_material("lane_surface", plugin.floor_rgba(), metallic=0.04, roughness=0.78),
+        wall=pbr_material("facade_wall", plugin.wall_rgba(), metallic=0.05, roughness=0.74),
+        primary=pbr_material("brand_primary", (*primary, 255), metallic=0.12, roughness=0.45),
+        accent=pbr_material(
+            "brand_accent",
+            (*accent, 255),
+            metallic=0.18,
+            roughness=0.38,
+            emissive=(accent[0] // 5, accent[1] // 5, accent[2] // 5),
+        ),
+        steel=pbr_material("stainless_304", (206, 212, 220, 255), metallic=0.82, roughness=0.26),
+        wood=pbr_material("warm_timber", (128, 86, 54, 255), metallic=0.04, roughness=0.68),
+        glass=pbr_material("open_kitchen_glass", (190, 225, 240, 115), metallic=0.08, roughness=0.12),
+        roof=pbr_material("roof_tiles", plugin.roof_rgba(), metallic=0.15, roughness=0.52),
+        glow=pbr_material("warm_lightbox", (255, 240, 208, 255), metallic=0.02, roughness=0.25, emissive=(165, 130, 72)),
+        sign=pbr_material("store_signage_tex", (255, 255, 255, 255), metallic=0.08, roughness=0.36, texture=sign_tex),
+    )
 
+
+def _build_archetype_meshes(
+    blueprint: StoreBlueprint,
+    *,
+    registry: ArchetypeRegistry | None = None,
+    plugin: StoreArchetypePlugin | None = None,
+) -> list[tuple[PlannedObject, trimesh.Scene]]:
+    """Synthesize a complete, watertight multi-object PBR 3D store via the active archetype plugin."""
+    resolved_plugin = plugin or (registry or DEFAULT_REGISTRY).get(blueprint.archetype)
+    palette = _build_material_palette(blueprint, resolved_plugin)
     parts: list[tuple[PlannedObject, trimesh.Scene]] = []
 
-    # 1. Chamfered architectural diorama ground stage (kept as floor reference slab)
+    # 1. Chamfered architectural diorama ground stage (floor reference slab)
     base_scene = trimesh.Scene()
-    base_scene.add_geometry(_box_mesh((6.4, 0.14, 5.2), (0.0, 0.07, 0.0), mat_plinth, subdivide=1), node_name="plinth")
-    base_scene.add_geometry(_box_mesh((6.0, 0.04, 4.8), (0.0, 0.16, 0.0), mat_floor, subdivide=1), node_name="pavement")
-    base_scene.add_geometry(_box_mesh((4.2, 0.02, 0.18), (0.0, 0.19, 1.55), mat_accent, subdivide=1), node_name="lane_stripe")
+    base_scene.add_geometry(box_mesh((6.4, 0.14, 5.2), (0.0, 0.07, 0.0), palette.plinth, subdivide=1), node_name="plinth")
+    base_scene.add_geometry(box_mesh((6.0, 0.04, 4.8), (0.0, 0.16, 0.0), palette.floor, subdivide=1), node_name="pavement")
+    base_scene.add_geometry(box_mesh((4.2, 0.02, 0.18), (0.0, 0.19, 1.55), palette.accent, subdivide=1), node_name="lane_stripe")
     parts.append((
         PlannedObject(
             id="diorama_base",
@@ -416,40 +226,16 @@ def _build_archetype_meshes(blueprint: StoreBlueprint) -> list[tuple[PlannedObje
             bbox=BoundingBox3D(width=6.4, height=0.20, depth=5.2),
             tags=["base", "floor", "ground"],
         ),
-        _normalize_to_origin_ground(base_scene),
+        normalize_to_origin_ground(base_scene),
     ))
 
-    # 2. Main Architectural Building Shell (archetype-specific silhouette)
+    # 2. Main Architectural Building Shell (delegated to archetype plugin)
     bldg = trimesh.Scene()
-    bldg.add_geometry(_box_mesh((4.2, 2.35, 1.85), (0.0, 1.18, 0.0), mat_wall, subdivide=2), node_name="core_body")
-    # Recessed dark glazed open-kitchen window aperture on front face
-    bldg.add_geometry(_box_mesh((2.6, 1.05, 0.08), (-0.15, 1.02, 0.94), mat_glass, subdivide=1), node_name="facade_glass")
-    bldg.add_geometry(_box_mesh((2.76, 0.10, 0.14), (-0.15, 1.56, 0.94), mat_steel, subdivide=1), node_name="lintel")
-    bldg.add_geometry(_box_mesh((2.76, 0.08, 0.16), (-0.15, 0.48, 0.96), mat_steel, subdivide=1), node_name="sill")
-    if arch == StoreArchetype.HUTONG_COURTYARD:
-        # Pitched Chinese grey barrel-tile roof & crimson pillars
-        bldg.add_geometry(_box_mesh((4.65, 0.24, 2.25), (0.0, 2.45, 0.05), mat_roof, subdivide=2), node_name="pitched_eave")
-        bldg.add_geometry(_box_mesh((4.35, 0.34, 1.20), (0.0, 2.72, 0.0), mat_roof, subdivide=2), node_name="roof_ridge")
-        for px in (-1.9, -0.65, 0.65, 1.9):
-            bldg.add_geometry(_cylinder_mesh(0.08, 2.35, (px, 1.18, 0.95), mat_primary, sections=18), node_name=f"pillar_{px}")
-    elif arch == StoreArchetype.UNDERGROUND_MALL_B1:
-        # Steel truss glass canopy & overhead mall fascia beam
-        bldg.add_geometry(_box_mesh((4.6, 0.22, 2.35), (0.0, 2.46, 0.15), mat_steel, subdivide=2), node_name="truss_canopy")
-        bldg.add_geometry(_box_mesh((4.3, 0.06, 0.85), (0.0, 2.30, 1.15), mat_glass, subdivide=1), node_name="canopy_glass")
-        bldg.add_geometry(_box_mesh((4.2, 0.10, 0.10), (0.0, 2.28, 1.55), mat_accent, subdivide=1), node_name="led_strip")
-    elif arch == StoreArchetype.URBAN_VILLAGE_STREET:
-        # Glazed tiled eave + parapet wall + rooftop water tank + AC outdoor unit
-        bldg.add_geometry(_box_mesh((4.55, 0.22, 2.15), (0.0, 2.42, 0.12), mat_roof, subdivide=2), node_name="glazed_eave")
-        bldg.add_geometry(_box_mesh((4.24, 0.35, 1.88), (0.0, 2.66, 0.0), mat_wall, subdivide=1), node_name="parapet")
-        bldg.add_geometry(_cylinder_mesh(0.32, 0.65, (-1.45, 3.05, -0.35), mat_steel, sections=20), node_name="water_tank")
-        bldg.add_geometry(_box_mesh((0.55, 0.42, 0.28), (1.78, 1.85, 1.02), mat_steel, subdivide=1), node_name="ac_unit")
-    else:
-        # Mall open kitchen: illuminated top soffit + warm wood cladding slats
-        bldg.add_geometry(_box_mesh((4.4, 0.26, 2.05), (0.0, 2.46, 0.05), mat_primary, subdivide=2), node_name="mall_soffit")
-        bldg.add_geometry(_box_mesh((3.8, 0.08, 0.14), (0.0, 2.26, 0.98), mat_glow, subdivide=1), node_name="soffit_light")
-        for sx in (-1.8, -1.62, 1.62, 1.8):
-            bldg.add_geometry(_box_mesh((0.08, 2.1, 0.10), (sx, 1.15, 0.95), mat_wood, subdivide=1), node_name=f"slat_{sx}")
-
+    bldg.add_geometry(box_mesh((4.2, 2.35, 1.85), (0.0, 1.18, 0.0), palette.wall, subdivide=2), node_name="core_body")
+    bldg.add_geometry(box_mesh((2.6, 1.05, 0.08), (-0.15, 1.02, 0.94), palette.glass, subdivide=1), node_name="facade_glass")
+    bldg.add_geometry(box_mesh((2.76, 0.10, 0.14), (-0.15, 1.56, 0.94), palette.steel, subdivide=1), node_name="lintel")
+    bldg.add_geometry(box_mesh((2.76, 0.08, 0.16), (-0.15, 0.48, 0.96), palette.steel, subdivide=1), node_name="sill")
+    resolved_plugin.decorate_building_shell(bldg, palette, blueprint)
     parts.append((
         PlannedObject(
             id="main_storefront",
@@ -461,13 +247,13 @@ def _build_archetype_meshes(blueprint: StoreBlueprint) -> list[tuple[PlannedObje
             bbox=BoundingBox3D(width=4.65, height=3.15, depth=2.35),
             tags=["building", "facade", "storefront", "明厨"],
         ),
-        _normalize_to_origin_ground(bldg),
+        normalize_to_origin_ground(bldg),
     ))
 
     # 3. Crisp CJK Storefront Signage Fascia
     sign_scene = trimesh.Scene()
-    sign_scene.add_geometry(_box_mesh((3.10, 0.68, 0.16), (0.0, 0.34, 0.0), mat_primary, subdivide=1), node_name="sign_frame")
-    sign_scene.add_geometry(_box_mesh((2.96, 0.58, 0.03), (0.0, 0.34, 0.09), mat_sign, subdivide=1), node_name="sign_face")
+    sign_scene.add_geometry(box_mesh((3.10, 0.68, 0.16), (0.0, 0.34, 0.0), palette.primary, subdivide=1), node_name="sign_frame")
+    sign_scene.add_geometry(box_mesh((2.96, 0.58, 0.03), (0.0, 0.34, 0.09), palette.sign, subdivide=1), node_name="sign_face")
     parts.append((
         PlannedObject(
             id="signage_board",
@@ -479,15 +265,15 @@ def _build_archetype_meshes(blueprint: StoreBlueprint) -> list[tuple[PlannedObje
             bbox=BoundingBox3D(width=3.12, height=0.70, depth=0.22),
             tags=["signage", "招牌", "门头"],
         ),
-        _normalize_to_origin_ground(sign_scene),
+        normalize_to_origin_ground(sign_scene),
     ))
 
     # 4. Glazed Open Kitchen Counter & Exhaust Hood
     kitchen = trimesh.Scene()
-    kitchen.add_geometry(_box_mesh((1.75, 0.88, 0.68), (0.0, 0.44, 0.0), mat_steel, subdivide=2), node_name="prep_bench")
-    kitchen.add_geometry(_box_mesh((1.65, 0.34, 0.52), (0.0, 1.52, -0.05), mat_steel, subdivide=1), node_name="exhaust_hood")
-    kitchen.add_geometry(_box_mesh((1.50, 0.06, 0.12), (0.0, 1.32, 0.10), mat_glow, subdivide=1), node_name="kitchen_light")
-    kitchen.add_geometry(_box_mesh((1.72, 0.42, 0.04), (0.0, 1.08, 0.32), mat_glass, subdivide=1), node_name="sneeze_guard")
+    kitchen.add_geometry(box_mesh((1.75, 0.88, 0.68), (0.0, 0.44, 0.0), palette.steel, subdivide=2), node_name="prep_bench")
+    kitchen.add_geometry(box_mesh((1.65, 0.34, 0.52), (0.0, 1.52, -0.05), palette.steel, subdivide=1), node_name="exhaust_hood")
+    kitchen.add_geometry(box_mesh((1.50, 0.06, 0.12), (0.0, 1.32, 0.10), palette.glow, subdivide=1), node_name="kitchen_light")
+    kitchen.add_geometry(box_mesh((1.72, 0.42, 0.04), (0.0, 1.08, 0.32), palette.glass, subdivide=1), node_name="sneeze_guard")
     parts.append((
         PlannedObject(
             id="open_kitchen_counter",
@@ -499,16 +285,16 @@ def _build_archetype_meshes(blueprint: StoreBlueprint) -> list[tuple[PlannedObje
             bbox=BoundingBox3D(width=1.78, height=1.72, depth=0.72),
             tags=["kitchen", "明厨", "后厨", "操作台"],
         ),
-        _normalize_to_origin_ground(kitchen),
+        normalize_to_origin_ground(kitchen),
     ))
 
     # 5. Rider Express Pickup Bay
     pickup = trimesh.Scene()
-    pickup.add_geometry(_box_mesh((1.12, 0.96, 0.58), (0.0, 0.48, 0.0), mat_wood, subdivide=2), node_name="pickup_cabinet")
-    pickup.add_geometry(_box_mesh((1.06, 0.08, 0.56), (0.0, 1.00, 0.0), mat_steel, subdivide=1), node_name="pickup_top")
-    pickup.add_geometry(_box_mesh((0.88, 0.24, 0.08), (0.0, 1.24, 0.0), mat_accent, subdivide=1), node_name="pickup_header")
-    pickup.add_geometry(_box_mesh((0.34, 0.28, 0.30), (-0.22, 1.18, 0.02), mat_primary, subdivide=1), node_name="thermal_bag_1")
-    pickup.add_geometry(_box_mesh((0.34, 0.28, 0.30), (0.22, 1.18, 0.02), mat_glow, subdivide=1), node_name="thermal_bag_2")
+    pickup.add_geometry(box_mesh((1.12, 0.96, 0.58), (0.0, 0.48, 0.0), palette.wood, subdivide=2), node_name="pickup_cabinet")
+    pickup.add_geometry(box_mesh((1.06, 0.08, 0.56), (0.0, 1.00, 0.0), palette.steel, subdivide=1), node_name="pickup_top")
+    pickup.add_geometry(box_mesh((0.88, 0.24, 0.08), (0.0, 1.24, 0.0), palette.accent, subdivide=1), node_name="pickup_header")
+    pickup.add_geometry(box_mesh((0.34, 0.28, 0.30), (-0.22, 1.18, 0.02), palette.primary, subdivide=1), node_name="thermal_bag_1")
+    pickup.add_geometry(box_mesh((0.34, 0.28, 0.30), (0.22, 1.18, 0.02), palette.glow, subdivide=1), node_name="thermal_bag_2")
     parts.append((
         PlannedObject(
             id="pickup_station",
@@ -520,14 +306,14 @@ def _build_archetype_meshes(blueprint: StoreBlueprint) -> list[tuple[PlannedObje
             bbox=BoundingBox3D(width=1.15, height=1.42, depth=0.62),
             tags=["pickup", "取餐", "骑手"],
         ),
-        _normalize_to_origin_ground(pickup),
+        normalize_to_origin_ground(pickup),
     ))
 
-    # 6. Entry Landmark Totem (Subway / Archway / Lane Pylon)
+    # 6. Entry Landmark Totem
     totem = trimesh.Scene()
-    totem.add_geometry(_box_mesh((0.52, 1.78, 0.24), (0.0, 0.89, 0.0), mat_primary, subdivide=2), node_name="totem_body")
-    totem.add_geometry(_box_mesh((0.42, 0.56, 0.28), (0.0, 1.42, 0.0), mat_glow, subdivide=1), node_name="totem_lamp")
-    totem.add_geometry(_box_mesh((0.68, 0.12, 0.42), (0.0, 0.06, 0.0), mat_plinth, subdivide=1), node_name="totem_base")
+    totem.add_geometry(box_mesh((0.52, 1.78, 0.24), (0.0, 0.89, 0.0), palette.primary, subdivide=2), node_name="totem_body")
+    totem.add_geometry(box_mesh((0.42, 0.56, 0.28), (0.0, 1.42, 0.0), palette.glow, subdivide=1), node_name="totem_lamp")
+    totem.add_geometry(box_mesh((0.68, 0.12, 0.42), (0.0, 0.06, 0.0), palette.plinth, subdivide=1), node_name="totem_base")
     parts.append((
         PlannedObject(
             id="entry_landmark",
@@ -539,14 +325,14 @@ def _build_archetype_meshes(blueprint: StoreBlueprint) -> list[tuple[PlannedObje
             bbox=BoundingBox3D(width=0.72, height=1.82, depth=0.45),
             tags=["landmark", "地标", "入口"],
         ),
-        _normalize_to_origin_ground(totem),
+        normalize_to_origin_ground(totem),
     ))
 
-    # 7. Culinary Equipment Island (Steamer / Espresso / Chiller Rig)
+    # 7. Culinary Equipment Island
     equip = trimesh.Scene()
-    equip.add_geometry(_box_mesh((0.86, 0.82, 0.58), (0.0, 0.41, 0.0), mat_steel, subdivide=2), node_name="equip_base")
-    equip.add_geometry(_cylinder_mesh(0.22, 0.46, (-0.18, 1.05, 0.0), mat_wood, sections=22), node_name="steamer_stack")
-    equip.add_geometry(_cylinder_mesh(0.18, 0.34, (0.22, 0.99, 0.0), mat_accent, sections=20), node_name="boiler_unit")
+    equip.add_geometry(box_mesh((0.86, 0.82, 0.58), (0.0, 0.41, 0.0), palette.steel, subdivide=2), node_name="equip_base")
+    equip.add_geometry(cylinder_mesh(0.22, 0.46, (-0.18, 1.05, 0.0), palette.wood, sections=22), node_name="steamer_stack")
+    equip.add_geometry(cylinder_mesh(0.18, 0.34, (0.22, 0.99, 0.0), palette.accent, sections=20), node_name="boiler_unit")
     parts.append((
         PlannedObject(
             id="culinary_equipment",
@@ -558,14 +344,17 @@ def _build_archetype_meshes(blueprint: StoreBlueprint) -> list[tuple[PlannedObje
             bbox=BoundingBox3D(width=0.80, height=1.32, depth=0.62),
             tags=["equipment", "设备", "明厨"],
         ),
-        _normalize_to_origin_ground(equip),
+        normalize_to_origin_ground(equip),
     ))
 
     # 8. Street Furniture / Seating / Planter Anchor
     seating = trimesh.Scene()
-    seating.add_geometry(_box_mesh((0.92, 0.44, 0.52), (0.0, 0.22, 0.0), mat_wood, subdivide=2), node_name="bench_body")
-    seating.add_geometry(_cylinder_mesh(0.24, 0.48, (0.68, 0.24, 0.0), mat_plinth, sections=20), node_name="planter_pot")
-    seating.add_geometry(_cylinder_mesh(0.32, 0.62, (0.68, 0.72, 0.0), _pbr_mat("foliage", (46, 125, 68, 255), roughness=0.82), sections=18), node_name="planter_canopy")
+    seating.add_geometry(box_mesh((0.92, 0.44, 0.52), (0.0, 0.22, 0.0), palette.wood, subdivide=2), node_name="bench_body")
+    seating.add_geometry(cylinder_mesh(0.24, 0.48, (0.68, 0.24, 0.0), palette.plinth, sections=20), node_name="planter_pot")
+    seating.add_geometry(
+        cylinder_mesh(0.32, 0.62, (0.68, 0.72, 0.0), pbr_material("foliage", (46, 125, 68, 255), roughness=0.82), sections=18),
+        node_name="planter_canopy",
+    )
     parts.append((
         PlannedObject(
             id="courtyard_seating",
@@ -577,8 +366,12 @@ def _build_archetype_meshes(blueprint: StoreBlueprint) -> list[tuple[PlannedObje
             bbox=BoundingBox3D(width=1.42, height=1.08, depth=0.68),
             tags=["seating", "planter", "外摆"],
         ),
-        _normalize_to_origin_ground(seating),
+        normalize_to_origin_ground(seating),
     ))
+
+    # Archetype plugin extension hook for unique store props
+    for extra_obj, extra_scene in resolved_plugin.extra_scene_parts(palette, blueprint):
+        parts.append((extra_obj, normalize_to_origin_ground(extra_scene)))
 
     # Optional external sculpted .glb hero props (e.g., Colab A100 Hunyuan3D-2 props)
     for hero in blueprint.hero_props:
@@ -600,10 +393,9 @@ def _load_external_hero_mesh(hero: ExternalHeroProp) -> tuple[PlannedObject, tri
         return None
     extents = bounds[1] - bounds[0]
     cur_h = max(float(extents[1]), 1e-4)
-    scale = hero.target_height_m / cur_h
-    scene.apply_scale(scale)
-    _normalize_to_origin_ground(scene)
-    default_hero_mat = _pbr_mat(f"hero_{hero.id}_mat", (215, 212, 206, 255), metallic=0.1, roughness=0.58)
+    scene.apply_scale(hero.target_height_m / cur_h)
+    normalize_to_origin_ground(scene)
+    default_hero_mat = pbr_material(f"hero_{hero.id}_mat", (215, 212, 206, 255), metallic=0.1, roughness=0.58)
     for geom in scene.geometry.values():
         if isinstance(geom, trimesh.Trimesh) and not isinstance(geom.visual, trimesh.visual.TextureVisuals):
             geom.visual = trimesh.visual.TextureVisuals(material=default_hero_mat)
@@ -632,7 +424,6 @@ def _load_external_hero_mesh(hero: ExternalHeroProp) -> tuple[PlannedObject, tri
 def _build_navigation_route(blueprint: StoreBlueprint) -> StoreNavigationRoute:
     wps = blueprint.waypoints
     n = len(wps)
-    # Deterministic walkable approach path across the front lane toward pickup station
     coords = [
         (-2.25, 0.22, 1.95),
         (-0.85, 0.22, 1.72),
@@ -720,8 +511,11 @@ def onboard_store(
     pickup_window_code: str = "A01",
     work_dir: Path | None = None,
     enable_draco: bool = True,
+    registry: ArchetypeRegistry | None = None,
+    plugin: StoreArchetypePlugin | None = None,
 ) -> OnboardResult:
     """End-to-end self-serve onboarding: Video/Frames + Blueprint -> 3-tier GLB + scene.json + catalog.json."""
+    reg = registry or DEFAULT_REGISTRY
     curated_frames: list[Path] = []
     scratch_root = work_dir or (docs_dir / "_onboard_tmp")
 
@@ -759,10 +553,11 @@ def onboard_store(
             floor_tag=floor_tag,
             pickup_window_code=pickup_window_code,
             source_ref=video_path.name if video_path else "merchant_frames",
+            registry=reg,
         )
 
-    # 1. Synthesize parametric watertight PBR parts for the chosen archetype
-    part_pairs = _build_archetype_meshes(blueprint)
+    # 1. Synthesize parametric watertight PBR parts for the chosen archetype plugin
+    part_pairs = _build_archetype_meshes(blueprint, registry=reg, plugin=plugin)
     planned_objects = [p for p, _ in part_pairs]
     mesh_map = {p.id: m for p, m in part_pairs}
 
@@ -777,7 +572,6 @@ def onboard_store(
 
     # 2. Enforce 0 collisions & proper surface grounding via AABB solver
     resolved_scene, before_diag, after_diag = resolve_layout_collisions(planned_scene, max_iterations=48)
-    # Keep signage board elevated at fascia height without colliding with ground props
     for obj in resolved_scene.objects:
         if obj.id == "signage_board":
             obj.transform.position.y = 2.05
@@ -871,7 +665,7 @@ def onboard_store(
         title=f"{blueprint.store_name_zh} · 自助 3D 门店",
         prompt=f"{blueprint.store_name} ({blueprint.archetype.value})",
         lighting=blueprint.lighting,
-        generator="SpatialForge-BlueprintBuilder-v1.0",
+        generator="SpatialForge-BlueprintBuilder-v1.1",
         room_bounds=planned_scene.room_bounds,
         objects=scene_objects,
         store_meta=store_meta,

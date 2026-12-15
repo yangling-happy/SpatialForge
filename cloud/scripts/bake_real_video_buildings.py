@@ -25,13 +25,20 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
 CLOUD_ROOT = Path(__file__).resolve().parents[1]
 REPO_ROOT = CLOUD_ROOT.parent
 sys.path.insert(0, str(CLOUD_ROOT))
 
 from spatial_forge.collision import resolve_layout_collisions
+from spatial_forge.geometry_primitives import add_box as _add_box
+from spatial_forge.geometry_primitives import add_cylinder as _add_cyl
+from spatial_forge.geometry_primitives import add_textured_panel as _add_textured_panel
+from spatial_forge.geometry_primitives import assign_triplanar_uv as _assign_triplanar_uv
+from spatial_forge.geometry_primitives import pbr_srgb_material as _mat
+from spatial_forge.geometry_primitives import pbr_triplet_material as _pbr_triplet
+from spatial_forge.geometry_primitives import textured_pbr_material as _tex_mat
 from spatial_forge.schemas import (
     BoundingBox3D,
     KitchenAuditItem,
@@ -50,6 +57,33 @@ from spatial_forge.schemas import (
     Vec3,
 )
 from spatial_forge.server import summarize_scene_benchmark
+from spatial_forge.texture_factory import (
+    make_firelane_asphalt_pbr as _make_firelane_asphalt_pbr_core,
+)
+from spatial_forge.texture_factory import (
+    make_grey_brick_pbr as _make_grey_brick_pbr_core,
+)
+from spatial_forge.texture_factory import (
+    make_grey_roof_tile_pbr as _make_grey_roof_tile_pbr_core,
+)
+from spatial_forge.texture_factory import (
+    make_snow_cobble_pbr as _make_snow_cobble_pbr_core,
+)
+from spatial_forge.texture_factory import (
+    make_stainless_pbr as _make_stainless_pbr_core,
+)
+from spatial_forge.texture_factory import (
+    make_terrazzo_tactile_pbr as _make_terrazzo_tactile_pbr_core,
+)
+from spatial_forge.texture_factory import (
+    make_tile_wall_pbr as _make_tile_wall_pbr_core,
+)
+from spatial_forge.texture_factory import (
+    make_wood_pbr as _make_wood_pbr_core,
+)
+from spatial_forge.texture_factory import (
+    render_signage_texture as _make_sign_texture,
+)
 
 DOCS_DIR = REPO_ROOT / "docs"
 SCENES_DIR = DOCS_DIR / "scenes"
@@ -61,92 +95,6 @@ TMP_RAW_DIR = REPO_ROOT / "real_video_test" / "arch_raw_glbs"
 RNG = np.random.default_rng(20261209)
 
 
-# ---------------------------------------------------------------------------
-# Crisp Typography & Full PBR Texture Synthesizers (Albedo + Normal + ORM)
-# ---------------------------------------------------------------------------
-
-def _font(size: int, bold: bool = True) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    candidates = [
-        "/System/Library/Fonts/PingFang.ttc",
-        "/System/Library/Fonts/STHeiti Medium.ttc",
-        "/System/Library/Fonts/Hiragino Sans GB.ttc",
-        "/System/Library/Fonts/HelveticaNeue.ttc",
-    ]
-    for p in candidates:
-        if Path(p).exists():
-            try:
-                return ImageFont.truetype(p, size, index=2 if (bold and p.endswith("PingFang.ttc")) else 0)
-            except Exception:
-                try:
-                    return ImageFont.truetype(p, size)
-                except Exception:
-                    pass
-    return ImageFont.load_default()
-
-
-def _height_to_normal_map(height_f32: np.ndarray, strength: float = 2.6) -> Image.Image:
-    """Convert normalized [0..1] 2D heightfield into tangent-space RGB normal map."""
-    h = np.asarray(height_f32, dtype=np.float32)
-    dx = np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)
-    dy = np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)
-    nx = -dx * strength
-    ny = -dy * strength
-    nz = np.ones_like(h)
-    inv_len = 1.0 / np.sqrt(nx * nx + ny * ny + nz * nz + 1e-8)
-    rgb = np.stack([nx * inv_len * 0.5 + 0.5, ny * inv_len * 0.5 + 0.5, nz * inv_len * 0.5 + 0.5], axis=-1)
-    return Image.fromarray(np.clip(rgb * 255.0, 0, 255).astype(np.uint8), mode="RGB")
-
-
-def _make_orm_map(rough_f32: np.ndarray, metal_f32: float | np.ndarray = 0.04) -> Image.Image:
-    """Encode glTF 2.0 metallicRoughnessTexture (R=255, G=Roughness, B=Metallic)."""
-    h, w = rough_f32.shape
-    r = np.full((h, w), 255, dtype=np.uint8)
-    g = np.clip(np.asarray(rough_f32, dtype=np.float32) * 255.0, 10, 252).astype(np.uint8)
-    m_arr = np.broadcast_to(np.asarray(metal_f32, dtype=np.float32), (h, w))
-    b = np.clip(m_arr * 255.0, 0, 255).astype(np.uint8)
-    return Image.fromarray(np.stack([r, g, b], axis=-1), mode="RGB")
-
-
-def _make_sign_texture(
-    title: str,
-    subtitle: str = "",
-    *,
-    bg: tuple[int, int, int] = (22, 118, 68),
-    fg: tuple[int, int, int] = (250, 250, 248),
-    accent: tuple[int, int, int] | None = None,
-    size: tuple[int, int] = (768, 256),
-    border_px: int = 8,
-) -> Image.Image:
-    w, h = size
-    im = Image.new("RGB", (w, h), bg)
-    draw = ImageDraw.Draw(im)
-    for y in range(h):
-        shade = int(12 * (1.0 - y / max(h - 1, 1))) - 6
-        c = tuple(max(0, min(255, ch + shade)) for ch in bg)
-        draw.line([(0, y), (w, y)], fill=c)
-    if accent:
-        draw.rectangle([0, 0, w, 14], fill=accent)
-        draw.rectangle([0, h - 14, w, h], fill=accent)
-    draw.rectangle([border_px, border_px, w - border_px - 1, h - border_px - 1], outline=accent or fg, width=4)
-    f_main_sz = int(h * (0.34 if subtitle else 0.44))
-    f_main = _font(f_main_sz, bold=True)
-    while draw.textlength(title, font=f_main) > w * 0.84 and f_main_sz > 18:
-        f_main_sz -= 3
-        f_main = _font(f_main_sz, bold=True)
-    tw = draw.textlength(title, font=f_main)
-    ty = int(h * 0.21) if subtitle else int((h - f_main_sz) * 0.46)
-    draw.text(((w - tw) / 2, ty), title, fill=fg, font=f_main)
-    if subtitle:
-        f_sub_sz = int(h * 0.16)
-        f_sub = _font(f_sub_sz, bold=False)
-        while draw.textlength(subtitle, font=f_sub) > w * 0.86 and f_sub_sz > 12:
-            f_sub_sz -= 2
-            f_sub = _font(f_sub_sz, bold=False)
-        sw = draw.textlength(subtitle, font=f_sub)
-        draw.text(((w - sw) / 2, int(h * 0.64)), subtitle, fill=fg, font=f_sub)
-    return im
-
-
 def _make_tile_wall_pbr(
     base_rgb: tuple[int, int, int],
     grout_rgb: tuple[int, int, int],
@@ -155,92 +103,15 @@ def _make_tile_wall_pbr(
     size: int = 512,
     rough_tile: float = 0.32,
 ) -> tuple[Image.Image, Image.Image, Image.Image]:
-    arr = np.full((size, size, 3), base_rgb, dtype=np.int16)
-    noise = RNG.integers(-7, 8, size=(size, size, 1))
-    arr = np.clip(arr + noise, 0, 255).astype(np.uint8)
-    height = np.full((size, size), 0.78, dtype=np.float32) + RNG.uniform(-0.04, 0.04, (size, size)).astype(np.float32)
-    rough = np.full((size, size), rough_tile, dtype=np.float32)
-
-    im = Image.fromarray(arr)
-    draw = ImageDraw.Draw(im)
-    h_im = Image.fromarray(np.clip(height * 255, 0, 255).astype(np.uint8))
-    h_draw = ImageDraw.Draw(h_im)
-    r_im = Image.fromarray(np.clip(rough * 255, 0, 255).astype(np.uint8))
-    r_draw = ImageDraw.Draw(r_im)
-
-    for y in range(0, size, tile_h):
-        draw.line([(0, y), (size, y)], fill=grout_rgb, width=3)
-        h_draw.line([(0, y), (size, y)], fill=45, width=3)
-        r_draw.line([(0, y), (size, y)], fill=232, width=3)
-        shift = (tile_w // 2) if (y // tile_h) % 2 else 0
-        for x in range(-shift, size, tile_w):
-            draw.line([(x, y), (x, y + tile_h)], fill=grout_rgb, width=3)
-            h_draw.line([(x, y), (x, y + tile_h)], fill=45, width=3)
-            r_draw.line([(x, y), (x, y + tile_h)], fill=232, width=3)
-
-    norm_im = _height_to_normal_map(np.asarray(h_im, dtype=np.float32) / 255.0, strength=3.0)
-    orm_im = _make_orm_map(np.asarray(r_im, dtype=np.float32) / 255.0, metal_f32=0.04)
-    return im, norm_im, orm_im
+    return _make_tile_wall_pbr_core(base_rgb, grout_rgb, tile_w, tile_h, size, rough_tile, rng=RNG)
 
 
 def _make_grey_brick_pbr(size: int = 512) -> tuple[Image.Image, Image.Image, Image.Image]:
-    """Authentic Beijing hutong staggered grey brick wall w/ lime-mortar normal & roughness relief."""
-    arr = np.full((size, size, 3), [108, 112, 118], dtype=np.int16)
-    height = np.full((size, size), 0.80, dtype=np.float32)
-    rough = np.full((size, size), 0.78, dtype=np.float32)
-
-    bh, bw = 24, 56
-    for r_i, y in enumerate(range(0, size, bh)):
-        shift = (bw // 2) if r_i % 2 else 0
-        for x in range(-shift, size, bw):
-            dv = int(RNG.integers(-14, 15))
-            y1, x0, x1 = min(size, y + bh), max(0, x), min(size, x + bw)
-            if x1 > x0:
-                arr[y:y1, x0:x1] = np.clip(np.array([108 + dv, 112 + dv, 118 + dv]), 45, 165)
-                height[y:y1, x0:x1] = 0.78 + float(RNG.uniform(-0.05, 0.05))
-                rough[y:y1, x0:x1] = 0.76 + float(RNG.uniform(-0.08, 0.08))
-
-    arr = np.clip(arr + RNG.integers(-5, 6, (size, size, 1)), 28, 195).astype(np.uint8)
-    im = Image.fromarray(arr)
-    draw = ImageDraw.Draw(im)
-    h_im = Image.fromarray(np.clip(height * 255, 0, 255).astype(np.uint8))
-    h_draw = ImageDraw.Draw(h_im)
-    r_im = Image.fromarray(np.clip(rough * 255, 0, 255).astype(np.uint8))
-    r_draw = ImageDraw.Draw(r_im)
-
-    for r_i, y in enumerate(range(0, size, bh)):
-        draw.line([(0, y), (size, y)], fill=(72, 75, 81), width=3)
-        h_draw.line([(0, y), (size, y)], fill=35, width=3)
-        r_draw.line([(0, y), (size, y)], fill=235, width=3)
-        shift = (bw // 2) if r_i % 2 else 0
-        for x in range(-shift, size, bw):
-            draw.line([(x, y), (x, y + bh)], fill=(72, 75, 81), width=3)
-            h_draw.line([(x, y), (x, y + bh)], fill=35, width=3)
-            r_draw.line([(x, y), (x, y + bh)], fill=235, width=3)
-
-    norm_im = _height_to_normal_map(np.asarray(h_im, dtype=np.float32) / 255.0, strength=3.4)
-    orm_im = _make_orm_map(np.asarray(r_im, dtype=np.float32) / 255.0, metal_f32=0.03)
-    return im, norm_im, orm_im
+    return _make_grey_brick_pbr_core(size=size, rng=RNG)
 
 
 def _make_grey_roof_tile_pbr(size: int = 512) -> tuple[Image.Image, Image.Image, Image.Image]:
-    """Corrugated traditional Chinese grey barrel roof tiles (筒瓦) w/ strong normal depth."""
-    xs = np.linspace(0, 14 * 2 * math.pi, size, dtype=np.float32)
-    wave = 0.5 + 0.5 * np.cos(xs)[None, :]
-    ys = np.linspace(0, 10, size, dtype=np.float32)
-    lap = ((ys % 1.0) * 0.25)[:, None]
-    height = np.clip(0.35 + 0.55 * wave - lap, 0.05, 1.0)
-
-    base = 56.0 + 36.0 * height
-    arr = np.stack([base * 0.96, base * 0.99, base * 1.06], axis=-1)
-    arr = np.clip(arr + RNG.integers(-5, 6, (size, size, 1)), 24, 150).astype(np.uint8)
-    rough = np.clip(0.68 - 0.14 * wave + RNG.uniform(-0.04, 0.04, (size, size)), 0.38, 0.88).astype(np.float32)
-
-    return (
-        Image.fromarray(arr, mode="RGB"),
-        _height_to_normal_map(height, strength=4.2),
-        _make_orm_map(rough, metal_f32=0.06),
-    )
+    return _make_grey_roof_tile_pbr_core(size=size, rng=RNG)
 
 
 def _make_wood_pbr(
@@ -248,278 +119,23 @@ def _make_wood_pbr(
     rough_base: float = 0.44,
     size: int = 512,
 ) -> tuple[Image.Image, Image.Image, Image.Image]:
-    x = np.linspace(0, 26, size, dtype=np.float32)[None, :]
-    y = np.linspace(0, 5, size, dtype=np.float32)[:, None]
-    grain = np.sin(x * 1.8 + np.sin(y * 1.4) * 1.6) * 0.5 + np.sin(x * 4.5) * 0.25
-    height = np.clip(0.55 + 0.28 * grain + RNG.uniform(-0.04, 0.04, (size, size)), 0.1, 0.98).astype(np.float32)
-    rgb = np.array(base_rgb, dtype=np.float32)[None, None, :] * (0.84 + 0.24 * (height[:, :, None] - 0.5))
-    arr = np.clip(rgb, 8, 245).astype(np.uint8)
-    rough = np.clip(rough_base + 0.12 * (0.5 - grain), 0.22, 0.85).astype(np.float32)
-    return Image.fromarray(arr, mode="RGB"), _height_to_normal_map(height, strength=2.2), _make_orm_map(rough, 0.05)
+    return _make_wood_pbr_core(base_rgb=base_rgb, rough_base=rough_base, size=size, rng=RNG)
 
 
 def _make_stainless_pbr(size: int = 512) -> tuple[Image.Image, Image.Image, Image.Image]:
-    rows = RNG.uniform(-1.0, 1.0, (size, 1)).astype(np.float32)
-    streaks = np.repeat(rows, size, axis=1) * 0.5 + RNG.uniform(-0.2, 0.2, (size, size)).astype(np.float32)
-    height = np.clip(0.5 + 0.18 * streaks, 0.1, 0.9)
-    base = 186.0 + streaks * 14.0
-    arr = np.clip(np.stack([base * 0.98, base, base * 1.03], axis=-1), 130, 232).astype(np.uint8)
-    rough = np.clip(0.24 + 0.08 * np.abs(streaks), 0.14, 0.42).astype(np.float32)
-    return Image.fromarray(arr, mode="RGB"), _height_to_normal_map(height, strength=1.4), _make_orm_map(rough, 0.88)
+    return _make_stainless_pbr_core(size=size, rng=RNG)
 
 
 def _make_firelane_asphalt_pbr(size: int = 768) -> tuple[Image.Image, Image.Image, Image.Image]:
-    noise_g = RNG.uniform(0.0, 1.0, (size, size)).astype(np.float32)
-    arr = np.full((size, size, 3), [50, 53, 58], dtype=np.int16) + ((noise_g[:, :, None] - 0.5) * 20).astype(np.int16)
-    arr = np.clip(arr, 26, 94).astype(np.uint8)
-    im = Image.fromarray(arr)
-    draw = ImageDraw.Draw(im)
-    draw.rectangle([0, 0, size, 96], fill=(116, 118, 114))
-    draw.rectangle([0, 92, size, 106], fill=(168, 168, 162))
-    gx0, gy0, gx1, gy1 = 96, 200, size - 96, size - 150
-    yellow = (226, 186, 54)
-    draw.rectangle([gx0, gy0, gx1, gy1], outline=yellow, width=10)
-    step = 64
-    for x in range(gx0 - (gy1 - gy0), gx1 + step, step):
-        draw.line([(x, gy0), (x + (gy1 - gy0), gy1)], fill=yellow, width=7)
-        draw.line([(x + (gy1 - gy0), gy0), (x, gy1)], fill=yellow, width=7)
-    draw.rectangle([0, 106, gx0 - 1, size], fill=(52, 55, 60))
-    draw.rectangle([gx1 + 1, 106, size, size], fill=(52, 55, 60))
-    draw.rectangle([0, gy1 + 1, size, size], fill=(52, 55, 60))
-    draw.rectangle([gx0, gy0, gx1, gy1], outline=yellow, width=10)
-    f_lbl = _font(40, bold=True)
-    lbl = "消防通道 禁止占用"
-    lw = draw.textlength(lbl, font=f_lbl)
-    draw.rectangle([(size - lw) / 2 - 18, gy0 - 62, (size + lw) / 2 + 18, gy0 - 10], fill=(46, 48, 54))
-    draw.text(((size - lw) / 2, gy0 - 58), lbl, fill=yellow, font=f_lbl)
-
-    height = noise_g * 0.45 + 0.35
-    height[90:108, :] = 0.85
-    rough = np.full((size, size), 0.84, dtype=np.float32)
-    rough[90:108, :] = 0.62
-    return im, _height_to_normal_map(height, strength=2.2), _make_orm_map(rough, 0.04)
+    return _make_firelane_asphalt_pbr_core(size=size, rng=RNG)
 
 
 def _make_terrazzo_tactile_pbr(size: int = 768) -> tuple[Image.Image, Image.Image, Image.Image]:
-    arr = np.full((size, size, 3), [208, 206, 200], dtype=np.int16)
-    arr = np.clip(arr + RNG.integers(-8, 9, (size, size, 1)), 170, 232).astype(np.uint8)
-    height = np.full((size, size), 0.60, dtype=np.float32)
-    rough = np.full((size, size), 0.28, dtype=np.float32)
-
-    im = Image.fromarray(arr)
-    draw = ImageDraw.Draw(im)
-    h_im = Image.fromarray(np.clip(height * 255, 0, 255).astype(np.uint8))
-    h_draw = ImageDraw.Draw(h_im)
-    for p in range(0, size, 96):
-        draw.line([(p, 0), (p, size)], fill=(170, 168, 162), width=2)
-        draw.line([(0, p), (size, p)], fill=(170, 168, 162), width=2)
-        h_draw.line([(p, 0), (p, size)], fill=90, width=2)
-        h_draw.line([(0, p), (size, p)], fill=90, width=2)
-    tx = size // 2 - 28
-    draw.rectangle([tx, 0, tx + 56, size], fill=(220, 178, 48))
-    for rx in range(tx + 8, tx + 52, 12):
-        draw.line([(rx, 0), (rx, size)], fill=(185, 146, 32), width=3)
-        h_draw.line([(rx, 0), (rx, size)], fill=235, width=4)
-    rough[:, tx : tx + 56] = 0.56
-    return im, _height_to_normal_map(np.asarray(h_im, dtype=np.float32) / 255.0, strength=2.6), _make_orm_map(rough, 0.06)
+    return _make_terrazzo_tactile_pbr_core(size=size, rng=RNG)
 
 
 def _make_snow_cobble_pbr(size: int = 768) -> tuple[Image.Image, Image.Image, Image.Image]:
-    arr = np.full((size, size, 3), [66, 72, 82], dtype=np.int16)
-    arr = np.clip(arr + RNG.integers(-10, 11, (size, size, 1)), 40, 104).astype(np.uint8)
-    height = np.full((size, size), 0.68, dtype=np.float32)
-    # Wet polished dark bluestone slabs look sleekly reflective in light!
-    rough = np.full((size, size), 0.30, dtype=np.float32)
-
-    im = Image.fromarray(arr)
-    draw = ImageDraw.Draw(im)
-    h_im = Image.fromarray(np.clip(height * 255, 0, 255).astype(np.uint8))
-    h_draw = ImageDraw.Draw(h_im)
-    for y in range(0, size, 48):
-        offset = 32 if (y // 48) % 2 else 0
-        draw.line([(0, y), (size, y)], fill=(42, 46, 54), width=3)
-        h_draw.line([(0, y), (size, y)], fill=64, width=3)
-        for x in range(-offset, size, 88):
-            draw.line([(x, y), (x, y + 48)], fill=(42, 46, 54), width=3)
-            h_draw.line([(x, y), (x, y + 48)], fill=64, width=3)
-    for band in [(0, 0, size, 112), (0, size - 112, size, size)]:
-        draw.rectangle(band, fill=(230, 235, 242))
-        h_draw.rectangle(band, fill=225)
-    for _ in range(180):
-        sx = int(RNG.integers(0, size))
-        sy = int(RNG.integers(90, 160)) if RNG.random() > 0.5 else int(RNG.integers(size - 160, size - 90))
-        r = int(RNG.integers(6, 22))
-        draw.ellipse([sx - r, sy - r // 2, sx + r, sy + r // 2], fill=(224, 230, 238))
-        h_draw.ellipse([sx - r, sy - r // 2, sx + r, sy + r // 2], fill=215)
-
-    rough[:135, :] = 0.88
-    rough[size - 135 :, :] = 0.88
-    return im, _height_to_normal_map(np.asarray(h_im, dtype=np.float32) / 255.0, strength=2.8), _make_orm_map(rough, 0.05)
-
-
-# ---------------------------------------------------------------------------
-# PBR Material & UV-Mapped Geometry Helpers
-# ---------------------------------------------------------------------------
-
-def _mat(
-    name: str,
-    rgba: list[float],
-    metallic: float = 0.05,
-    roughness: float = 0.65,
-    emissive: list[float] | None = None,
-) -> trimesh.visual.material.PBRMaterial:
-    """Convert intuitive sRGB [0..1] RGBA to physically accurate glTF linear baseColorFactor."""
-    lin = [round(pow(max(0.0, min(1.0, c)), 2.2), 4) for c in rgba[:3]] + [rgba[3]]
-    kwargs = dict(name=name, baseColorFactor=lin, metallicFactor=metallic, roughnessFactor=roughness)
-    if emissive:
-        kwargs["emissiveFactor"] = emissive
-    if rgba[3] < 0.99:
-        kwargs["alphaMode"] = "BLEND"
-        kwargs["doubleSided"] = True
-    return trimesh.visual.material.PBRMaterial(**kwargs)
-
-
-def _tex_mat(
-    name: str,
-    im: Image.Image,
-    metallic: float = 0.04,
-    roughness: float = 0.62,
-    emissive: list[float] | None = None,
-    normal_im: Image.Image | None = None,
-    orm_im: Image.Image | None = None,
-) -> trimesh.visual.material.PBRMaterial:
-    kwargs: dict = dict(
-        name=name,
-        baseColorTexture=im,
-        metallicFactor=1.0 if orm_im is not None else metallic,
-        roughnessFactor=1.0 if orm_im is not None else roughness,
-        doubleSided=True,
-    )
-    if normal_im is not None:
-        kwargs["normalTexture"] = normal_im
-    if orm_im is not None:
-        kwargs["metallicRoughnessTexture"] = orm_im
-    if emissive:
-        kwargs["emissiveFactor"] = emissive
-    return trimesh.visual.material.PBRMaterial(**kwargs)
-
-
-def _pbr_triplet(name: str, triplet: tuple[Image.Image, Image.Image, Image.Image]) -> trimesh.visual.material.PBRMaterial:
-    albedo, normal, orm = triplet
-    return _tex_mat(name, albedo, normal_im=normal, orm_im=orm)
-
-
-def _assign_triplanar_uv(mesh: trimesh.Trimesh, tile_scale: float = 0.45) -> trimesh.Trimesh:
-    """Unmerge shared vertices so every face gets orthogonal planar UVs for crisp PBR normal/roughness."""
-    fn = np.repeat(np.asarray(mesh.face_normals, dtype=np.float32), 3, axis=0)
-    mesh.unmerge_vertices()
-    verts = np.asarray(mesh.vertices, dtype=np.float32)
-    norms = fn if len(fn) == len(verts) else np.asarray(mesh.face_normals, dtype=np.float32).repeat(3, axis=0)
-    uvs = np.zeros((len(verts), 2), dtype=np.float32)
-    ax, ay, az = np.abs(norms[:, 0]), np.abs(norms[:, 1]), np.abs(norms[:, 2])
-    top_m = (ay >= ax) & (ay >= az)
-    side_m = (ax > ay) & (ax >= az)
-    front_m = ~(top_m | side_m)
-    uvs[top_m, 0] = verts[top_m, 0] * tile_scale
-    uvs[top_m, 1] = verts[top_m, 2] * tile_scale
-    uvs[side_m, 0] = verts[side_m, 2] * tile_scale
-    uvs[side_m, 1] = verts[side_m, 1] * tile_scale
-    uvs[front_m, 0] = verts[front_m, 0] * tile_scale
-    uvs[front_m, 1] = verts[front_m, 1] * tile_scale
-    return trimesh.Trimesh(
-        vertices=verts,
-        faces=np.asarray(mesh.faces, dtype=np.int32),
-        vertex_normals=norms,
-        visual=trimesh.visual.TextureVisuals(uv=uvs),
-        process=False,
-    )
-
-
-def _add_box(
-    scene: trimesh.Scene,
-    extents: tuple[float, float, float],
-    center: tuple[float, float, float],
-    mat: trimesh.visual.material.PBRMaterial,
-    name: str,
-    rot_xyz_deg: tuple[float, float, float] = (0.0, 0.0, 0.0),
-    uv_scale: float = 0.42,
-) -> None:
-    m = trimesh.creation.box(extents=extents)
-    if getattr(mat, "baseColorTexture", None) is not None or getattr(mat, "normalTexture", None) is not None:
-        m = _assign_triplanar_uv(m, tile_scale=uv_scale)
-    rx, ry, rz = (math.radians(a) for a in rot_xyz_deg)
-    if rx:
-        m.apply_transform(trimesh.transformations.rotation_matrix(rx, [1, 0, 0]))
-    if ry:
-        m.apply_transform(trimesh.transformations.rotation_matrix(ry, [0, 1, 0]))
-    if rz:
-        m.apply_transform(trimesh.transformations.rotation_matrix(rz, [0, 0, 1]))
-    m.apply_translation(center)
-    if isinstance(m.visual, trimesh.visual.TextureVisuals) and m.visual.uv is not None:
-        m.visual = trimesh.visual.TextureVisuals(uv=m.visual.uv, material=mat)
-    else:
-        m.visual = trimesh.visual.TextureVisuals(material=mat)
-    scene.add_geometry(m, node_name=name, geom_name=name)
-
-
-def _add_cyl(
-    scene: trimesh.Scene,
-    radius: float,
-    height: float,
-    center: tuple[float, float, float],
-    mat: trimesh.visual.material.PBRMaterial,
-    name: str,
-    sections: int = 24,
-    rot_xyz_deg: tuple[float, float, float] = (0.0, 0.0, 0.0),
-) -> None:
-    m = trimesh.creation.cylinder(radius=radius, height=height, sections=sections)
-    m.apply_transform(trimesh.transformations.rotation_matrix(math.pi / 2, [1, 0, 0]))
-    if getattr(mat, "baseColorTexture", None) is not None or getattr(mat, "normalTexture", None) is not None:
-        m = _assign_triplanar_uv(m, tile_scale=0.6)
-    rx, ry, rz = (math.radians(a) for a in rot_xyz_deg)
-    if rx:
-        m.apply_transform(trimesh.transformations.rotation_matrix(rx, [1, 0, 0]))
-    if ry:
-        m.apply_transform(trimesh.transformations.rotation_matrix(ry, [0, 1, 0]))
-    if rz:
-        m.apply_transform(trimesh.transformations.rotation_matrix(rz, [0, 0, 1]))
-    m.apply_translation(center)
-    if isinstance(m.visual, trimesh.visual.TextureVisuals) and m.visual.uv is not None:
-        m.visual = trimesh.visual.TextureVisuals(uv=m.visual.uv, material=mat)
-    else:
-        m.visual = trimesh.visual.TextureVisuals(material=mat)
-    scene.add_geometry(m, node_name=name, geom_name=name)
-
-
-def _add_textured_panel(
-    scene: trimesh.Scene,
-    width: float,
-    height: float,
-    center: tuple[float, float, float],
-    mat: trimesh.visual.material.PBRMaterial,
-    name: str,
-    orientation: str = "front",
-) -> None:
-    """Create a crisp UV-mapped planar quad (100% undistorted signage/pavement textures)."""
-    hw, hh = width * 0.5, height * 0.5
-    if orientation == "top":
-        verts = np.array([[-hw, 0, hh], [hw, 0, hh], [hw, 0, -hh], [-hw, 0, -hh]], dtype=np.float32)
-    elif orientation == "right":
-        verts = np.array([[0, -hh, hw], [0, -hh, -hw], [0, hh, -hw], [0, hh, hw]], dtype=np.float32)
-    elif orientation == "left":
-        verts = np.array([[0, -hh, -hw], [0, -hh, hw], [0, hh, hw], [0, hh, -hw]], dtype=np.float32)
-    else:
-        verts = np.array([[-hw, -hh, 0], [hw, -hh, 0], [hw, hh, 0], [-hw, hh, 0]], dtype=np.float32)
-    faces = np.array([[0, 1, 2], [0, 2, 3]], dtype=np.int32)
-    uvs = np.array([[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0]], dtype=np.float32)
-    m = trimesh.Trimesh(
-        vertices=verts,
-        faces=faces,
-        visual=trimesh.visual.TextureVisuals(uv=uvs, material=mat),
-        process=False,
-    )
-    m.apply_translation(center)
-    scene.add_geometry(m, node_name=name, geom_name=name)
+    return _make_snow_cobble_pbr_core(size=size, rng=RNG)
 
 
 def _add_diorama_plinth(
