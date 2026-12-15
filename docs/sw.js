@@ -1,8 +1,8 @@
 /* SpatialForge Offline-First Service Worker (Local Go Gateway & GitHub Pages compatible) */
 
-const APP_SHELL_CACHE = 'spatialforge-shell-v6';
+const APP_SHELL_CACHE = 'spatialforge-shell-v7';
 const STORE_PACK_CACHE = 'spatialforge-offline-stores-v1';
-const RUNTIME_CACHE = 'spatialforge-runtime-v6';
+const RUNTIME_CACHE = 'spatialforge-runtime-v7';
 
 const APP_SHELL_URLS = [
   './',
@@ -12,7 +12,16 @@ const APP_SHELL_URLS = [
   './icon.svg',
   './scenes/catalog.json',
   './src/main.js',
+  './src/app/DeepLink.js',
+  './src/app/AppStore.js',
+  './src/app/RiderController.js',
+  './src/app/SceneCoordinator.js',
+  './src/app/InspectorView.js',
+  './src/app/StudioAndShareController.js',
   './src/ui/i18n.js',
+  './src/ui/locales/zh-CN.js',
+  './src/ui/locales/en.js',
+  './src/ui/locales/ja.js',
   './src/ui/ThemeManager.js',
   './src/ui/OfflinePwa.js',
   './src/ui/QrPoster.js',
