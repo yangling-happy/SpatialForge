@@ -19,7 +19,7 @@
   <a href="https://yangling-happy.github.io/SpatialForge/media/spatialforge-film-45s.mp4">
     <img src="docs/media/spatialforge-film-45s-poster.png" alt="观看 SpatialForge 45 秒产品宣传片（1080p 有声）" width="96%"/>
   </a>
-  <br/><sub><strong>45 秒产品宣传片（1080p · 含原声配乐）：</strong><a href="https://yangling-happy.github.io/SpatialForge/media/spatialforge-film-45s.mp4">浏览器直接观看</a> · <a href="docs/media/spatialforge-film-45s.mp4">仓内 MP4</a> · <a href="https://yangling-happy.github.io/SpatialForge/">在线 3D 门店体验</a> · <a href="https://yangling-happy.github.io/SpatialForge/bench/">Agent Bench 评测工作台</a></sub>
+  <br/><sub>45 秒产品宣传片（1080p 有声）　<a href="https://yangling-happy.github.io/SpatialForge/media/spatialforge-film-45s.mp4">浏览器直接观看</a>　<a href="docs/media/spatialforge-film-45s.mp4">仓内 MP4</a>　<a href="https://yangling-happy.github.io/SpatialForge/">在线 3D 体验</a>　<a href="https://yangling-happy.github.io/SpatialForge/bench/">Agent Bench</a></sub>
 </div>
 
 ---

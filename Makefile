@@ -71,7 +71,7 @@ commercial: ## Render 20s 1080p60 Apple-style commercial promo video (docs/media
 film45: ## Render 45s 1080p30 Apple/OpenAI launch film & poster (docs/media/spatialforge-film-45s.mp4)
 	$(PYTHON) scripts/commercial/compose_soundtrack_45s.py --out /tmp/sf_film45_build/soundtrack_45s.wav
 	node scripts/commercial/render_film_45s.mjs docs/media/spatialforge-film-45s.mp4 /tmp/sf_film45_build/soundtrack_45s.wav
-	$(PYTHON) scripts/commercial/build_poster_45s.py --video docs/media/spatialforge-film-45s.mp4 --out docs/media/spatialforge-film-45s-poster.png
+	$(PYTHON) scripts/commercial/build_poster_45s.py --video docs/media/spatialforge-film-45s.mp4 --out docs/media/spatialforge-film-45s-poster.png --hero-png /tmp/sf_film45_build/poster_clean_hero.png
 	rm -rf /tmp/sf_film45_build
 
 clean: ## Clean local temporary caches and scratch artifacts

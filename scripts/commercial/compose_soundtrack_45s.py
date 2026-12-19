@@ -149,31 +149,28 @@ def compose_45s(out_wav: Path, seed: int = 20261219) -> None:
     # ACTS 2-6 (4.5s - 41.0s): Warm rhythmic editorial propulsion across 7 harmonic chapters
     # Each tuple: (start_s, end_s, bass_hz, chord_hzs, groove_energy)
     chapters = [
-        # Act 2: Three.js 3D Architectural Hero Orbits (4.5 - 13.5s)
-        (4.5, 7.5, 87.31, [207.65, 261.63, 311.13, 392.00, 415.30], 0.90),    # Fm9 (Hutong snow)
-        (7.5, 10.5, 69.30, [207.65, 261.63, 311.13, 349.23, 415.30], 0.95),   # DbMaj9 (Shanghai B1)
-        (10.5, 13.5, 103.83, [261.63, 311.13, 392.00, 466.16, 523.25], 1.00), # AbMaj9 (Shenzhen Light)
-        # Act 3: GitHub Open-Source Editorial (13.5 - 18.5s) — slightly calmer, clear & airy
-        (13.5, 16.0, 77.78, [233.08, 261.63, 349.23, 392.00, 466.16], 0.78),  # Eb6/9
-        (16.0, 18.5, 87.31, [207.65, 261.63, 311.13, 392.00, 523.25], 0.82),  # Fm9
-        # Act 4: Live Web 4-Step Walkthrough (18.5 - 28.5s) — crisp forward drive!
-        (18.5, 21.0, 69.30, [207.65, 261.63, 349.23, 415.30, 523.25], 1.00),  # DbMaj9
-        (21.0, 23.5, 77.78, [233.08, 311.13, 349.23, 392.00, 466.16], 1.00),  # Eb6/9
-        (23.5, 26.0, 103.83, [261.63, 311.13, 392.00, 466.16, 523.25], 1.02), # AbMaj9
-        (26.0, 28.5, 87.31, [207.65, 261.63, 311.13, 392.00, 466.16], 0.98),  # Fm11
-        # Act 5: Mobile Dual-Phone Showcase (28.5 - 34.5s) — bright lift on gallery white!
-        (28.5, 31.5, 69.30, [261.63, 311.13, 349.23, 415.30, 523.25], 1.04),  # DbMaj9 high
-        (31.5, 34.5, 103.83, [261.63, 311.13, 392.00, 466.16, 622.25], 1.04), # AbMaj9 sparkle
-        # Act 6: Agent Bench Evaluation & Trajectory Replay (34.5 - 41.0s) — focused, crisp tech pulse
-        (34.5, 37.5, 87.31, [207.65, 261.63, 311.13, 392.00, 415.30], 0.94),  # Fm9
-        (37.5, 41.0, 77.78, [233.08, 311.13, 349.23, 415.30, 466.16], 0.98),  # Eb11 tension
+        # Beat 2: Real Footage -> Live 3D Transitions (4.5 - 16.5s, 4.0s per real store!)
+        (4.5, 8.5, 87.31, [207.65, 261.63, 311.13, 392.00, 415.30], 0.92),
+        (8.5, 12.5, 69.30, [207.65, 261.63, 311.13, 349.23, 415.30], 0.96),
+        (12.5, 16.5, 103.83, [261.63, 311.13, 392.00, 466.16, 523.25], 1.00),
+        # Beat 3: Live Moving Web App (16.5 - 24.5s)
+        (16.5, 20.5, 69.30, [207.65, 261.63, 349.23, 415.30, 523.25], 1.00),
+        (20.5, 24.5, 77.78, [233.08, 311.13, 349.23, 415.30, 466.16], 1.02),
+        # Beat 4: Live Dual-Phone Mobile Gallery (24.5 - 31.5s)
+        (24.5, 28.0, 103.83, [261.63, 311.13, 392.00, 466.16, 523.25], 1.04),
+        (28.0, 31.5, 69.30, [261.63, 311.13, 349.23, 415.30, 622.25], 1.02),
+        # Beat 5: GitHub Open Source (31.5 - 36.0s) — calm editorial glide
+        (31.5, 36.0, 77.78, [233.08, 261.63, 349.23, 392.00, 466.16], 0.80),
+        # Beat 6: Agent Bench Live 3D Replay (36.0 - 41.0s) — focused tech pulse
+        (36.0, 38.5, 87.31, [207.65, 261.63, 311.13, 392.00, 415.30], 0.96),
+        (38.5, 41.0, 77.78, [233.08, 311.13, 349.23, 415.30, 466.16], 0.98),
     ]
 
     # Percussion grid: beats 9..81 (4.5s to 40.5s)
     for beat in range(9, 82):
         tb = beat * BEAT_S
-        # Energy scaling by section (calmer during GitHub editorial 13.5-18.5s)
-        e = 0.72 if 13.5 <= tb < 18.5 else 1.0
+        # Energy scaling by section (calmer during GitHub editorial 31.5-36.0s)
+        e = 0.72 if 31.5 <= tb < 36.0 else 1.0
         rel_b = beat - 9
         if rel_b % 2 == 0:
             _mix(buf, tb, kick, gain=0.58 * e, pan=0.0)
@@ -204,21 +201,21 @@ def compose_45s(out_wav: Path, seed: int = 20261219) -> None:
             tc = round(s0 + step * 0.25, 4)
 
     # Subtle airy swells on major editorial act flips
-    for flip in (10.5, 13.5, 18.5, 28.5, 34.5, 41.0):
-        _mix(buf, flip - 0.40, soft_swell(rng, 0.40), gain=0.68, pan=0.0)
+    for flip in (8.5, 12.5, 16.5, 20.5, 24.5, 31.5, 36.0, 41.0):
+        _mix(buf, flip - 0.38, soft_swell(rng, 0.38), gain=0.66, pan=0.0)
 
-    # Tactile UI clicks synced to 4 Web steps & Agent Bench Replay steps
-    for ui_t in (21.0, 23.5, 26.0, 31.5, 37.5, 38.375, 39.25, 40.125):
+    # Tactile UI snaps synced to live Web click, Mobile drawer reveal, & Agent Bench step progression
+    for ui_t in (17.5, 20.5, 28.0, 37.0, 38.0, 39.0, 40.0):
         _mix(buf, ui_t, dry_snap(rng, 1.32), gain=0.22, pan=0.0)
 
-    # ACT 7 (41.0 - 45.0s): Poised OpenAI × Apple resolve
-    _mix(buf, 41.0, kick, gain=0.48, pan=0.0)
-    _mix(buf, 41.0, sub_bass(103.83, dur_s=3.2), gain=0.36, pan=0.0)
+    # ACT 7 (41.0 - 45.0s): Poised OpenAI × Apple resolve (clean immediate lockup)
+    _mix(buf, 41.0, kick, gain=0.46, pan=0.0)
+    _mix(buf, 41.0, sub_bass(103.83, dur_s=3.4), gain=0.36, pan=0.0)
     for idx, hz in enumerate([207.65, 261.63, 311.13, 392.00, 466.16]):
-        _mix(buf, 41.0 + idx * 0.025, felt_piano(hz, dur_s=3.4), gain=0.17, pan=-0.4 + idx * 0.2)
-    # Final delicate high Ab5 bell-like piano touch on logo lockup at 42.5s
-    _mix(buf, 42.50, felt_piano(523.25, dur_s=2.2), gain=0.16, pan=-0.12)
-    _mix(buf, 42.54, felt_piano(830.61, dur_s=2.2, softness=0.7), gain=0.10, pan=0.16)
+        _mix(buf, 41.0 + idx * 0.028, felt_piano(hz, dur_s=3.6), gain=0.17, pan=-0.4 + idx * 0.2)
+    # Final delicate high Ab5 bell-like piano touch at 42.2s
+    _mix(buf, 42.20, felt_piano(523.25, dur_s=2.4), gain=0.15, pan=-0.12)
+    _mix(buf, 42.24, felt_piano(830.61, dur_s=2.4, softness=0.7), gain=0.10, pan=0.16)
 
     buf = studio_room(buf)
 
