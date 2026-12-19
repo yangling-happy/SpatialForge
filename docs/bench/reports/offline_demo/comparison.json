@@ -1,0 +1,254 @@
+{
+  "generated_at": "2026-12-19T10:49:33.616806+00:00",
+  "contains_simulated_runs": true,
+  "contains_live_runs": false,
+  "integrity_notice": "Simulated offline baselines (`is_simulated: true`) are included strictly for zero-key demonstration and pipeline verification; never compare simulated scores as real VLM benchmarks.",
+  "runs": [
+    {
+      "report_id": "mock_oracle_noisy__v1.0.0__seed20261219",
+      "report_file": "mock_oracle_noisy_report.json",
+      "provider_id": "mock_oracle_noisy",
+      "display_name": "[SIMULATED] Perturbed Spatial Baseline",
+      "model_name": "sim-spatial-perturbed-v1",
+      "provider_kind": "simulated_offline",
+      "is_simulated": true,
+      "result_badge": "SIMULATED OFFLINE BASELINE",
+      "dataset_version": "1.0.0",
+      "overall_accuracy": 0.9074,
+      "grounding_mean_iou": 0.629,
+      "grounding_iou_at_50": 0.75,
+      "click_success_rate": 0.9375,
+      "navigation_success_rate": 1.0,
+      "spl": 0.9818,
+      "average_steps_all": 5.58,
+      "repeated_action_rate": 0.1045,
+      "ttft_mean_ms": null,
+      "latency_mean_ms": 0.01,
+      "total_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "lod_delta_low_minus_high": -0.4167,
+      "per_task_scores": {
+        "click_grounding": {
+          "count": 18,
+          "passed": 18,
+          "pass_rate": 1.0,
+          "mean_score": 1.0,
+          "click_sr": 1.0
+        },
+        "lod_robustness": {
+          "count": 36,
+          "passed": 30,
+          "pass_rate": 0.8333,
+          "mean_score": 0.7594,
+          "mean_iou": 0.6299,
+          "click_sr": 0.8889
+        },
+        "multiview_consistency": {
+          "count": 18,
+          "passed": 17,
+          "pass_rate": 0.9444,
+          "mean_score": 0.9444,
+          "click_sr": 0.9167
+        },
+        "navigation_next_step": {
+          "count": 54,
+          "passed": 51,
+          "pass_rate": 0.9444,
+          "mean_score": 0.9444
+        },
+        "object_localization": {
+          "count": 18,
+          "passed": 13,
+          "pass_rate": 0.7222,
+          "mean_score": 0.6281,
+          "mean_iou": 0.6281
+        },
+        "repeated_action_detection": {
+          "count": 12,
+          "passed": 9,
+          "pass_rate": 0.75,
+          "mean_score": 0.7917
+        },
+        "spatial_relation": {
+          "count": 24,
+          "passed": 21,
+          "pass_rate": 0.875,
+          "mean_score": 0.875
+        },
+        "multistep_navigation": {
+          "count": 12,
+          "passed": 12,
+          "pass_rate": 1.0,
+          "mean_score": 0.9818,
+          "spl": 0.9818,
+          "avg_steps": 5.58,
+          "repeated_action_rate": 0.1045
+        }
+      }
+    },
+    {
+      "report_id": "mock_loop_prone__v1.0.0__seed20261219",
+      "report_file": "mock_loop_prone_report.json",
+      "provider_id": "mock_loop_prone",
+      "display_name": "[SIMULATED] Loop-Prone Agent Baseline",
+      "model_name": "sim-loop-prone-v1",
+      "provider_kind": "simulated_offline",
+      "is_simulated": true,
+      "result_badge": "SIMULATED OFFLINE BASELINE",
+      "dataset_version": "1.0.0",
+      "overall_accuracy": 0.6944,
+      "grounding_mean_iou": 0.4644,
+      "grounding_iou_at_50": 0.4722,
+      "click_success_rate": 0.7174,
+      "navigation_success_rate": 0.25,
+      "spl": 0.2254,
+      "average_steps_all": 9.58,
+      "repeated_action_rate": 0.4783,
+      "ttft_mean_ms": null,
+      "latency_mean_ms": 0.01,
+      "total_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "lod_delta_low_minus_high": -0.5,
+      "per_task_scores": {
+        "click_grounding": {
+          "count": 18,
+          "passed": 15,
+          "pass_rate": 0.8333,
+          "mean_score": 0.8333,
+          "click_sr": 0.8333
+        },
+        "lod_robustness": {
+          "count": 36,
+          "passed": 17,
+          "pass_rate": 0.4722,
+          "mean_score": 0.5177,
+          "mean_iou": 0.4242,
+          "click_sr": 0.6111
+        },
+        "multiview_consistency": {
+          "count": 18,
+          "passed": 13,
+          "pass_rate": 0.7222,
+          "mean_score": 0.7222,
+          "click_sr": 0.7
+        },
+        "navigation_next_step": {
+          "count": 54,
+          "passed": 39,
+          "pass_rate": 0.7222,
+          "mean_score": 0.7222
+        },
+        "object_localization": {
+          "count": 18,
+          "passed": 11,
+          "pass_rate": 0.6111,
+          "mean_score": 0.5045,
+          "mean_iou": 0.5045
+        },
+        "repeated_action_detection": {
+          "count": 12,
+          "passed": 9,
+          "pass_rate": 0.75,
+          "mean_score": 0.75
+        },
+        "spatial_relation": {
+          "count": 24,
+          "passed": 14,
+          "pass_rate": 0.5833,
+          "mean_score": 0.5833
+        },
+        "multistep_navigation": {
+          "count": 12,
+          "passed": 3,
+          "pass_rate": 0.25,
+          "mean_score": 0.2254,
+          "spl": 0.2254,
+          "avg_steps": 9.58,
+          "repeated_action_rate": 0.4783
+        }
+      }
+    },
+    {
+      "report_id": "mock_center_bias__v1.0.0__seed20261219",
+      "report_file": "mock_center_bias_report.json",
+      "provider_id": "mock_center_bias",
+      "display_name": "[SIMULATED] Center-Bias Blind Heuristic",
+      "model_name": "sim-center-heuristic-v1",
+      "provider_kind": "simulated_offline",
+      "is_simulated": true,
+      "result_badge": "SIMULATED OFFLINE BASELINE",
+      "dataset_version": "1.0.0",
+      "overall_accuracy": 0.3333,
+      "grounding_mean_iou": 0.2156,
+      "grounding_iou_at_50": 0.1111,
+      "click_success_rate": 0.1875,
+      "navigation_success_rate": 0.0,
+      "spl": 0.0,
+      "average_steps_all": 4.83,
+      "repeated_action_rate": 0.8103,
+      "ttft_mean_ms": null,
+      "latency_mean_ms": 0.02,
+      "total_tokens": 0,
+      "estimated_cost_usd": 0.0,
+      "lod_delta_low_minus_high": 0.0,
+      "per_task_scores": {
+        "click_grounding": {
+          "count": 18,
+          "passed": 4,
+          "pass_rate": 0.2222,
+          "mean_score": 0.2222,
+          "click_sr": 0.2222
+        },
+        "lod_robustness": {
+          "count": 36,
+          "passed": 3,
+          "pass_rate": 0.0833,
+          "mean_score": 0.157,
+          "mean_iou": 0.3139,
+          "click_sr": 0.0
+        },
+        "multiview_consistency": {
+          "count": 18,
+          "passed": 5,
+          "pass_rate": 0.2778,
+          "mean_score": 0.2778,
+          "click_sr": 0.4167
+        },
+        "navigation_next_step": {
+          "count": 54,
+          "passed": 15,
+          "pass_rate": 0.2778,
+          "mean_score": 0.2778
+        },
+        "object_localization": {
+          "count": 18,
+          "passed": 1,
+          "pass_rate": 0.0556,
+          "mean_score": 0.1172,
+          "mean_iou": 0.1172
+        },
+        "repeated_action_detection": {
+          "count": 12,
+          "passed": 6,
+          "pass_rate": 0.5,
+          "mean_score": 0.5
+        },
+        "spatial_relation": {
+          "count": 24,
+          "passed": 10,
+          "pass_rate": 0.4167,
+          "mean_score": 0.4167
+        },
+        "multistep_navigation": {
+          "count": 12,
+          "passed": 0,
+          "pass_rate": 0.0,
+          "mean_score": 0.0,
+          "spl": 0.0,
+          "avg_steps": 4.83,
+          "repeated_action_rate": 0.8103
+        }
+      }
+    }
+  ]
+}

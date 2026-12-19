@@ -1,0 +1,13 @@
+episode_id,scene_id,lod_tier,success,spl,steps,optimal_steps,path_length_m,optimal_path_m,repeated_action_count,repeated_action_rate,termination_reason
+ep_0c9131bbcc,real_sz_baozi,high,False,0.0,5,5,1.4,6.712,4,0.8,premature_stop
+ep_dd8a68b907,real_sz_baozi,high,False,0.0,4,5,1.05,6.712,3,0.75,premature_stop
+ep_b5cb8bd118,real_sh_mall,high,False,0.0,10,5,3.15,7.964,9,0.9,premature_stop
+ep_8b57b2028b,real_sh_mall,high,False,0.0,3,5,0.7,7.964,2,0.6667,premature_stop
+ep_7ce2bfcf0f,real_bj_hutong,high,False,0.0,10,5,3.5,7.148,10,1.0,max_steps_exceeded
+ep_d2fa416ee7,real_bj_hutong,high,False,0.0,2,5,0.35,7.148,1,0.5,premature_stop
+ep_cc38bba81f,mall_b1_coffee,high,False,0.0,1,5,0.0,3.958,0,0.0,premature_stop
+ep_ae34252ceb,mall_b1_coffee,high,False,0.0,4,5,1.05,3.958,3,0.75,premature_stop
+ep_a2d6322ee5,office_bistro_kitchen,high,False,0.0,2,5,0.35,3.762,1,0.5,premature_stop
+ep_0e023f931e,office_bistro_kitchen,high,False,0.0,3,5,0.7,3.762,2,0.6667,premature_stop
+ep_ce68795236,corner_craft_bakery,high,False,0.0,7,4,2.1,1.912,6,0.8571,premature_stop
+ep_8279eb423f,corner_craft_bakery,high,False,0.0,7,4,2.1,1.912,6,0.8571,premature_stop

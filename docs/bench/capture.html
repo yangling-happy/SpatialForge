@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SpatialForge Agent Bench — Headless Three.js Capture Harness</title>
+  <style>
+    html, body { margin: 0; padding: 0; background: #0d0f13; overflow: hidden; }
+    #capture-stage { width: 640px; height: 400px; position: relative; }
+    #spatial-pins-layer { display: none; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="capture-stage"></div>
+  <div id="spatial-pins-layer"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { RendererCore } from '../src/engine/RendererCore.js';
+
+    const stage = document.getElementById('capture-stage');
+    const rendererCore = new RendererCore(stage, null, null);
+    rendererCore.setOverlaysVisible(false);
+    // Use crisp 1:1 DPR for deterministic pixel resolution in benchmark screenshots
+    rendererCore.renderer.setPixelRatio(1);
+
+    let activeSceneId = null;
+    let activeLod = null;
+    let activeManifest = null;
+    let activeStats = { triangles: 0, payload_bytes: 0 };
+
+    function collectSamplePoints(node) {
+      node.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(node);
+      if (box.isEmpty()) return { box, points: [] };
+
+      const pts = [];
+      const min = box.min;
+      const max = box.max;
+      // 1. Deterministic 3x3x3 bounding volume grid (27 points)
+      for (let ix = 0; ix < 3; ix++) {
+        const x = min.x + (max.x - min.x) * (ix / 2);
+        for (let iy = 0; iy < 3; iy++) {
+          const y = min.y + (max.y - min.y) * (iy / 2);
+          for (let iz = 0; iz < 3; iz++) {
+            const z = min.z + (max.z - min.z) * (iz / 2);
+            pts.push(new THREE.Vector3(x, y, z));
+          }
+        }
+      }
+
+      // 2. Deterministic strided mesh vertices (up to 36 real surface vertices for tight 2D bbox)
+      const vertexCandidates = [];
+      node.traverse((n) => {
+        if (!n.isMesh || !n.geometry?.attributes?.position) return;
+        const posAttr = n.geometry.attributes.position;
+        const count = posAttr.count;
+        const stride = Math.max(1, Math.floor(count / 24));
+        const v = new THREE.Vector3();
+        for (let i = 0; i < count; i += stride) {
+          v.fromBufferAttribute(posAttr, i).applyMatrix4(n.matrixWorld);
+          vertexCandidates.push(v.clone());
+        }
+      });
+      if (vertexCandidates.length > 0) {
+        const vStride = Math.max(1, Math.floor(vertexCandidates.length / 36));
+        for (let i = 0; i < vertexCandidates.length && pts.length < 64; i += vStride) {
+          pts.push(vertexCandidates[i]);
+        }
+      }
+      return { box, points: pts };
+    }
+
+    function computeCameraSpaceCoords(worldPt, camera) {
+      const eye = camera.position;
+      const forward = new THREE.Vector3();
+      camera.getWorldDirection(forward).normalize();
+      const worldUp = new THREE.Vector3(0, 1, 0);
+      const right = new THREE.Vector3().crossVectors(forward, worldUp);
+      if (right.lengthSq() < 1e-6) right.set(1, 0, 0);
+      else right.normalize();
+      const trueUp = new THREE.Vector3().crossVectors(right, forward);
+      const rel = worldPt.clone().sub(eye);
+      return {
+        camera_x_m: Number(rel.dot(right).toFixed(4)),
+        camera_y_m: Number(rel.dot(trueUp).toFixed(4)),
+        depth_m: Number(rel.dot(forward).toFixed(4)),
+      };
+    }
+
+    window.__BENCH_CAPTURE__ = {
+      async loadScene(sceneId, lodTier) {
+        if (activeSceneId === sceneId && activeLod === lodTier && activeManifest) {
+          return { ok: true, cached: true, ...activeStats };
+        }
+        const resp = await fetch(`../scenes/${sceneId}/scene.json`);
+        if (!resp.ok) throw new Error(`Failed to fetch manifest for ${sceneId}: ${resp.status}`);
+        const manifest = await resp.json();
+        const stats = await rendererCore.loadSceneManifest(manifest, lodTier, (url) => `../${url}`);
+        // Disable animated snow/steam particles for crisp deterministic benchmark frames
+        if (rendererCore.ambientEffects?.group) {
+          rendererCore.ambientEffects.group.visible = false;
+        }
+        rendererCore.setOverlaysVisible(false);
+        activeSceneId = sceneId;
+        activeLod = lodTier;
+        activeManifest = manifest;
+        activeStats = {
+          triangles: stats.totalTris || 0,
+          payload_bytes: stats.totalBytes || 0,
+        };
+        return { ok: true, cached: false, ...activeStats };
+      },
+
+      async renderAndMeasure(pose) {
+        if (!activeManifest) throw new Error('Scene not loaded');
+        const w = pose.width || 640;
+        const h = pose.height || 400;
+        stage.style.width = `${w}px`;
+        stage.style.height = `${h}px`;
+
+        rendererCore.sequencer.stop();
+        rendererCore.cameraAnim = null;
+        rendererCore.controls.enableDamping = false;
+        rendererCore.renderer.setPixelRatio(1);
+        rendererCore.renderer.setSize(w, h, false);
+        rendererCore.composer.setSize(w, h);
+
+        const cam = rendererCore.camera;
+        cam.fov = pose.fov_deg || 42;
+        cam.aspect = w / Math.max(1, h);
+        cam.position.set(pose.position.x, pose.position.y, pose.position.z);
+        rendererCore.controls.target.set(pose.look_at.x, pose.look_at.y, pose.look_at.z);
+        cam.lookAt(pose.look_at.x, pose.look_at.y, pose.look_at.z);
+        cam.updateProjectionMatrix();
+        cam.updateMatrixWorld(true);
+        rendererCore.scene.updateMatrixWorld(true);
+
+        // Render two synchronous frames to guarantee shadow maps & post-processing settle
+        rendererCore.composer.render();
+        rendererCore.composer.render();
+
+        // Collect all opaque scene meshes for real raycast occlusion testing
+        const occluderMeshes = [];
+        const lowFloorIds = new Set();
+        for (const obj of activeManifest.objects) {
+          if (obj.category === 'architecture' && (obj.bbox?.height || 0) < 0.45) {
+            lowFloorIds.add(obj.id);
+          }
+        }
+        rendererCore.sceneGroup.traverse((n) => {
+          if (!n.isMesh) return;
+          const isGlass = Boolean(n.material?.transparent && n.material?.opacity < 0.75);
+          if (isGlass) return;
+          if (lowFloorIds.has(n.userData.objectId)) return;
+          occluderMeshes.push(n);
+        });
+
+        const raycaster = new THREE.Raycaster();
+        raycaster.near = 0.08;
+        raycaster.far = 65.0;
+        const rayDir = new THREE.Vector3();
+        const proj = new THREE.Vector3();
+
+        const measuredObjects = [];
+        for (const obj of activeManifest.objects) {
+          const node = rendererCore.objectNodes.get(obj.id);
+          if (!node) continue;
+          const { box, points } = collectSamplePoints(node);
+          const centerWorld = new THREE.Vector3();
+          box.getCenter(centerWorld);
+          const camCoords = computeCameraSpaceCoords(centerWorld, cam);
+
+          let inFrustumCount = 0;
+          const visibleUVs = [];
+          const totalPts = Math.max(1, points.length);
+
+          for (const pt of points) {
+            proj.copy(pt).project(cam);
+            const inF = proj.z >= -1.0 && proj.z <= 1.0 && proj.x >= -1.0 && proj.x <= 1.0 && proj.y >= -1.0 && proj.y <= 1.0;
+            if (!inF) continue;
+            inFrustumCount++;
+
+            const u = (proj.x + 1.0) * 0.5;
+            const v = (1.0 - proj.y) * 0.5;
+
+            rayDir.copy(pt).sub(cam.position);
+            const dist = rayDir.length();
+            if (dist < 0.05) continue;
+            rayDir.divideScalar(dist);
+
+            raycaster.set(cam.position, rayDir);
+            raycaster.far = dist + 0.15;
+            const hits = raycaster.intersectObjects(occluderMeshes, false);
+
+            let isVisible = false;
+            if (hits.length === 0) {
+              isVisible = true;
+            } else {
+              const firstHit = hits[0];
+              if (firstHit.object.userData.objectId === obj.id || firstHit.distance >= dist - 0.16) {
+                isVisible = true;
+              }
+            }
+            if (isVisible) {
+              visibleUVs.push([u, v]);
+            }
+          }
+
+          const inFrustum = (inFrustumCount / totalPts) >= 0.20 && camCoords.depth_m > 0.12;
+          const visibleRatio = inFrustum ? (visibleUVs.length / totalPts) : 0.0;
+
+          let bboxNorm = null;
+          let visibleCenterNorm = null;
+          if (visibleUVs.length > 0) {
+            let x1 = 1, y1 = 1, x2 = 0, y2 = 0, sumX = 0, sumY = 0;
+            for (const [u, v] of visibleUVs) {
+              if (u < x1) x1 = u;
+              if (v < y1) y1 = v;
+              if (u > x2) x2 = u;
+              if (v > y2) y2 = v;
+              sumX += u;
+              sumY += v;
+            }
+            bboxNorm = [
+              Number(Math.max(0, Math.min(1, x1)).toFixed(4)),
+              Number(Math.max(0, Math.min(1, y1)).toFixed(4)),
+              Number(Math.max(0, Math.min(1, x2)).toFixed(4)),
+              Number(Math.max(0, Math.min(1, y2)).toFixed(4)),
+            ];
+            visibleCenterNorm = [
+              Number((sumX / visibleUVs.length).toFixed(4)),
+              Number((sumY / visibleUVs.length).toFixed(4)),
+            ];
+          }
+
+          measuredObjects.push({
+            object_id: obj.id,
+            category: obj.category || 'unknown',
+            in_frustum: inFrustum,
+            visible_ratio: Number(visibleRatio.toFixed(4)),
+            bbox_norm: bboxNorm,
+            visible_center_norm: visibleCenterNorm,
+            ...camCoords,
+          });
+        }
+
+        const dataUrl = rendererCore.renderer.domElement.toDataURL('image/png');
+        return {
+          view_id: pose.view_id,
+          scene_id: pose.scene_id,
+          lod_tier: pose.lod_tier,
+          triangles: activeStats.triangles,
+          payload_bytes: activeStats.payload_bytes,
+          objects: measuredObjects,
+          png_data_url: dataUrl,
+        };
+      },
+    };
+
+    window.__BENCH_CAPTURE_READY__ = true;
+  </script>
+</body>
+</html>

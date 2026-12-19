@@ -1,0 +1,36 @@
+{
+  "dataset_name": "SpatialForge Agent Bench",
+  "version": "1.0.0",
+  "seed": 20261219,
+  "created_at": "2026-12-19T10:49:30.547475+00:00",
+  "capture_backend": "threejs_webgl2_raycast",
+  "scenes": [
+    "real_sz_baozi",
+    "real_sh_mall",
+    "real_bj_hutong",
+    "mall_b1_coffee",
+    "office_bistro_kitchen",
+    "corner_craft_bakery"
+  ],
+  "total_views": 117,
+  "total_samples": 180,
+  "total_episodes": 12,
+  "counts_by_task": {
+    "object_localization": 18,
+    "spatial_relation": 24,
+    "multiview_consistency": 18,
+    "navigation_next_step": 54,
+    "click_grounding": 18,
+    "repeated_action_detection": 12,
+    "lod_robustness": 36,
+    "multistep_navigation": 12
+  },
+  "counts_by_lod": {
+    "high": 156,
+    "mid": 12,
+    "low": 12
+  },
+  "anti_leakage_verified": true,
+  "checksums_file": "checksums.sha256",
+  "sim_to_real_disclaimer": "This dataset is rendered from SpatialForge's 6 reconstructed/synthetic 3D store scenes. Scores measure capability inside this structured 3D benchmark and MUST NOT be directly extrapolated to unconstrained real-world outdoor/indoor generalization."
+}
