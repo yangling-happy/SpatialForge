@@ -13,7 +13,14 @@
 
 </div>
 
-**SpatialForge** は、スマホの店舗動画から軽量なオフライン 3D 店舗マップを構築するエンジンです。任意の店舗動画を取り込む**セルフ 3D 構築 CLI**、地下街の圏外でも開ける**オフライン PWA・QR ポスター配布**、Google Colab Pro+（追加 API 費ゼロ）・Go ゲートウェイ・Kotlin Multiplatform を備えています。
+**SpatialForge** は、スマホの店舗動画から軽量なオフライン 3D 店舗マップを構築するエンジンです。任意の店舗動画を取り込む**セルフ 3D 構築 CLI**、地下街の圏外でも開ける**オフライン PWA・QR ポスター配布**、Google Colab Pro+（追加 API 費ゼロ）・Go ゲートウェイ・Kotlin Multiplatform・**SpatialForge Agent Bench** を備えています。
+
+<div align="center">
+  <a href="https://yangling-happy.github.io/SpatialForge/media/spatialforge-film-45s.mp4">
+    <img src="docs/media/spatialforge-film-45s-poster.png" alt="SpatialForge 45秒プロモーション映像を見る（1080p・音声あり）" width="96%"/>
+  </a>
+  <br/><sub><strong>45秒ローンチ映像（1080p・音声あり）：</strong><a href="https://yangling-happy.github.io/SpatialForge/media/spatialforge-film-45s.mp4">ブラウザで視聴</a> · <a href="docs/media/spatialforge-film-45s.mp4">MP4 ファイル</a> · <a href="https://yangling-happy.github.io/SpatialForge/">オンライン 3D デモ</a> · <a href="https://yangling-happy.github.io/SpatialForge/bench/">Agent Bench</a></sub>
+</div>
 
 ---
 
@@ -86,7 +93,7 @@
 
 <div align="center">
   <img src="docs/media/product-user-flow.gif" alt="SpatialForge 利用フロー" width="92%"/>
-  <br/><sub>リアルタイム3言語切替（日本語 / 中文 / EN）・開閉式サイドバー対応（<a href="docs/media/spatialforge-demo.mp4">H.264 動画</a>）。</sub>
+  <br/><sub>リアルタイム3言語切替（日本語 / 中文 / EN）・開閉式サイドバー対応（<a href="docs/media/spatialforge-film-45s.mp4">45秒プロモーション映像</a> · <a href="docs/media/spatialforge-commercial-20s.mp4">20秒ティザー</a> · <a href="docs/media/spatialforge-demo.mp4">デモ動画</a>）。</sub>
 </div>
 
 <div align="center">

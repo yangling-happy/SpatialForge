@@ -1,4 +1,4 @@
-.PHONY: help lint test build run verify package ingest onboard bench-test bench-demo commercial clean
+.PHONY: help lint test build run verify package ingest onboard bench-test bench-demo commercial film45 clean
 
 SHELL := /bin/bash
 PYTHON := cloud/.venv/bin/python
@@ -67,6 +67,12 @@ commercial: ## Render 20s 1080p60 Apple-style commercial promo video (docs/media
 	$(PYTHON) scripts/commercial/compose_soundtrack.py --out /tmp/sf_commercial_build/soundtrack.wav
 	node scripts/commercial/render_commercial.mjs docs/media/spatialforge-commercial-20s.mp4 /tmp/sf_commercial_build/soundtrack.wav
 	rm -rf /tmp/sf_commercial_build
+
+film45: ## Render 45s 1080p30 Apple/OpenAI launch film & poster (docs/media/spatialforge-film-45s.mp4)
+	$(PYTHON) scripts/commercial/compose_soundtrack_45s.py --out /tmp/sf_film45_build/soundtrack_45s.wav
+	node scripts/commercial/render_film_45s.mjs docs/media/spatialforge-film-45s.mp4 /tmp/sf_film45_build/soundtrack_45s.wav
+	$(PYTHON) scripts/commercial/build_poster_45s.py --video docs/media/spatialforge-film-45s.mp4 --out docs/media/spatialforge-film-45s-poster.png
+	rm -rf /tmp/sf_film45_build
 
 clean: ## Clean local temporary caches and scratch artifacts
 	rm -rf cloud/.pytest_cache cloud/.ruff_cache agent-bench/.pytest_cache agent-bench/.ruff_cache docs/scenes/_cache docs/scenes/_jobs.sqlite3

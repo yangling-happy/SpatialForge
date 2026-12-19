@@ -12,7 +12,14 @@
 
 </div>
 
-**SpatialForge** turns smartphone walkthrough videos into lightweight offline 3D store maps for **last-100m delivery navigation** (underground malls, dense alleys) and **3D open-kitchen inspection**. Includes a **self-serve video/blueprint onboarding CLI**, **offline-first PWA** with scannable store QR posters, Google Colab Pro+ GPU inference ($0 extra API cost), a standalone **Go Edge Gateway**, and a **Kotlin Multiplatform** core.
+**SpatialForge** turns smartphone walkthrough videos into lightweight offline 3D store maps for **last-100m delivery navigation** (underground malls, dense alleys) and **3D open-kitchen inspection**. Includes a **self-serve video/blueprint onboarding CLI**, **offline-first PWA** with scannable store QR posters, Google Colab Pro+ GPU inference ($0 extra API cost), a standalone **Go Edge Gateway**, a **Kotlin Multiplatform** core, and **SpatialForge Agent Bench**.
+
+<div align="center">
+  <a href="https://yangling-happy.github.io/SpatialForge/media/spatialforge-film-45s.mp4">
+    <img src="docs/media/spatialforge-film-45s-poster.png" alt="Watch the 45s SpatialForge Launch Film (1080p, Sound On)" width="96%"/>
+  </a>
+  <br/><sub><strong>45s Launch Film (1080p · Sound On):</strong> <a href="https://yangling-happy.github.io/SpatialForge/media/spatialforge-film-45s.mp4">Watch in Browser</a> · <a href="docs/media/spatialforge-film-45s.mp4">Download MP4</a> · <a href="https://yangling-happy.github.io/SpatialForge/">Live 3D Store Map</a> · <a href="https://yangling-happy.github.io/SpatialForge/bench/">Agent Bench</a></sub>
+</div>
 
 ---
 
@@ -85,7 +92,7 @@ Tested end-to-end across 5 clips (`video_ingest.py` blur filtering + face blur +
 
 <div align="center">
   <img src="docs/media/product-user-flow.gif" alt="SpatialForge Interactive 3D Store Map Flow" width="92%"/>
-  <br/><sub>WebGL2 UI with live EN / 中文 / 日本語 switching, collapsible sidebars, <a href="docs/media/spatialforge-commercial-20s.mp4">20s 1080p60 promo film</a>, and <a href="docs/media/spatialforge-demo.mp4">demo reel</a>.</sub>
+  <br/><sub>WebGL2 UI with live EN / 中文 / 日本語 switching, collapsible sidebars, <a href="docs/media/spatialforge-film-45s.mp4">45s launch film</a>, <a href="docs/media/spatialforge-commercial-20s.mp4">20s 1080p60 teaser</a>, and <a href="docs/media/spatialforge-demo.mp4">demo reel</a>.</sub>
 </div>
 
 <div align="center">

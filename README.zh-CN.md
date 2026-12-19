@@ -13,7 +13,14 @@
 
 </div>
 
-**SpatialForge** 是一套端云协同的 3D 离线门店地图引擎，可将任意手机实拍视频转为轻量 3D 门店地图，用于地下商场与城中村的**骑手最后 100 米寻店**与消费者的**明厨 3D 巡检**。内置**任意新店一键建图 CLI**、支持**地下室断网秒开的离线优先 PWA 与单店二维码海报**，云端推理跑在 Google Colab Pro+（无额外 API 费用），服务端为独立 **Go 边缘网关**，客户端共享 **Kotlin Multiplatform** 内核。
+**SpatialForge** 是一套端云协同的 3D 离线门店地图引擎，可将任意手机实拍视频转为轻量 3D 门店地图，用于地下商场与城中村的**骑手最后 100 米寻店**与消费者的**明厨 3D 巡检**。内置**任意新店一键建图 CLI**、支持**地下室断网秒开的离线优先 PWA 与单店二维码海报**，云端推理跑在 Google Colab Pro+（无额外 API 费用），服务端为独立 **Go 边缘网关**，客户端共享 **Kotlin Multiplatform** 内核，并配套 **SpatialForge Agent Bench** 多模态空间评测场。
+
+<div align="center">
+  <a href="https://yangling-happy.github.io/SpatialForge/media/spatialforge-film-45s.mp4">
+    <img src="docs/media/spatialforge-film-45s-poster.png" alt="观看 SpatialForge 45 秒产品宣传片（1080p 有声）" width="96%"/>
+  </a>
+  <br/><sub><strong>45 秒产品宣传片（1080p · 含原声配乐）：</strong><a href="https://yangling-happy.github.io/SpatialForge/media/spatialforge-film-45s.mp4">浏览器直接观看</a> · <a href="docs/media/spatialforge-film-45s.mp4">仓内 MP4</a> · <a href="https://yangling-happy.github.io/SpatialForge/">在线 3D 门店体验</a> · <a href="https://yangling-happy.github.io/SpatialForge/bench/">Agent Bench 评测工作台</a></sub>
+</div>
 
 ---
 
@@ -86,7 +93,7 @@
 
 <div align="center">
   <img src="docs/media/product-user-flow.gif" alt="SpatialForge 产品使用流程动图" width="92%"/>
-  <br/><sub>支持实时三语切换（中文 / EN / 日本語）、可收起侧边栏，另附 <a href="docs/media/spatialforge-commercial-20s.mp4">20 秒 1080p60 商业宣传片</a> 与 <a href="docs/media/spatialforge-demo.mp4">演示视频</a>。</sub>
+  <br/><sub>支持实时三语切换（中文 / EN / 日本語）、可收起侧边栏，另附 <a href="docs/media/spatialforge-film-45s.mp4">45 秒产品宣传片</a>、<a href="docs/media/spatialforge-commercial-20s.mp4">20 秒 1080p60 快剪</a> 与 <a href="docs/media/spatialforge-demo.mp4">演示视频</a>。</sub>
 </div>
 
 <div align="center">
