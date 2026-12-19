@@ -65,6 +65,22 @@ jobs:
           go test -v -race ./...
           go build ./cmd/spatialforge-gateway
 
+  agent-bench:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Agent Bench & lint dependencies
+        run: pip install -r agent-bench/requirements.txt ruff
+      - name: Lint Agent Bench with Ruff
+        working-directory: agent-bench
+        run: ruff check .
+      - name: Run Agent Bench unit, anti-leakage, budget & dataset integrity tests
+        working-directory: agent-bench
+        run: PYTHONPATH=. pytest -v
+
   web-showcase-check:
     runs-on: ubuntu-latest
     steps:
@@ -72,9 +88,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Validate modular Three.js syntax, Node tests, contracts & binary .glb assets
+      - name: Validate modular Three.js syntax, Node tests, contracts, Agent Bench UI & binary .glb assets
         run: |
-          for f in docs/src/*.js docs/src/app/*.js docs/src/engine/*.js docs/src/ui/*.js docs/src/ui/locales/*.js docs/sw.js; do
+          for f in docs/src/*.js docs/src/app/*.js docs/src/engine/*.js docs/src/ui/*.js docs/src/ui/locales/*.js docs/sw.js docs/bench/src/*.js agent-bench/capture/*.mjs; do
             node --check "$f"
           done
           node --test docs/tests/*.test.mjs

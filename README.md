@@ -105,7 +105,8 @@ Tested end-to-end across 5 clips (`video_ingest.py` blur filtering + face blur +
 
 ```text
 SpatialForge/
-├── Makefile          # lint / test / build / run / verify / ingest / package
+├── Makefile          # lint / test / build / run / verify / ingest / onboard / bench-test / bench-demo
+├── agent-bench/      # SpatialForge Agent Bench (multimodal spatial & GUI agent evaluation suite)
 ├── cloud/            # Video ingest, OCP archetype plugins, AABB solver, QLoRA/DPO & LOD baker
 ├── colab/            # 4 Colab Pro+ notebooks (SFT, VLM/LOD, Worker, 3DGS)
 ├── contracts/        # Cross-stack JSON Schema SSOT (scene manifest, blueprint & validation)
@@ -114,12 +115,12 @@ SpatialForge/
 ├── androidApp/       # Android Compose + Google Filament
 ├── iosApp/           # iOS SwiftUI + RealityKit / ARKit
 ├── desktop/          # Tauri v2 Rust desktop shell
-├── docs/             # Three.js WebGL2 PWA, .glb scenes, ADRs & knowledge docs
+├── docs/             # Three.js WebGL2 PWA, Agent Bench UI (/bench/), .glb scenes, ADRs & knowledge docs
 ├── benchmarks/       # LOD, collision & real-video GPU JSON benchmarks
 └── scripts/          # verify_all.sh, package_deliverables.sh, launch_showcase.sh
 ```
 
-Architecture & API: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · ADRs: [`docs/adr/`](docs/adr/README.md) · Contracts (SSOT): [`contracts/`](contracts/README.md) · Colab guide: [`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) · Knowledge base: [`docs/knowledge/`](docs/knowledge/README.md) · Highlights: [`docs/highlights/`](docs/highlights/README.md) · Copyright: [`COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md).
+Architecture & API: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · **Agent Bench**: [`agent-bench/`](agent-bench/README.md) ([Live Workbench](https://yangling-happy.github.io/SpatialForge/bench/)) · ADRs: [`docs/adr/`](docs/adr/README.md) · Contracts (SSOT): [`contracts/`](contracts/README.md) · Colab guide: [`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) · Knowledge base: [`docs/knowledge/`](docs/knowledge/README.md) · Highlights: [`docs/highlights/`](docs/highlights/README.md) · Copyright: [`COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md).
 
 ---
 

@@ -106,7 +106,8 @@
 
 ```text
 SpatialForge/
-├── Makefile          # lint / test / build / run / verify / ingest / package
+├── Makefile          # lint / test / build / run / verify / ingest / onboard / bench-test / bench-demo
+├── agent-bench/      # SpatialForge Agent Bench（独立多模态空间理解与 GUI Agent 评测模块）
 ├── cloud/            # 视频抽帧脱敏 CLI、插件化门店原型、AABB 碰撞求解、QLoRA/DPO、LOD 烘焙
 ├── colab/            # 4 份 Colab Pro+ Notebook（微调、VLM/LOD、实时节点、3DGS）
 ├── contracts/        # 四端统一 JSON Schema 数据契约（场景清单 / 门店蓝图 / 校验响应）
@@ -115,12 +116,12 @@ SpatialForge/
 ├── androidApp/       # Android Compose + Google Filament
 ├── iosApp/           # iOS SwiftUI + RealityKit / ARKit
 ├── desktop/          # Tauri v2 Rust 桌面端
-├── docs/             # Three.js WebGL2 离线 PWA、.glb 场景、ADR 与前置知识文档
+├── docs/             # Three.js WebGL2 离线 PWA、Agent Bench 工作台（/bench/）、.glb 场景与文档体系
 ├── benchmarks/       # LOD、AABB 碰撞与真实视频实测 JSON
 └── scripts/          # verify_all.sh、package_deliverables.sh、launch_showcase.sh
 ```
 
-架构与接口：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · 架构决策（ADR）：[`docs/adr/`](docs/adr/README.md) · 数据契约（SSOT）：[`contracts/`](contracts/README.md) · Colab 算力说明：[`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) · 前置知识库：[`docs/knowledge/`](docs/knowledge/README.md) · 项目亮点：[`docs/highlights/`](docs/highlights/README.md) · 版权与素材说明：[`COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md)。
+架构与接口：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · **多模态 Agent 评测模块**：[`agent-bench/`](agent-bench/README.zh-CN.md)（[在线评测工作台](https://yangling-happy.github.io/SpatialForge/bench/)）· 架构决策（ADR）：[`docs/adr/`](docs/adr/README.md) · 数据契约（SSOT）：[`contracts/`](contracts/README.md) · Colab 算力说明：[`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) · 前置知识库：[`docs/knowledge/`](docs/knowledge/README.md) · 项目亮点：[`docs/highlights/`](docs/highlights/README.md) · 版权与素材说明：[`COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md)。
 
 ---
 

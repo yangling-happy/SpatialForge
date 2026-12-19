@@ -1,4 +1,4 @@
-.PHONY: help lint test build run verify package ingest onboard clean
+.PHONY: help lint test build run verify package ingest onboard bench-test bench-demo clean
 
 SHELL := /bin/bash
 PYTHON := cloud/.venv/bin/python
@@ -10,14 +10,16 @@ ADDR ?= :8080
 help: ## Show available SpatialForge engineering commands
 	@awk 'BEGIN {FS = ":.*##"; printf "SpatialForge Monorepo Commands:\n\n"} /^[a-zA-Z_-]+:.*?##/ { printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
-lint: ## Run linters across Python, Go, Web JS and iOS Swift
+lint: ## Run linters across Python, Go, Web JS, Agent Bench and iOS Swift
 	cd cloud && .venv/bin/ruff check .
+	cd agent-bench && ../cloud/.venv/bin/ruff check .
 	cd gateway-go && go vet ./...
-	for f in docs/src/*.js docs/src/app/*.js docs/src/engine/*.js docs/src/ui/*.js docs/src/ui/locales/*.js docs/sw.js; do node --check "$$f"; done
+	for f in docs/src/*.js docs/src/app/*.js docs/src/engine/*.js docs/src/ui/*.js docs/src/ui/locales/*.js docs/sw.js docs/bench/src/*.js agent-bench/capture/*.mjs; do node --check "$$f"; done
 	@if command -v swiftc >/dev/null 2>&1; then swiftc -parse iosApp/SpatialForgeApp/*.swift; fi
 
-test: ## Run unit & race-checked test suites (Python, Go, KMP, Web Node)
+test: ## Run unit & race-checked test suites (Python, Agent Bench, Go, KMP, Web Node)
 	cd cloud && PYTHONPATH=. .venv/bin/pytest -v
+	cd agent-bench && PYTHONPATH=. ../cloud/.venv/bin/pytest -v
 	cd gateway-go && go test -v -race ./...
 	./gradlew :shared:jvmTest --no-daemon
 	node --test docs/tests/*.test.mjs
@@ -55,5 +57,11 @@ onboard: ## Onboard any new store video or blueprint into 3-tier LOD 3D store: m
 		--docs-dir "$(abspath $(or $(DOCS),docs))" \
 		--work-dir "$(abspath $(or $(OUT),real_video_test/onboard_tmp))"
 
+bench-test: ## Run SpatialForge Agent Bench linter, dataset integrity check, and unit tests
+	cd agent-bench && ../cloud/.venv/bin/ruff check . && PYTHONPATH=. ../cloud/.venv/bin/pytest -v
+
+bench-demo: ## Reproduce zero-key SpatialForge Agent Bench v1.0.0 offline demo reports
+	bash agent-bench/scripts/reproduce_offline_demo.sh
+
 clean: ## Clean local temporary caches and scratch artifacts
-	rm -rf cloud/.pytest_cache cloud/.ruff_cache docs/scenes/_cache docs/scenes/_jobs.sqlite3
+	rm -rf cloud/.pytest_cache cloud/.ruff_cache agent-bench/.pytest_cache agent-bench/.ruff_cache docs/scenes/_cache docs/scenes/_jobs.sqlite3
