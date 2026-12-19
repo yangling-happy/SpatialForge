@@ -1,14 +1,13 @@
 #!/usr/bin/env node
 /**
- * SpatialForge 45s Apple × OpenAI Launch Film Renderer (1920x1080 @ 30 FPS, 1,350 frames).
+ * SpatialForge 50s Apple × OpenAI Launch Film Renderer (1920x1080 @ 30 FPS, 1,500 frames).
  *
- * Zero static PPT slides, zero QR codes, zero middot bullets:
- *   Phase 1A: Extracts real privacy-masked Bilibili walkthrough footage clips via FFmpeg.
- *   Phase 1B: Captures live continuous WebGL motion from the real Web app (photo fly-to &
- *             1.52m first-person rider walk), dual live mobile 3D viewports (iOS walk +
- *             Android 360-deg open-kitchen orbit), live GitHub repo, and live Agent Bench replay.
- *   Phase 2:  Composites 1,350 lossless 1080p30 frames (real footage -> 30fps Three.js 3D
- *             split-to-fullscreen transitions + live interactive UI motion) into H.264 + AAC.
+ *   - Floating left titanium smartphone PiP playing real privacy-masked Bilibili clips over
+ *     full-bleed 30fps Three.js 3D architecture -> seamless push-in reveal (zero split seam).
+ *   - Live Web motion (photo fly-to & Shanghai B1 route check-in/exploration), zero PPT.
+ *   - Dual titanium phones (iOS + Android) BOTH continuously moving through the entire 8.0s beat
+ *     (3D orbit -> drawer expand -> live real-photo fly-to -> continued gentle orbit), zero QR.
+ *   - Clean GitHub open-source scroll, live 5-step Agent Bench replay, calm minimal Chinese copy.
  */
 
 import http from 'node:http';
@@ -20,14 +19,14 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '../..');
 const DOCS_DIR = path.join(REPO_ROOT, 'docs');
-const STAGE_HTML = path.join(__dirname, 'stage_45s.html');
-const TMP_DIR = '/tmp/sf_film45';
+const STAGE_HTML = path.join(__dirname, 'stage_50s.html');
+const TMP_DIR = '/tmp/sf_film50';
 const PLATES_DIR = path.join(TMP_DIR, 'plates');
 const CLIPS_DIR = path.join(TMP_DIR, 'clips');
 
 const FPS = 30;
-const DURATION_S = 45;
-const TOTAL_FRAMES = FPS * DURATION_S; // 1350 frames exact
+const DURATION_S = 50;
+const TOTAL_FRAMES = FPS * DURATION_S; // 1500 frames exact
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -91,7 +90,7 @@ function startStageServer() {
   return new Promise((resolve, reject) => {
     const server = http.createServer((req, res) => {
       const cleanUrl = (req.url || '/').split('?')[0];
-      if (cleanUrl === '/__commercial/stage_45s.html') {
+      if (cleanUrl === '/__commercial/stage_50s.html') {
         res.writeHead(200, { 'Content-Type': MIME['.html'] });
         fs.createReadStream(STAGE_HTML).pipe(res);
         return;
@@ -178,7 +177,7 @@ class CdpClient {
     }
     return res.result?.value;
   }
-  async captureJpg(quality = 92) {
+  async captureJpg(quality = 93) {
     const { data } = await this.send('Page.captureScreenshot', { format: 'jpeg', quality });
     return Buffer.from(data, 'base64');
   }
@@ -189,48 +188,79 @@ class CdpClient {
   close() { try { this.ws.close(); } catch {} }
 }
 
-async function captureDragSequence(cdp, clipName, totalFrames, dragCfg, hooks = {}) {
+/**
+ * Captures a continuous live WebGL sequence supporting MULTIPLE drag segments & UI clicks
+ * so both desktop and mobile viewports stay visibly alive through the very last frame!
+ */
+async function captureChoreographedClip(cdp, clipName, totalFrames, dragSegments = [], hooks = {}) {
   const outDir = path.join(CLIPS_DIR, clipName);
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
-  const { startX, startY, dxTotal, dyTotal, startFrame = 0, endFrame = totalFrames - 1 } = dragCfg;
-  let dragging = false;
+
+  let activeSeg = null;
+  let lastX = 0;
+  let lastY = 0;
+
+  async function releaseDrag() {
+    if (activeSeg) {
+      await cdp.send('Input.dispatchMouseEvent', {
+        type: 'mouseReleased',
+        x: lastX,
+        y: lastY,
+        button: 'left',
+        clickCount: 1,
+      });
+      activeSeg = null;
+    }
+  }
+
   for (let i = 0; i < totalFrames; i++) {
     if (hooks[i]) {
-      if (dragging) {
-        await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: startX, y: startY, button: 'left', clickCount: 1 });
-        dragging = false;
-      }
+      await releaseDrag();
       await hooks[i]();
     }
-    if (i >= startFrame && i <= endFrame) {
-      const frac = (i - startFrame) / Math.max(1, endFrame - startFrame);
-      const curX = Math.round(startX + dxTotal * frac);
-      const curY = Math.round(startY + dyTotal * frac);
-      if (!dragging) {
-        await cdp.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: curX, y: curY, button: 'left', clickCount: 1 });
-        dragging = true;
-      } else {
-        await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: curX, y: curY, button: 'left', buttons: 1 });
+
+    const seg = dragSegments.find((s) => i >= s.startFrame && i <= s.endFrame) || null;
+    if (seg !== activeSeg) {
+      await releaseDrag();
+      if (seg) {
+        lastX = seg.startX;
+        lastY = seg.startY;
+        await cdp.send('Input.dispatchMouseEvent', {
+          type: 'mousePressed',
+          x: lastX,
+          y: lastY,
+          button: 'left',
+          clickCount: 1,
+        });
+        activeSeg = seg;
       }
-    } else if (dragging) {
-      await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: startX, y: startY, button: 'left', clickCount: 1 });
-      dragging = false;
     }
-    await sleep(32);
+    if (activeSeg) {
+      const frac = (i - activeSeg.startFrame) / Math.max(1, activeSeg.endFrame - activeSeg.startFrame);
+      lastX = Math.round(activeSeg.startX + activeSeg.dxTotal * frac);
+      lastY = Math.round(activeSeg.startY + activeSeg.dyTotal * frac);
+      await cdp.send('Input.dispatchMouseEvent', {
+        type: 'mouseMoved',
+        x: lastX,
+        y: lastY,
+        button: 'left',
+        buttons: 1,
+      });
+    }
+
+    await sleep(34);
     const buf = await cdp.captureJpg(93);
     fs.writeFileSync(path.join(outDir, `${pad3(i)}.jpg`), buf);
   }
-  if (dragging) {
-    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: startX, y: startY, button: 'left', clickCount: 1 });
-  }
-  console.log(`  captured live drag-motion ${clipName}: ${totalFrames} frames`);
+  await releaseDrag();
+  console.log(`  captured live motion ${clipName}: ${totalFrames} frames`);
   return totalFrames;
 }
 
 async function main() {
-  const outMp4 = path.resolve(process.argv[2] || path.join(DOCS_DIR, 'media/spatialforge-film-45s.mp4'));
-  const audioWav = path.resolve(process.argv[3] || path.join(TMP_DIR, 'soundtrack_45s.wav'));
+  const outMp4 = path.resolve(process.argv[2] || path.join(DOCS_DIR, 'media/spatialforge-film-50s.mp4'));
+  const audioWav = path.resolve(process.argv[3] || path.join(TMP_DIR, 'soundtrack_50s.wav'));
   if (!fs.existsSync(audioWav)) {
     throw new Error(`Soundtrack WAV missing at ${audioWav}`);
   }
@@ -238,39 +268,35 @@ async function main() {
   fs.mkdirSync(PLATES_DIR, { recursive: true });
   fs.mkdirSync(CLIPS_DIR, { recursive: true });
 
-  // === PHASE 1A: Extract Real Privacy-Masked Bilibili Moving Video Clips (Subtitle-Cropped Clean!) ===
+  // === PHASE 1A: Extract Subtitle-Cropped Real Privacy-Masked Bilibili Moving Video Clips ===
   console.log('[1/4] Extracting real privacy-masked Bilibili walkthrough footage...');
   const clipCounts = {};
-  // Cold open: walking down narrow snowy Beijing hutong alley (zero subtitles in upper 74%!)
   clipCounts.real_open = extractRealClip(
     'real_open',
     'docs/media/real_cases/case3-bj-hutong-coffee.mp4',
     4.6,
-    2.5,
+    2.6,
     'fps=30,crop=iw:ih*0.74:0:ih*0.08,scale=1280:720:flags=lanczos',
   );
-  // Beijing Hutong snowy archway walkthrough (crop out bottom subtitle bar + top corner logo)
   clipCounts.real_bj = extractRealClip(
     'real_bj',
     'docs/media/real_cases/case3-bj-hutong-coffee.mp4',
     1.3,
-    2.6,
+    3.0,
     'fps=30,crop=iw:ih*0.72:0:ih*0.08,scale=960:-2:flags=lanczos',
   );
-  // Shanghai People's Square Exit 7 walkthrough (crop out large bottom subtitle strip)
   clipCounts.real_sh = extractRealClip(
     'real_sh',
     'docs/media/real_cases/case2-sh-underground-mall.mp4',
-    4.3,
-    2.6,
+    4.2,
+    3.0,
     'fps=30,crop=iw:ih*0.66:0:ih*0.08,scale=960:-2:flags=lanczos',
   );
-  // Shenzhen Urban-Village narrow alley walkthrough (crop strictly above vertical subtitle at ~78% height)
   clipCounts.real_sz = extractRealClip(
     'real_sz',
     'docs/media/real_cases/case1-sz-baozi.mp4',
     0.2,
-    2.6,
+    3.0,
     'fps=30,crop=iw:ih*0.64:0:ih*0.09,scale=540:-2:flags=lanczos',
   );
 
@@ -278,7 +304,7 @@ async function main() {
   const stageBase = `http://127.0.0.1:${stagePort}`;
 
   const gwBin = path.join(REPO_ROOT, 'dist/spatialforge-gateway');
-  const gwPort = 18946;
+  const gwPort = 18948;
   let gwProc = null;
   let appBase = stageBase;
   if (fs.existsSync(gwBin)) {
@@ -290,8 +316,8 @@ async function main() {
     console.log(`Started live Go Edge Gateway on ${appBase}`);
   }
 
-  const debugPort = 19568;
-  const profileDir = `/tmp/sf_film45_chrome_${process.pid}_${Date.now()}`;
+  const debugPort = 19572;
+  const profileDir = `/tmp/sf_film50_chrome_${process.pid}_${Date.now()}`;
   fs.mkdirSync(profileDir, { recursive: true });
 
   const chrome = spawn(
@@ -322,8 +348,8 @@ async function main() {
     await cdp.send('Page.enable');
     await cdp.send('Runtime.enable');
 
-    // === PHASE 1B: Capture Live Continuous Motion (Web, Mobile, GitHub, Agent Bench) ===
-    console.log('[2/4] Capturing live continuous WebGL motion from Web, Mobile, GitHub & Agent Bench...');
+    // === PHASE 1B: Capture Live Continuous Motion (GitHub, Web, Dual-Motion Mobile, Agent Bench) ===
+    console.log('[2/4] Capturing live continuous WebGL motion from GitHub, Web, Dual Mobile & Agent Bench...');
 
     // 1. Live GitHub Repo Plate (light theme, crisp header flush under chrome)
     await cdp.send('Emulation.setDeviceMetricsOverride', {
@@ -350,7 +376,7 @@ async function main() {
       features: [{ name: 'prefers-color-scheme', value: 'dark' }],
     });
 
-    // 2. Live Web Motion Clip A: Real Photo Click -> Smooth Live 3D Camera Fly-To (56 live frames!)
+    // 2. Live Web Motion Clip A: Real Photo Click -> Smooth Live 3D Fly-To (62 live frames)
     await cdp.send('Emulation.setDeviceMetricsOverride', {
       width: 1480,
       height: 784,
@@ -359,19 +385,22 @@ async function main() {
     });
     await cdp.send('Page.navigate', { url: `${appBase}/?scene=real_sz_baozi&mode=rider&lod=high&lang=zh-CN` });
     await sleep(3400);
-    clipCounts.web_flyto = await captureDragSequence(
+    clipCounts.web_flyto = await captureChoreographedClip(
       cdp,
       'web_flyto',
-      56,
-      { startX: 740, startY: 390, dxTotal: 70, dyTotal: -10, startFrame: 0, endFrame: 9 },
+      62,
+      [
+        { startX: 740, startY: 390, dxTotal: 75, dyTotal: -8, startFrame: 0, endFrame: 10 },
+        { startX: 740, startY: 390, dxTotal: -55, dyTotal: 4, startFrame: 46, endFrame: 61 },
+      ],
       {
-        10: async () => {
+        12: async () => {
           await cdp.evalAsync(`(() => {
             const cards = document.querySelectorAll('#source-refs-grid .source-ref-btn');
             if (cards[1]) cards[1].click();
           })()`);
         },
-        38: async () => {
+        34: async () => {
           await cdp.evalAsync(`(() => {
             const cards = document.querySelectorAll('#source-refs-grid .source-ref-btn');
             if (cards[2]) cards[2].click();
@@ -380,14 +409,17 @@ async function main() {
       },
     );
 
-    // 3. Live Web Motion Clip B: Shanghai B1 Smooth 3D Route Exploration + Waypoint Check-In (60 live frames!)
+    // 3. Live Web Motion Clip B: Shanghai B1 Smooth 3D Route Exploration + Check-In (64 live frames)
     await cdp.send('Page.navigate', { url: `${appBase}/?scene=real_sh_mall&mode=rider&lod=low&lang=zh-CN` });
     await sleep(3200);
-    clipCounts.web_walk = await captureDragSequence(
+    clipCounts.web_walk = await captureChoreographedClip(
       cdp,
       'web_walk',
-      60,
-      { startX: 740, startY: 390, dxTotal: -220, dyTotal: 25, startFrame: 0, endFrame: 26 },
+      64,
+      [
+        { startX: 740, startY: 390, dxTotal: -170, dyTotal: 16, startFrame: 0, endFrame: 26 },
+        { startX: 740, startY: 390, dxTotal: 90, dyTotal: -8, startFrame: 46, endFrame: 63 },
+      ],
       {
         14: async () => {
           await cdp.evalAsync(`(() => {
@@ -403,18 +435,16 @@ async function main() {
             if (cards[1]) cards[1].click();
           })()`);
         },
-        45: async () => {
+        42: async () => {
           await cdp.evalAsync(`(() => {
             const checks = document.querySelectorAll('.wp-check-btn');
             if (checks[2]) checks[2].click();
-            const cards = document.querySelectorAll('#source-refs-grid .source-ref-btn');
-            if (cards[2]) cards[2].click();
           })()`);
         },
       },
     );
 
-    // 4. Live Agent Bench Multi-Step 3D Replay (5 consecutive real steps advancing live!)
+    // 4. Live Agent Bench Multi-Step 3D Replay (5 consecutive real steps)
     await cdp.send('Page.navigate', { url: `${appBase}/bench/` });
     await sleep(2400);
     await cdp.evalAsync(`document.getElementById('tab-replay')?.click()`);
@@ -440,7 +470,7 @@ async function main() {
     clipCounts.bench_replay = benchSteps;
     console.log(`  captured live Agent Bench replay: ${benchSteps} steps`);
 
-    // 5. Live Mobile Motion Left (iOS 390x844): Smooth Gesture 3D Orbit on Shanghai B1 + Drawer Reveal (ZERO QR, ZERO wall clip!)
+    // 5. Live Mobile Left (iOS 390x844, 88 frames): Continuous Orbit -> Drawer Open -> Ref Fly-To -> Continued Orbit!
     await cdp.send('Emulation.setDeviceMetricsOverride', {
       width: 390,
       height: 844,
@@ -449,43 +479,66 @@ async function main() {
     });
     await cdp.send('Page.navigate', { url: `${appBase}/?scene=real_sh_mall&mode=rider&lod=low&lang=zh-CN` });
     await sleep(3200);
-    clipCounts.mob_ios = await captureDragSequence(
+    clipCounts.mob_ios = await captureChoreographedClip(
       cdp,
       'mob_ios',
-      68,
-      { startX: 230, startY: 420, dxTotal: -72, dyTotal: 10, startFrame: 0, endFrame: 36 },
+      88,
+      [
+        { startX: 235, startY: 420, dxTotal: -72, dyTotal: 10, startFrame: 0, endFrame: 38 },
+        { startX: 165, startY: 280, dxTotal: 78, dyTotal: -6, startFrame: 62, endFrame: 87 },
+      ],
       {
-        38: async () => {
+        40: async () => {
           await cdp.evalAsync(`document.getElementById('btn-mobile-sheet-toggle')?.click()`);
+        },
+        50: async () => {
+          await cdp.evalAsync(`(() => {
+            const refs = document.querySelectorAll('#mobile-refs-row button');
+            if (refs[1]) refs[1].click();
+          })()`);
         },
       },
     );
 
-    // 6. Live Mobile Motion Right (Android 390x844): Smooth Gesture 3D Orbit on Shenzhen Open Kitchen (ZERO QR!)
+    // 6. Live Mobile Right (Android 390x844, 88 frames): Continuous Orbit -> Drawer Open -> Open-Kitchen Fly-To -> Continued Orbit!
     await cdp.send('Page.navigate', { url: `${appBase}/?scene=real_sz_baozi&mode=consumer&lod=high&lang=zh-CN` });
     await sleep(3200);
-    clipCounts.mob_and = await captureDragSequence(
+    clipCounts.mob_and = await captureChoreographedClip(
       cdp,
       'mob_and',
-      68,
-      { startX: 150, startY: 420, dxTotal: 110, dyTotal: -8, startFrame: 0, endFrame: 66 },
+      88,
+      [
+        { startX: 145, startY: 420, dxTotal: 120, dyTotal: -8, startFrame: 0, endFrame: 42 },
+        { startX: 225, startY: 270, dxTotal: -88, dyTotal: 6, startFrame: 64, endFrame: 87 },
+      ],
+      {
+        44: async () => {
+          await cdp.evalAsync(`document.getElementById('btn-mobile-sheet-toggle')?.click()`);
+        },
+        54: async () => {
+          await cdp.evalAsync(`(() => {
+            const refs = document.querySelectorAll('#mobile-refs-row button');
+            if (refs[1]) refs[1].click();
+          })()`);
+        },
+      },
     );
 
-    // === PHASE 2: Composite All 1,350 Frames (1920x1080 @ 30 FPS) into H.264 + AAC ===
-    console.log('[3/4] Rendering 1,350 1080p30 frames & piping to FFmpeg H.264 High Profile...');
+    // === PHASE 2: Render All 1,500 Frames (1920x1080 @ 30 FPS = 50.00s) into H.264 + AAC ===
+    console.log('[3/4] Rendering 1,500 1080p30 frames (50.00s) & piping to FFmpeg H.264 High Profile...');
     await cdp.send('Emulation.setDeviceMetricsOverride', {
       width: 1920,
       height: 1080,
       deviceScaleFactor: 1,
       mobile: false,
     });
-    await cdp.send('Page.navigate', { url: `${stageBase}/__commercial/stage_45s.html` });
+    await cdp.send('Page.navigate', { url: `${stageBase}/__commercial/stage_50s.html` });
     const deadline = Date.now() + 25000;
     while (Date.now() < deadline) {
-      if (await cdp.evalAsync('Boolean(window.__FILM45_READY__)')) break;
+      if (await cdp.evalAsync('Boolean(window.__FILM50_READY__)')) break;
       await sleep(150);
     }
-    await cdp.evalAsync(`window.__FILM45__.init(${JSON.stringify({ frameBase: stageBase, clipCounts })})`);
+    await cdp.evalAsync(`window.__FILM50__.init(${JSON.stringify({ frameBase: stageBase, clipCounts })})`);
 
     fs.mkdirSync(path.dirname(outMp4), { recursive: true });
     ffmpeg = spawn(
@@ -520,19 +573,19 @@ async function main() {
 
     const tStart = Date.now();
     for (let f = 0; f < TOTAL_FRAMES; f++) {
-      await cdp.evalAsync(`window.__FILM45__.renderFrame(${f}, ${FPS})`);
+      await cdp.evalAsync(`window.__FILM50__.renderFrame(${f}, ${FPS})`);
       const pngBuf = await cdp.capturePng();
       if (!ffmpeg.stdin.write(pngBuf)) {
         await new Promise((r) => ffmpeg.stdin.once('drain', r));
       }
       if ((f + 1) % 150 === 0 || f === TOTAL_FRAMES - 1) {
         const elapsed = ((Date.now() - tStart) / 1000).toFixed(1);
-        console.log(`  rendered ${f + 1}/${TOTAL_FRAMES} frames (${((f + 1) / FPS).toFixed(1)}s / 45.0s) in ${elapsed}s`);
+        console.log(`  rendered ${f + 1}/${TOTAL_FRAMES} frames (${((f + 1) / FPS).toFixed(1)}s / 50.0s) in ${elapsed}s`);
       }
     }
 
-    console.log('[4/4] Finalizing H.264 + AAC 45s master mux & clean poster plate...');
-    await cdp.evalAsync('window.__FILM45__.renderCleanPosterHero()');
+    console.log('[4/4] Finalizing H.264 + AAC 50s master mux & clean poster plate...');
+    await cdp.evalAsync('window.__FILM50__.renderCleanPosterHero()');
     fs.writeFileSync(path.join(path.dirname(audioWav), 'poster_clean_hero.png'), await cdp.capturePng());
     ffmpeg.stdin.end();
     const exitCode = await new Promise((resolve) => ffmpeg.on('close', resolve));
@@ -540,7 +593,7 @@ async function main() {
       throw new Error(`FFmpeg failed (code ${exitCode}):\n${ffErr.slice(-1500)}`);
     }
     const stat = fs.statSync(outMp4);
-    console.log(`SUCCESS: Rendered 45.00s 1080p30 launch film -> ${outMp4} (${(stat.size / 1024 / 1024).toFixed(2)} MB)`);
+    console.log(`SUCCESS: Rendered 50.00s 1080p30 launch film -> ${outMp4} (${(stat.size / 1024 / 1024).toFixed(2)} MB)`);
   } finally {
     if (cdp) cdp.close();
     chrome.kill('SIGTERM');

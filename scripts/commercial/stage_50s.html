@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <title>SpatialForge 45s Apple × OpenAI Launch Film Stage (1920x1080)</title>
+  <title>SpatialForge 50s Apple × OpenAI Launch Film Stage (1920x1080)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -26,11 +26,11 @@
     }
     .layer.visible { opacity: 1; }
 
-    /* Live 30fps Three.js full-bleed stage */
+    /* Live 30fps Three.js full-bleed canvas */
     #webgl-layer { background: #090b0f; }
     #spatial-pins-layer { display: none; }
 
-    /* Beat 1A: Atmospheric Real Street Footage Opener */
+    /* Beat 1A: Atmospheric Real Alley Footage Opener */
     #cold-open-layer {
       background: #06070a;
       overflow: hidden;
@@ -41,13 +41,13 @@
       width: calc(100% + 80px);
       height: calc(100% + 80px);
       object-fit: cover;
-      filter: brightness(0.42) saturate(0.82) contrast(1.06);
+      filter: brightness(0.42) saturate(0.84) contrast(1.06);
       will-change: transform;
     }
     #cold-open-scrim {
       position: absolute;
       inset: 0;
-      background: radial-gradient(ellipse at center, rgba(6, 8, 12, 0.25) 0%, rgba(6, 8, 12, 0.72) 100%);
+      background: radial-gradient(ellipse at center, rgba(6, 8, 12, 0.24) 0%, rgba(6, 8, 12, 0.72) 100%);
     }
     #cold-open-copy {
       position: absolute;
@@ -99,69 +99,102 @@
       letter-spacing: 0.005em;
     }
 
-    /* Beat 2: Seamless Real Footage -> Live 3D Reveal Split Pane */
-    #real-split-wrap {
+    /* Beat 2: Floating Titanium Smartphone Picture-in-Picture (PiP) over Full-Bleed 3D! */
+    #pip-anchor {
       position: absolute;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: 880px;
-      overflow: hidden;
-      z-index: 12;
+      left: 76px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 16;
       opacity: 0;
-      box-shadow: 24px 0 80px rgba(0, 0, 0, 0.55);
-      border-right: 1px solid rgba(255, 255, 255, 0.22);
-      background: #0a0b0e;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 14px;
+      will-change: transform, opacity;
     }
-    #real-split-wrap.light-mode {
-      box-shadow: 24px 0 70px rgba(15, 23, 42, 0.22);
-      border-right: 1px solid rgba(15, 23, 42, 0.14);
-      background: #eceef2;
+    .pip-device {
+      padding: 10px;
+      background: linear-gradient(145deg, #32353d 0%, #15171c 55%, #2b2e36 100%);
+      box-shadow: 0 34px 86px rgba(0, 0, 0, 0.62), 0 8px 24px rgba(0, 0, 0, 0.36), inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
+      position: relative;
+      transition: none;
     }
-    #real-split-img {
+    .pip-device.light-shadow {
+      box-shadow: 0 30px 76px rgba(15, 23, 42, 0.26), 0 6px 20px rgba(15, 23, 42, 0.14), inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
+    }
+    /* Landscape smartphone PiP (for horizontal street clips: Beijing & Shanghai) */
+    .pip-device.landscape {
+      width: 556px;
+      height: 318px;
+      border-radius: 40px;
+    }
+    .pip-device.landscape .pip-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 31px;
+      overflow: hidden;
+      background: #000000;
+      position: relative;
+    }
+    .pip-device.landscape .pip-island {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 76px;
+      border-radius: 999px;
+      background: #000000;
+      z-index: 4;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    /* Portrait smartphone PiP (for vertical street clip: Shenzhen) */
+    .pip-device.portrait {
+      width: 312px;
+      height: 616px;
+      border-radius: 48px;
+    }
+    .pip-device.portrait .pip-screen {
+      width: 100%;
+      height: 100%;
+      border-radius: 38px;
+      overflow: hidden;
+      background: #000000;
+      position: relative;
+    }
+    .pip-device.portrait .pip-island {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 78px;
+      height: 20px;
+      border-radius: 999px;
+      background: #000000;
+      z-index: 4;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+    .pip-screen img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center;
       display: block;
     }
-    #real-split-img.portrait-card {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center 42%;
-    }
-    .split-tag {
-      position: absolute;
-      top: 44px;
-      left: 48px;
-      padding: 9px 18px;
+    .pip-label {
+      padding: 8px 16px;
       border-radius: 999px;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 500;
-      letter-spacing: 0.02em;
-      background: rgba(12, 14, 18, 0.68);
-      color: #f5f5f7;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      backdrop-filter: blur(12px);
-    }
-    #live3d-tag {
-      position: absolute;
-      top: 44px;
-      right: 52px;
-      padding: 9px 18px;
-      border-radius: 999px;
-      font-size: 16px;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      background: rgba(12, 14, 18, 0.62);
+      letter-spacing: 0.01em;
+      background: rgba(14, 16, 22, 0.72);
       color: #f5f5f7;
       border: 1px solid rgba(255, 255, 255, 0.16);
-      z-index: 10;
-      opacity: 0;
+      backdrop-filter: blur(12px);
     }
-    #live3d-tag.dark-ink {
-      background: rgba(255, 255, 255, 0.80);
+    .pip-label.dark-ink {
+      background: rgba(255, 255, 255, 0.86);
       color: #1d1d1f;
       border-color: rgba(15, 23, 42, 0.12);
     }
@@ -170,8 +203,8 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.10) 0%, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.56) 100%);
-      z-index: 14;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.08) 0%, rgba(0, 0, 0, 0) 38%, rgba(0, 0, 0, 0.54) 100%);
+      z-index: 12;
       opacity: 0;
     }
     #beauty-vignette.light-vig {
@@ -180,7 +213,7 @@
 
     #beauty-caption {
       position: absolute;
-      left: 72px;
+      left: 76px;
       bottom: 58px;
       display: flex;
       flex-direction: column;
@@ -202,7 +235,6 @@
     #beauty-caption.dark-ink .cap-main { color: #1d1d1f; }
     #beauty-caption.dark-ink .cap-sub { color: rgba(29, 29, 31, 0.68); }
 
-    /* Respectful, unobtrusive copyright footnote for real Bilibili clips */
     #credit-note {
       position: absolute;
       right: 54px;
@@ -284,7 +316,7 @@
       display: block;
     }
 
-    /* Beat 4: Dual Titanium Phones in Live Motion (Apple Light Gallery, Zero QR!) */
+    /* Beat 4: Dual Titanium Phones Both Actively Moving (Apple Light Gallery, Zero QR!) */
     #mobile-layer {
       background: #f5f5f7;
       color: #1d1d1f;
@@ -503,7 +535,7 @@
   <div id="webgl-layer" class="layer"></div>
   <div id="spatial-pins-layer"></div>
 
-  <!-- Beat 1A: Atmospheric Real Video Cold Open -->
+  <!-- Beat 1A: Atmospheric Real Street Footage Cold Open -->
   <div id="cold-open-layer" class="layer">
     <img id="cold-open-bg" alt="" />
     <div id="cold-open-scrim"></div>
@@ -519,12 +551,17 @@
     <div id="lc-sub">把一段手机实拍，变成可自由漫游的三维门店空间</div>
   </div>
 
-  <!-- Beat 2 Overlays: Moving Real Video Split Pane + Clean Captions -->
-  <div id="real-split-wrap">
-    <img id="real-split-img" alt="" />
-    <div class="split-tag">手机实拍素材</div>
+  <!-- Beat 2 Overlay: Floating Titanium Smartphone Picture-in-Picture over Full-Bleed 3D -->
+  <div id="pip-anchor">
+    <div class="pip-label" id="pip-label">手机实拍素材</div>
+    <div class="pip-device landscape" id="pip-device">
+      <div class="pip-screen">
+        <div class="pip-island"></div>
+        <img id="pip-img" alt="" />
+      </div>
+    </div>
   </div>
-  <div id="live3d-tag">三维实景重建</div>
+
   <div id="beauty-vignette"></div>
   <div id="beauty-caption">
     <div class="cap-main" id="cap-main"></div>
@@ -551,7 +588,7 @@
     </div>
   </div>
 
-  <!-- Beat 4: Dual Titanium Phones in Live Motion (Zero QR) -->
+  <!-- Beat 4: Dual Titanium Phones BOTH Actively Moving (Zero QR) -->
   <div id="mobile-layer" class="layer">
     <div class="stage-head-light">装进手机里，边走边看</div>
     <div class="stage-sub-light">离线可用，跨端原生渲染，不再对着平面箭头绕圈</div>
@@ -677,8 +714,7 @@
       for (const id of ['webgl-layer', 'cold-open-layer', 'light-card-layer', 'web-layer', 'mobile-layer', 'github-layer', 'end-layer']) {
         document.getElementById(id).classList.remove('visible');
       }
-      document.getElementById('real-split-wrap').style.opacity = '0';
-      document.getElementById('live3d-tag').style.opacity = '0';
+      document.getElementById('pip-anchor').style.opacity = '0';
       document.getElementById('beauty-vignette').style.opacity = '0';
       document.getElementById('beauty-caption').style.opacity = '0';
       document.getElementById('credit-note').style.opacity = '0';
@@ -702,28 +738,35 @@
       activeSceneKey = key;
     }
 
-    async function renderRealTo3D(cfg, localT, totalDur) {
+    /**
+     * Seamless Full-Bleed 3D with Floating Left Smartphone PiP -> Push-In Reveal!
+     * - Full 1920x1080 Three.js world breathes continuously across the entire frame (ZERO split seam!)
+     * - Left floating titanium smartphone PiP plays real privacy-masked walking video (0.00 -> 0.54)
+     * - At 0.48 -> 0.66, the PiP gently glides left & dissolves while the 3D camera pushes smoothly into
+     *   center-stage full architecture!
+     */
+    async function renderPipTo3D(cfg, localT, totalDur) {
       const p = clamp01(localT / totalDur);
       await ensureScene(cfg.sceneId, cfg.isLight);
       document.getElementById('webgl-layer').classList.add('visible');
 
-      // Split phase: 0.00 - 0.44 holds left real footage (~860px wide),
-      // 0.44 - 0.64 glides split smoothly off-screen so full-bleed 3D takes over!
-      const wipeP = p < 0.44 ? 0 : easeInOutQuint((p - 0.44) / 0.20);
-      const splitW = Math.round(lerp(860, 0, wipeP));
+      const pipIn = easeOutCubic(p / 0.14);
+      const pipExit = p < 0.48 ? 0 : easeInOutQuint((p - 0.48) / 0.18);
+      const pipOpacity = clamp01(pipIn * (1 - pipExit));
 
-      // Subtle horizontal camera framing shift when split is open so 3D building centers in right half,
-      // then glides cleanly to dead center as 3D expands full-screen!
-      const eCam = easeInOutQuint(p);
+      // Camera frames the 3D building comfortably right-of-center while PiP floats on left,
+      // then smoothly centers AND pushes forward toward the building as PiP dissolves away!
+      const pushP = easeInOutQuint(p);
+      const centerShift = lerp(cfg.pipShiftX || -2.0, 0, pipExit);
       const cam = rendererCore.camera;
       cam.fov = cfg.fov;
       cam.aspect = 1920 / 1080;
-      const px = lerp(cfg.posA[0], cfg.posB[0], eCam);
-      const py = lerp(cfg.posA[1], cfg.posB[1], eCam);
-      const pz = lerp(cfg.posA[2], cfg.posB[2], eCam);
-      const tx = lerp(cfg.tgtA[0], cfg.tgtB[0], eCam) + lerp(cfg.splitShiftX || -1.4, 0, wipeP);
-      const ty = lerp(cfg.tgtA[1], cfg.tgtB[1], eCam);
-      const tz = lerp(cfg.tgtA[2], cfg.tgtB[2], eCam);
+      const px = lerp(cfg.posA[0], cfg.posB[0], pushP);
+      const py = lerp(cfg.posA[1], cfg.posB[1], pushP);
+      const pz = lerp(cfg.posA[2], cfg.posB[2], pushP);
+      const tx = lerp(cfg.tgtA[0], cfg.tgtB[0], pushP) + centerShift;
+      const ty = lerp(cfg.tgtA[1], cfg.tgtB[1], pushP);
+      const tz = lerp(cfg.tgtA[2], cfg.tgtB[2], pushP);
       cam.position.set(px, py, pz);
       rendererCore.controls.target.set(tx, ty, tz);
       cam.lookAt(tx, ty, tz);
@@ -734,42 +777,45 @@
       }
       rendererCore.composer.render();
 
-      const splitWrap = document.getElementById('real-split-wrap');
-      const splitImg = document.getElementById('real-split-img');
-      const liveTag = document.getElementById('live3d-tag');
-      if (splitW > 4) {
-        splitWrap.classList.toggle('light-mode', cfg.isLight);
-        splitImg.classList.toggle('portrait-card', Boolean(cfg.portrait));
-        splitWrap.style.width = `${splitW}px`;
-        splitWrap.style.opacity = String(clamp01(1 - (wipeP - 0.72) / 0.28));
-        await loadImg(splitImg, clipFrameUrl(cfg.realClip, clamp01(p / 0.64)));
+      const pipAnchor = document.getElementById('pip-anchor');
+      const pipDevice = document.getElementById('pip-device');
+      const pipLabel = document.getElementById('pip-label');
+      const pipImg = document.getElementById('pip-img');
 
-        liveTag.classList.toggle('dark-ink', cfg.isLight);
-        liveTag.style.opacity = String(clamp01(1 - wipeP * 1.4));
+      if (pipOpacity > 0.005) {
+        pipDevice.classList.toggle('portrait', Boolean(cfg.portrait));
+        pipDevice.classList.toggle('landscape', !cfg.portrait);
+        pipDevice.classList.toggle('light-shadow', Boolean(cfg.isLight));
+        pipLabel.classList.toggle('dark-ink', Boolean(cfg.isLight));
+
+        const txPx = lerp(-32, 0, pipIn) + lerp(0, -64, pipExit);
+        const sc = lerp(0.95, 1.0, pipIn) * lerp(1.0, 0.92, pipExit);
+        pipAnchor.style.opacity = String(pipOpacity);
+        pipAnchor.style.transform = `translateY(-50%) translateX(${txPx.toFixed(1)}px) scale(${sc.toFixed(4)})`;
+        await loadImg(pipImg, clipFrameUrl(cfg.realClip, clamp01(p / 0.66)));
       }
 
       const vig = document.getElementById('beauty-vignette');
       vig.classList.toggle('light-vig', cfg.isLight);
       vig.style.opacity = '1';
 
-      // Caption slides up cleanly right after the split wipe finishes expanding full-bleed 3D
+      // Clean calm lower-left caption appears gently once PiP glides away
       const cap = document.getElementById('beauty-caption');
       cap.classList.toggle('dark-ink', cfg.isLight);
       document.getElementById('cap-main').textContent = cfg.title;
       document.getElementById('cap-sub').textContent = cfg.sub;
-      const capIn = easeOutCubic((p - 0.64) / 0.14);
+      const capIn = easeOutCubic((p - 0.56) / 0.14);
       const capOut = p > 0.92 ? 1 - (p - 0.92) / 0.08 : 1;
       cap.style.opacity = String(clamp01(capIn * capOut));
-      cap.style.transform = `translateY(${lerp(16, 0, clamp01(capIn)).toFixed(2)}px)`;
+      cap.style.transform = `translateY(${lerp(14, 0, clamp01(capIn)).toFixed(2)}px)`;
 
-      // Respectful Bilibili copyright footnote visible throughout
       const credit = document.getElementById('credit-note');
       credit.classList.toggle('dark-ink', cfg.isLight);
       credit.textContent = cfg.credit;
       credit.style.opacity = '1';
     }
 
-    window.__FILM45__ = {
+    window.__FILM50__ = {
       async init(config) {
         frameBase = config.frameBase;
         manifestCounts = config.clipCounts;
@@ -781,16 +827,16 @@
         const t = frameIdx / fps;
         hideAll();
 
-        // === BEAT 1A (0.00 - 2.25s): Real Moving Street Footage + Real-World Pain Point ===
-        if (t < 2.25) {
-          const p = t / 2.25;
+        // === BEAT 1A (0.00 - 2.50s): Real Moving Narrow Alley + Real-World Pain Point ===
+        if (t < 2.50) {
+          const p = t / 2.50;
           document.getElementById('cold-open-layer').classList.add('visible');
           const bg = document.getElementById('cold-open-bg');
           await loadImg(bg, clipFrameUrl('real_open', p));
           bg.style.transform = `scale(${lerp(1.04, 1.11, easeOutCubic(p)).toFixed(4)})`;
 
-          const e = easeOutQuart(p / 0.28);
-          const es = easeOutCubic((p - 0.08) / 0.28);
+          const e = easeOutQuart(p / 0.26);
+          const es = easeOutCubic((p - 0.08) / 0.26);
           const title = document.getElementById('cold-title');
           const sub = document.getElementById('cold-sub');
           title.style.opacity = String(e);
@@ -805,12 +851,12 @@
           return;
         }
 
-        // === BEAT 1B (2.25 - 4.50s): OpenAI Clean Daylight Editorial Pivot ===
-        if (t < 4.50) {
-          const p = (t - 2.25) / 2.25;
+        // === BEAT 1B (2.50 - 5.00s): OpenAI Clean Daylight Editorial Pivot ===
+        if (t < 5.00) {
+          const p = (t - 2.50) / 2.50;
           document.getElementById('light-card-layer').classList.add('visible');
-          const e = easeOutQuart(p / 0.26);
-          const es = easeOutCubic((p - 0.06) / 0.26);
+          const e = easeOutQuart(p / 0.24);
+          const es = easeOutCubic((p - 0.06) / 0.24);
           const title = document.getElementById('lc-title');
           const sub = document.getElementById('lc-sub');
           title.style.opacity = String(e);
@@ -820,69 +866,69 @@
           return;
         }
 
-        // === BEAT 2 (4.50 - 16.50s): 3 Real Walkthrough Videos -> Live 30fps 3D Buildings ===
-        if (t < 8.50) {
-          await renderRealTo3D({
+        // === BEAT 2 (5.00 - 18.50s): Full-Bleed 3D + Floating Left Smartphone PiP -> Push-In (4.5s x 3) ===
+        if (t < 9.50) {
+          await renderPipTo3D({
             sceneId: 'real_bj_hutong',
             isLight: false,
             realClip: 'real_bj',
             portrait: false,
-            posA: [-3.4, 3.2, 12.6],
-            posB: [2.6, 3.4, 9.2],
+            posA: [-3.2, 3.3, 13.0],
+            posB: [2.4, 3.2, 9.0],
             tgtA: [0.0, 1.55, -0.45],
-            tgtB: [0.45, 1.45, -0.55],
-            splitShiftX: -2.2,
+            tgtB: [0.40, 1.45, -0.55],
+            pipShiftX: -2.0,
             fov: 38,
             title: '北京姚江胡同咖啡',
             sub: '穿过青砖院门，一眼看清藏在深处的入口',
             credit: '实拍素材参考 B站 BV1tqCMzwE81 仅作开源研究 人物已脱敏',
-          }, t - 4.50, 4.00);
+          }, t - 5.00, 4.50);
           return;
         }
 
-        if (t < 12.50) {
-          await renderRealTo3D({
+        if (t < 14.00) {
+          await renderPipTo3D({
             sceneId: 'real_sh_mall',
             isLight: false,
             realClip: 'real_sh',
             portrait: false,
-            posA: [-2.6, 4.1, 13.0],
-            posB: [2.2, 2.9, 8.8],
+            posA: [-2.4, 4.0, 13.2],
+            posB: [2.2, 2.8, 8.6],
             tgtA: [0.10, 1.45, -0.25],
             tgtB: [0.30, 1.35, -0.45],
-            splitShiftX: -2.7,
+            pipShiftX: -2.3,
             fov: 39,
             title: '上海华盛街地下商业街',
             sub: '下扶梯怎么拐弯，提前在三维空间里看一遍就清楚',
             credit: '实拍素材参考 B站 BV1F6kDzTE9n 仅作开源研究 人物已脱敏',
-          }, t - 8.50, 4.00);
+          }, t - 9.50, 4.50);
           return;
         }
 
-        if (t < 16.50) {
-          await renderRealTo3D({
+        if (t < 18.50) {
+          await renderPipTo3D({
             sceneId: 'real_sz_baozi',
             isLight: true,
             realClip: 'real_sz',
             portrait: true,
-            posA: [4.0, 4.1, 13.8],
-            posB: [-1.8, 3.5, 11.8],
-            tgtA: [0.35, 2.30, -0.45],
+            posA: [3.8, 4.0, 14.0],
+            posB: [-1.8, 3.4, 11.4],
+            tgtA: [0.35, 2.25, -0.45],
             tgtB: [0.30, 2.15, -0.50],
-            splitShiftX: -2.4,
+            pipShiftX: -1.8,
             fov: 38,
             title: '深圳城中村手工包',
             sub: '窄巷路线和透明明厨，360 度一览无余',
             credit: '实拍素材参考 B站 BV1Vkk9zaEwy 仅作开源研究 人物已脱敏',
-          }, t - 12.50, 4.00);
+          }, t - 14.00, 4.50);
           return;
         }
 
-        // === BEAT 3 (16.50 - 24.50s): LIVE MOVING WEB APP (Zero PPT, Zero QR!) ===
-        if (t < 24.50) {
+        // === BEAT 3 (18.50 - 27.50s): LIVE MOVING WEB APP (4.5s x 2, Zero PPT, Zero QR!) ===
+        if (t < 27.50) {
           document.getElementById('web-layer').classList.add('visible');
-          const isWalk = t >= 20.50;
-          const p = isWalk ? (t - 20.50) / 4.00 : (t - 16.50) / 4.00;
+          const isWalk = t >= 23.00;
+          const p = isWalk ? (t - 23.00) / 4.50 : (t - 18.50) / 4.50;
           document.getElementById('web-head').textContent = isWalk
             ? '进门之前，先把立体路线看清楚'
             : '打开浏览器就能直接用';
@@ -900,33 +946,33 @@
           return;
         }
 
-        // === BEAT 4 (24.50 - 31.50s): DUAL TITANIUM PHONES IN LIVE 3D MOTION (Zero QR!) ===
-        if (t < 31.50) {
-          const p = (t - 24.50) / 7.00;
+        // === BEAT 4 (27.50 - 35.50s): DUAL TITANIUM PHONES — BOTH CONTINUOUSLY MOVING (8.0s, Zero QR!) ===
+        if (t < 35.50) {
+          const p = (t - 27.50) / 8.00;
           document.getElementById('mobile-layer').classList.add('visible');
           await Promise.all([
             loadImg(document.getElementById('mob-img-l'), clipFrameUrl('mob_ios', p)),
             loadImg(document.getElementById('mob-img-r'), clipFrameUrl('mob_and', p)),
           ]);
-          const ein = easeOutQuart(p / 0.14);
+          const ein = easeOutQuart(p / 0.12);
           const pl = document.getElementById('phone-left');
           const pr = document.getElementById('phone-right');
           pl.style.opacity = String(ein);
-          pr.style.opacity = String(easeOutQuart((p - 0.04) / 0.14));
+          pr.style.opacity = String(easeOutQuart((p - 0.04) / 0.12));
           pl.style.transform = `translateY(${lerp(24, -4, easeOutCubic(p)).toFixed(1)}px)`;
-          pr.style.transform = `translateY(${lerp(32, 4, easeOutCubic(p)).toFixed(1)}px)`;
+          pr.style.transform = `translateY(${lerp(30, 4, easeOutCubic(p)).toFixed(1)}px)`;
           return;
         }
 
-        // === BEAT 5 (31.50 - 36.00s): LIVE GITHUB OPEN SOURCE REPO ===
-        if (t < 36.00) {
-          const p = (t - 31.50) / 4.50;
+        // === BEAT 5 (35.50 - 40.50s): LIVE GITHUB OPEN SOURCE REPO (5.0s) ===
+        if (t < 40.50) {
+          const p = (t - 35.50) / 5.00;
           document.getElementById('github-layer').classList.add('visible');
-          const eIn = easeOutQuart(p / 0.16);
+          const eIn = easeOutQuart(p / 0.14);
           document.getElementById('gh-head').style.opacity = String(eIn);
           document.getElementById('gh-sub').style.opacity = String(eIn);
           const br = document.getElementById('gh-browser');
-          br.style.opacity = String(easeOutCubic(p / 0.14));
+          br.style.opacity = String(easeOutCubic(p / 0.12));
           br.style.transform = `scale(${lerp(0.98, 1.0, easeOutCubic(p)).toFixed(4)})`;
 
           const ghImg = document.getElementById('gh-img');
@@ -934,15 +980,15 @@
           ghImg.style.transform = `translateY(${lerp(0, -680, scrollP).toFixed(1)}px)`;
 
           const cli = document.getElementById('gh-cli');
-          const cliP = easeOutCubic((p - 0.16) / 0.18);
+          const cliP = easeOutCubic((p - 0.16) / 0.16);
           cli.style.opacity = String(clamp01(cliP));
           cli.style.transform = `translateY(${lerp(10, 0, clamp01(cliP)).toFixed(1)}px)`;
           return;
         }
 
-        // === BEAT 6 (36.00 - 41.00s): LIVE AGENT BENCH 3D STEP REPLAY ===
-        if (t < 41.00) {
-          const p = (t - 36.00) / 5.00;
+        // === BEAT 6 (40.50 - 45.50s): LIVE AGENT BENCH 3D STEP REPLAY (5.0s) ===
+        if (t < 45.50) {
+          const p = (t - 40.50) / 5.00;
           document.getElementById('web-layer').classList.add('visible');
           document.getElementById('web-head').textContent = '也能用来评测多模态大模型';
           document.getElementById('web-sub').textContent = '在真实三维门店里，自动检验视觉模型会不会找路';
@@ -955,19 +1001,19 @@
           return;
         }
 
-        // === BEAT 7 (41.00 - 45.00s): QUIET APPLE × OPENAI SIGNATURE ENDING ===
-        const p = (t - 41.00) / 4.00;
+        // === BEAT 7 (45.50 - 50.00s): QUIET APPLE × OPENAI SIGNATURE ENDING (4.5s) ===
+        const p = (t - 45.50) / 4.50;
         document.getElementById('end-layer').classList.add('visible');
-        const e = easeOutQuart(p / 0.24);
+        const e = easeOutQuart(p / 0.22);
         const row = document.getElementById('lockup-row');
         const sub = document.getElementById('lockup-sub');
         const urls = document.getElementById('lockup-urls');
         row.style.opacity = String(e);
         row.style.transform = `translateY(${lerp(16, 0, e).toFixed(2)}px)`;
-        sub.style.opacity = String(easeOutCubic((p - 0.08) / 0.24));
-        urls.style.opacity = String(easeOutCubic((p - 0.14) / 0.24));
-        if (p > 0.82) {
-          document.getElementById('fade-curtain').style.opacity = String(easeOutCubic((p - 0.82) / 0.18));
+        sub.style.opacity = String(easeOutCubic((p - 0.08) / 0.22));
+        urls.style.opacity = String(easeOutCubic((p - 0.14) / 0.22));
+        if (p > 0.84) {
+          document.getElementById('fade-curtain').style.opacity = String(easeOutCubic((p - 0.84) / 0.16));
         }
       },
 
@@ -990,7 +1036,7 @@
       },
     };
 
-    window.__FILM45_READY__ = true;
+    window.__FILM50_READY__ = true;
   </script>
 </body>
 </html>

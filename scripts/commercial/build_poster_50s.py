@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a clean 16:9 Apple/OpenAI-style clickable video poster (zero middots, calm minimalism)."""
+"""Generate a clean 16:9 Apple/OpenAI-style clickable video poster for the 50s launch film."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def load_font(candidates: list[str], size: int) -> ImageFont.FreeTypeFont | Imag
 def build_poster(
     mp4_path: Path,
     out_path: Path,
-    timestamp: float = 7.05,
+    timestamp: float = 8.0,
     hero_png: Path | None = None,
 ) -> None:
     w, h, ss = 1280, 720, 2
@@ -51,7 +51,6 @@ def build_poster(
             )
             base = Image.open(raw_frame).convert("RGBA").resize((w, h), Image.Resampling.LANCZOS)
 
-    # Clean bottom legibility scrim to replace film caption with minimal poster lockup
     overlay = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     od = ImageDraw.Draw(overlay)
     for y in range(h):
@@ -62,7 +61,6 @@ def build_poster(
             od.line([(0, y), (w, y)], fill=(8, 10, 14, alpha))
     img = Image.alpha_composite(base, overlay)
 
-    # Centered frosted-glass circular Play button
     cx, cy, r = w // 2, h // 2 - 8, 52
     blur_crop = img.crop((cx - r - 8, cy - r - 8, cx + r + 8, cy + r + 8)).filter(
         ImageFilter.GaussianBlur(14)
@@ -90,18 +88,11 @@ def build_poster(
     )
 
     font_title = load_font(
-        [
-            "/System/Library/Fonts/SFNS.ttf",
-            "/System/Library/Fonts/HelveticaNeue.ttc",
-        ],
+        ["/System/Library/Fonts/SFNS.ttf", "/System/Library/Fonts/HelveticaNeue.ttc"],
         32 * ss,
     )
     font_sub = load_font(
-        [
-            "/System/Library/Fonts/PingFang.ttc",
-            "/System/Library/Fonts/STHeiti Light.ttc",
-            "/System/Library/Fonts/SFNS.ttf",
-        ],
+        ["/System/Library/Fonts/PingFang.ttc", "/System/Library/Fonts/STHeiti Light.ttc"],
         18 * ss,
     )
     font_pill = load_font(
@@ -117,7 +108,7 @@ def build_poster(
         fill=(220, 224, 232, 215),
     )
 
-    pill_text = "0:45"
+    pill_text = "0:50"
     tb = hd.textbbox((0, 0), pill_text, font=font_pill)
     pw = (tb[2] - tb[0]) + 34 * ss
     ph = 36 * ss
@@ -139,9 +130,9 @@ def build_poster(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Build 16:9 launch film poster thumbnail")
-    parser.add_argument("--video", type=Path, required=True, help="Input 45s MP4 path")
+    parser.add_argument("--video", type=Path, required=True, help="Input 50s MP4 path")
     parser.add_argument("--out", type=Path, required=True, help="Output PNG poster path")
-    parser.add_argument("--ts", type=float, default=7.05, help="Hero frame timestamp (s)")
+    parser.add_argument("--ts", type=float, default=8.0, help="Fallback hero frame timestamp (s)")
     parser.add_argument("--hero-png", type=Path, default=None, help="Optional clean zero-overlay hero PNG")
     args = parser.parse_args()
     build_poster(args.video, args.out, args.ts, args.hero_png)
