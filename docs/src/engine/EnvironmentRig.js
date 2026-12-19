@@ -10,7 +10,7 @@ import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 export const LIGHTING_PRESETS = {
   zen_daylight: {
     label: 'Atelier',
-    hdr: './env/brown_photostudio_02_1k.hdr',
+    hdr: new URL('../../env/brown_photostudio_02_1k.hdr', import.meta.url).href,
     envIntensity: 1.05,
     bgDark: 0x121110,
     bgLight: 0xeae7e1,
@@ -27,7 +27,7 @@ export const LIGHTING_PRESETS = {
   },
   mars_orbit: {
     label: 'Foundry',
-    hdr: './env/industrial_workshop_foundry_1k.hdr',
+    hdr: new URL('../../env/industrial_workshop_foundry_1k.hdr', import.meta.url).href,
     envIntensity: 1.15,
     bgDark: 0x0e0f12,
     bgLight: 0xe5e6ea,
@@ -44,7 +44,7 @@ export const LIGHTING_PRESETS = {
   },
   studio: {
     label: 'Studio',
-    hdr: './env/studio_small_08_1k.hdr',
+    hdr: new URL('../../env/studio_small_08_1k.hdr', import.meta.url).href,
     envIntensity: 1.0,
     bgDark: 0x101114,
     bgLight: 0xf2f2f5,
@@ -61,7 +61,7 @@ export const LIGHTING_PRESETS = {
   },
   cyberpunk: {
     label: 'Noir',
-    hdr: './env/industrial_workshop_foundry_1k.hdr',
+    hdr: new URL('../../env/industrial_workshop_foundry_1k.hdr', import.meta.url).href,
     envIntensity: 0.92,
     bgDark: 0x090a0d,
     bgLight: 0xe4e5e9,

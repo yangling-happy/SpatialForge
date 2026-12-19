@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpatialForge Agent Bench — Multimodal Spatial &amp; GUI Agent Evaluation</title>
+  <link rel="icon" type="image/svg+xml" href="../icon.svg" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <a class="back-link" id="back-link" href="../index.html">← 3D 门店地图</a>
+      <div class="brand-title">
+        <span>SpatialForge Agent Bench</span>
+        <span class="ver-pill" id="dataset-ver-pill">v1.0.0</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" id="tab-overview" data-tab="overview">总览与多模型对比</button>
+      <button class="tab-btn" id="tab-inspector" data-tab="inspector">3D 同步检查与失败分析</button>
+      <button class="tab-btn" id="tab-replay" data-tab="replay">多步导航轨迹回放</button>
+      <button class="tab-btn" id="tab-lod" data-tab="lod">LOD 画质鲁棒性对照</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <input type="file" id="file-import-report" accept=".json,application/json" class="hidden" />
+      <button class="btn" id="btn-import">导入报告 JSON</button>
+      <button class="btn" id="btn-export-json">导出 JSON</button>
+      <button class="btn" id="btn-export-csv">导出 CSV</button>
+      <button class="btn" id="btn-lang">EN</button>
+      <button class="btn" id="btn-theme">浅色</button>
+    </div>
+  </header>
+
+  <div class="integrity-banner" id="integrity-banner">
+    <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:260px;">
+      <span class="badge badge-sim" id="banner-badge">SIMULATED OFFLINE DEMO</span>
+      <span id="banner-text">Loading benchmark dataset v1.0.0...</span>
+    </div>
+  </div>
+
+  <main class="main-wrap">
+    <!-- TAB 1: Overview & Multi-Model Comparison -->
+    <section class="view-panel active" id="panel-overview">
+      <div class="kpi-grid" id="kpi-grid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Multi-Model Evaluation Comparison (Click any row to inspect)</h2>
+          <span class="muted" style="font-size:11.5px;">Simulated baselines and live API runs are strictly badged and never conflated.</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Model / Baseline</th>
+                <th>Type</th>
+                <th>Acc</th>
+                <th>mIoU</th>
+                <th>Click SR</th>
+                <th>Nav SR</th>
+                <th>SPL</th>
+                <th>Avg Steps</th>
+                <th>Rep. Act.</th>
+                <th>TTFT</th>
+                <th>Latency</th>
+                <th>Tokens</th>
+              </tr>
+            </thead>
+            <tbody id="compare-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Per-Task Pass Rate Breakdown (8 Task Families)</h3></div>
+          <div id="task-chart"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">Failure Taxonomy Breakdown</h3></div>
+          <div id="failure-chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Synchronized 3D Viewport + Visual Input + Failure Inspector -->
+    <section class="view-panel" id="panel-inspector">
+      <div class="filter-bar">
+        <select id="filter-model"></select>
+        <select id="filter-task">
+          <option value="all">All Static Tasks (7)</option>
+          <option value="object_localization">1. Object Localization</option>
+          <option value="spatial_relation">2. Spatial Relation</option>
+          <option value="multiview_consistency">3. Multi-View Consistency</option>
+          <option value="navigation_next_step">4. Navigation Next Step</option>
+          <option value="click_grounding">5. Click Grounding</option>
+          <option value="repeated_action_detection">7. Repeated Action Detection</option>
+          <option value="lod_robustness">8. LOD Robustness</option>
+        </select>
+        <select id="filter-scene"></select>
+        <select id="filter-status">
+          <option value="all">All Samples</option>
+          <option value="failed">Failures Only</option>
+          <option value="passed">Passed Only</option>
+        </select>
+        <span class="badge badge-neutral" id="sample-count-badge">0</span>
+      </div>
+
+      <div class="inspector-grid">
+        <div class="sample-list" id="sample-list"></div>
+
+        <div>
+          <div class="sync-stage">
+            <div class="viewport-box">
+              <div class="viewport-head">
+                <span>Live 3D Scene (Three.js Sync)</span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <span class="mono muted" id="three-cam-meta" style="font-size:11px;"></span>
+                  <button class="btn btn-sm" id="btn-sync-cam">重置对齐相机</button>
+                </div>
+              </div>
+              <div class="viewport-canvas-wrap" id="inspector-three-stage"></div>
+            </div>
+
+            <div class="viewport-box">
+              <div class="viewport-head">
+                <span>Model Visual Input (Anti-Leakage PNG)</span>
+                <div style="display:flex;align-items:center;gap:6px;">
+                  <div id="mv-slot-switch" class="hidden" style="display:flex;gap:4px;">
+                    <button class="btn btn-sm btn-primary" id="btn-mv-0">Img 1</button>
+                    <button class="btn btn-sm" id="btn-mv-1">Img 2</button>
+                  </div>
+                  <span class="badge badge-pass" id="inspector-sample-badge">PASS</span>
+                </div>
+              </div>
+              <div class="viewport-canvas-wrap">
+                <canvas id="input-overlay-canvas"></canvas>
+              </div>
+              <div class="overlay-controls">
+                <label><input type="checkbox" id="chk-gt" checked /> <span class="legend-dot" style="background:#10b981;"></span> Ground Truth</label>
+                <label><input type="checkbox" id="chk-pred" checked /> <span class="legend-dot" style="background:#f59e0b;"></span> Prediction</label>
+                <span class="mono" id="inspector-meta" style="margin-left:auto;font-size:11px;"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Model Prompt (Audited Anti-Leakage Input)</h3></div>
+            <div id="inspector-prompt" style="font-size:12.5px;"></div>
+          </div>
+
+          <div class="json-grid">
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Ground Truth (3D Raycast Derived)</h3></div>
+              <pre class="code-box" id="inspector-gt">{}</pre>
+            </div>
+            <div class="card">
+              <div class="card-header"><h3 class="card-title">Model Prediction &amp; Diagnostic Score</h3></div>
+              <pre class="code-box" id="inspector-pred">{}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Multi-Step Trajectory Replay -->
+    <section class="view-panel" id="panel-replay">
+      <div class="filter-bar">
+        <select id="replay-model"></select>
+        <select id="replay-episode-select" style="flex:1;min-width:260px;"></select>
+        <div id="replay-ep-summary" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      </div>
+
+      <div class="replay-controls">
+        <button class="btn btn-primary" id="btn-replay-play">播放轨迹</button>
+        <button class="btn" id="btn-replay-prev">◀ Prev</button>
+        <button class="btn" id="btn-replay-next">Next ▶</button>
+        <button class="btn" id="btn-replay-reset">Reset</button>
+        <input class="replay-scrubber" type="range" id="replay-scrubber" min="0" max="0" value="0" />
+        <span class="mono" id="replay-step-label">Step 1 / 1</span>
+      </div>
+
+      <div class="sync-stage">
+        <div class="viewport-box">
+          <div class="viewport-head">
+            <span>Live 3D Agent Camera Replay</span>
+            <span class="mono muted" id="replay-cam-meta" style="font-size:11px;"></span>
+          </div>
+          <div class="viewport-canvas-wrap" id="replay-three-stage"></div>
+        </div>
+
+        <div class="viewport-box">
+          <div class="viewport-head">
+            <span>Agent Step Observation &amp; Loop Diagnostics</span>
+          </div>
+          <div class="viewport-canvas-wrap">
+            <canvas id="replay-obs-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">Step Action Timeline (Red = Repeated / Oscillating Loop Action)</h3></div>
+        <div class="step-strip" id="replay-step-strip"></div>
+        <pre class="code-box" id="replay-step-json" style="margin-top:10px;">{}</pre>
+      </div>
+    </section>
+
+    <!-- TAB 4: LOD Quality Robustness Comparison -->
+    <section class="view-panel" id="panel-lod">
+      <div class="filter-bar">
+        <select id="lod-model"></select>
+        <select id="lod-scene-select"></select>
+        <div id="lod-delta-summary" style="display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;"></div>
+      </div>
+      <div id="lod-groups-container"></div>
+    </section>
+  </main>
+
+  <script type="module" src="src/bench_main.js"></script>
+</body>
+</html>
