@@ -85,7 +85,7 @@ Tested end-to-end across 5 clips (`video_ingest.py` blur filtering + face blur +
 
 <div align="center">
   <img src="docs/media/product-user-flow.gif" alt="SpatialForge Interactive 3D Store Map Flow" width="92%"/>
-  <br/><sub>WebGL2 UI with live EN / 中文 / 日本語 switching, collapsible sidebars, and <a href="docs/media/spatialforge-demo.mp4">H.264 demo reel</a>.</sub>
+  <br/><sub>WebGL2 UI with live EN / 中文 / 日本語 switching, collapsible sidebars, <a href="docs/media/spatialforge-commercial-20s.mp4">20s 1080p60 promo film</a>, and <a href="docs/media/spatialforge-demo.mp4">demo reel</a>.</sub>
 </div>
 
 <div align="center">

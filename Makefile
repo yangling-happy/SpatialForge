@@ -1,4 +1,4 @@
-.PHONY: help lint test build run verify package ingest onboard bench-test bench-demo clean
+.PHONY: help lint test build run verify package ingest onboard bench-test bench-demo commercial clean
 
 SHELL := /bin/bash
 PYTHON := cloud/.venv/bin/python
@@ -62,6 +62,11 @@ bench-test: ## Run SpatialForge Agent Bench linter, dataset integrity check, and
 
 bench-demo: ## Reproduce zero-key SpatialForge Agent Bench v1.0.0 offline demo reports
 	bash agent-bench/scripts/reproduce_offline_demo.sh
+
+commercial: ## Render 20s 1080p60 Apple-style commercial promo video (docs/media/spatialforge-commercial-20s.mp4)
+	$(PYTHON) scripts/commercial/compose_soundtrack.py --out /tmp/sf_commercial_build/soundtrack.wav
+	node scripts/commercial/render_commercial.mjs docs/media/spatialforge-commercial-20s.mp4 /tmp/sf_commercial_build/soundtrack.wav
+	rm -rf /tmp/sf_commercial_build
 
 clean: ## Clean local temporary caches and scratch artifacts
 	rm -rf cloud/.pytest_cache cloud/.ruff_cache agent-bench/.pytest_cache agent-bench/.ruff_cache docs/scenes/_cache docs/scenes/_jobs.sqlite3

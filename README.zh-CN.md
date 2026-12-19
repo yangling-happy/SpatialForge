@@ -86,7 +86,7 @@
 
 <div align="center">
   <img src="docs/media/product-user-flow.gif" alt="SpatialForge 产品使用流程动图" width="92%"/>
-  <br/><sub>支持实时三语切换（中文 / EN / 日本語）、可收起侧边栏，另附 <a href="docs/media/spatialforge-demo.mp4">H.264 演示视频</a>。</sub>
+  <br/><sub>支持实时三语切换（中文 / EN / 日本語）、可收起侧边栏，另附 <a href="docs/media/spatialforge-commercial-20s.mp4">20 秒 1080p60 商业宣传片</a> 与 <a href="docs/media/spatialforge-demo.mp4">演示视频</a>。</sub>
 </div>
 
 <div align="center">
