@@ -46,6 +46,7 @@ const state = {
   isLight: false,
   activeTab: 'overview',
   manifest: null,
+  comparison: null,
   viewsById: new Map(),
   reports: [],
   selectedReportIdx: 0,
@@ -131,11 +132,15 @@ function renderOverview() {
   tbody.innerHTML = '';
   state.reports.forEach((r, idx) => {
     const rm = r.metrics;
+    const hm = rm.hybrid_mcp || {};
+    const mode = r.action_mode || hm.action_mode || 'vision_only';
+    const isHybrid = mode === 'hybrid_mcp';
     const tr = document.createElement('tr');
     if (idx === state.selectedReportIdx) tr.className = 'selected-row';
     tr.innerHTML = `
       <td><strong>${r.provider.display_name}</strong><div class="muted mono" style="font-size:11px;">${r.provider.model_name}</div></td>
       <td><span class="badge ${r.is_simulated ? 'badge-sim' : 'badge-live'}">${r.is_simulated ? 'SIMULATED' : 'LIVE API'}</span></td>
+      <td><span class="badge ${isHybrid ? 'badge-mcp' : 'badge-neutral'}">${isHybrid ? 'VISION + MCP' : 'VISION ONLY'}</span></td>
       <td class="mono">${pct(rm.overall_accuracy)}</td>
       <td class="mono">${fmtNum(rm.grounding_mean_iou, 3)}</td>
       <td class="mono">${pct(rm.click_success_rate)}</td>
@@ -143,7 +148,8 @@ function renderOverview() {
       <td class="mono">${fmtNum(rm.spl, 3)}</td>
       <td class="mono">${fmtNum(rm.average_steps_all, 2)}</td>
       <td class="mono">${pct(rm.repeated_action_rate)}</td>
-      <td class="mono">${rm.ttft_stats?.mean_ms != null ? rm.ttft_stats.mean_ms + 'ms' : '—'}</td>
+      <td class="mono">${isHybrid ? `${pct(hm.tool_call_rate)} (${fmtNum(hm.avg_tool_calls, 2)}/ep)` : '—'}</td>
+      <td class="mono">${isHybrid ? `${(hm.context_token_overhead || 0).toLocaleString()}` : '0'}</td>
       <td class="mono">${rm.latency_stats?.mean_ms != null ? rm.latency_stats.mean_ms + 'ms' : '—'}</td>
       <td class="mono">${rm.total_tokens.toLocaleString()}</td>
     `;
@@ -154,6 +160,68 @@ function renderOverview() {
     });
     tbody.appendChild(tr);
   });
+
+  // Vision-Only vs Hybrid Vision+MCP (OSWorld-MCP) comparison card
+  const hybridCard = $('hybrid-compare-card');
+  const hybridGrid = $('hybrid-compare-grid');
+  const hybridRun = state.reports.find((r) => (r.action_mode || r.metrics?.hybrid_mcp?.action_mode) === 'hybrid_mcp');
+  const visionRef =
+    state.reports.find((r) => r.provider.provider_id === 'mock_oracle_noisy') ||
+    state.reports.find((r) => (r.action_mode || 'vision_only') === 'vision_only');
+  if (hybridCard && hybridGrid && hybridRun && visionRef) {
+    hybridCard.classList.remove('hidden');
+    const hm = hybridRun.metrics.hybrid_mcp || {};
+    const splGain =
+      hm.hybrid_gain_spl != null ? hm.hybrid_gain_spl : Number((hybridRun.metrics.spl - visionRef.metrics.spl).toFixed(4));
+    const repDelta = hybridRun.metrics.repeated_action_rate - visionRef.metrics.repeated_action_rate;
+    const isSimPair = hybridRun.is_simulated || visionRef.is_simulated;
+    $('hybrid-card-title').textContent =
+      state.lang === 'zh'
+        ? '纯视觉 vs 视觉与 MCP 混合动作空间对照（OSWorld-MCP 范式）'
+        : 'Pure Vision vs Hybrid Vision+MCP Action Space (OSWorld-MCP Paradigm)';
+    $('hybrid-card-badge').className = `badge ${isSimPair ? 'badge-sim' : 'badge-live'}`;
+    $('hybrid-card-badge').textContent = isSimPair ? 'SIMULATED COMPARISON' : 'LIVE API COMPARISON';
+
+    const items = [
+      {
+        label: state.lang === 'zh' ? '导航成功率 (Vision / Hybrid)' : 'Navigation SR (Vision / Hybrid)',
+        val: `${pct(visionRef.metrics.navigation_success_rate)} → ${pct(hybridRun.metrics.navigation_success_rate)}`,
+        sub: `${visionRef.provider.provider_id} vs ${hybridRun.provider.provider_id}`,
+      },
+      {
+        label: state.lang === 'zh' ? 'SPL 路径效率增益' : 'Hybrid SPL Gain',
+        val: `${splGain >= 0 ? '+' : ''}${fmtNum(splGain, 4)}`,
+        sub: `${fmtNum(visionRef.metrics.spl, 3)} → ${fmtNum(hybridRun.metrics.spl, 3)}`,
+      },
+      {
+        label: state.lang === 'zh' ? '重复震荡动作率变化' : 'Repeated Action Rate',
+        val: `${pct(visionRef.metrics.repeated_action_rate)} → ${pct(hybridRun.metrics.repeated_action_rate)}`,
+        sub: `${repDelta <= 0 ? '' : '+'}${(repDelta * 100).toFixed(1)} pp`,
+      },
+      {
+        label: state.lang === 'zh' ? 'MCP 工具调用率与均次' : 'MCP Tool Call Rate',
+        val: `${pct(hm.tool_call_rate)}`,
+        sub: `${fmtNum(hm.avg_tool_calls, 2)} calls / episode`,
+      },
+      {
+        label: state.lang === 'zh' ? 'MCP 上下文 Token 开销' : 'Context Token Overhead',
+        val: `${(hm.context_token_overhead || 0).toLocaleString()} tok`,
+        sub: `Schema ${(hm.schema_tokens_overhead || 0).toLocaleString()} + Resp ${(hm.tool_response_tokens_total || 0).toLocaleString()}`,
+      },
+    ];
+    hybridGrid.innerHTML = items
+      .map(
+        (it) => `
+      <div class="hybrid-metric">
+        <div class="hybrid-metric-label">${it.label}</div>
+        <div class="hybrid-metric-val">${it.val}</div>
+        <div class="hybrid-metric-sub">${it.sub}</div>
+      </div>`,
+      )
+      .join('');
+  } else if (hybridCard) {
+    hybridCard.classList.add('hidden');
+  }
 
   // Per-task pass rate breakdown chart
   const taskItems = Object.entries(m.per_task_scores || {}).map(([task, data]) => ({
@@ -326,11 +394,17 @@ async function renderReplayStep() {
   $('replay-scrubber').value = String(state.replayStepIdx);
   $('replay-step-label').textContent = `Step ${step.step} / ${ep.trace.length}`;
 
+  const mcpSummaryBadges =
+    ep.action_mode === 'hybrid_mcp' || (ep.tool_calls_count || 0) > 0
+      ? `<span class="badge badge-mcp">MCP Calls: ${ep.tool_calls_count || 0}</span>
+         <span class="badge badge-neutral">MCP Context: ${(ep.tool_context_tokens || 0).toLocaleString()} tok</span>`
+      : '';
   $('replay-ep-summary').innerHTML = `
     <span class="badge ${ep.success ? 'badge-pass' : 'badge-fail'}">${ep.success ? 'SUCCESS' : ep.termination_reason}</span>
     <span class="badge badge-neutral">SPL: ${ep.spl.toFixed(3)}</span>
     <span class="badge badge-neutral">Path: ${ep.path_length_m}m / Opt ${ep.optimal_path_m}m</span>
     <span class="badge ${ep.repeated_action_count > 0 ? 'badge-fail' : 'badge-pass'}">Repeated Actions: ${ep.repeated_action_count} (${pct(ep.repeated_action_rate)})</span>
+    ${mcpSummaryBadges}
   `;
 
   // Timeline chips
@@ -338,8 +412,10 @@ async function renderReplayStep() {
   strip.innerHTML = '';
   ep.trace.forEach((st, idx) => {
     const chip = document.createElement('button');
-    chip.className = `step-chip ${idx === state.replayStepIdx ? 'active' : ''} ${st.is_repeated_action ? 'loop-warn' : ''}`;
-    chip.textContent = `#${st.step} ${st.action}${st.is_repeated_action ? ' ⚠' : ''}`;
+    const usedMcp = Boolean(st.mcp_tool_called);
+    chip.className = `step-chip ${idx === state.replayStepIdx ? 'active' : ''} ${st.is_repeated_action ? 'loop-warn' : usedMcp ? 'mcp-used' : ''}`;
+    chip.textContent = `#${st.step} ${st.action}${usedMcp ? ' [MCP]' : ''}${st.is_repeated_action ? ' ⚠' : ''}`;
+    if (st.mcp_tool_response_summary) chip.title = st.mcp_tool_response_summary;
     chip.addEventListener('click', () => {
       stopReplayTimer();
       state.replayStepIdx = idx;
@@ -651,6 +727,7 @@ async function boot() {
   ]);
 
   state.manifest = manifest;
+  state.comparison = comparison;
   views.forEach((v) => state.viewsById.set(v.view_id, v));
   $('dataset-ver-pill').textContent = `v${manifest.version}`;
   $('dataset-ver-pill').title = `${manifest.total_samples} tasks · ${manifest.total_episodes} episodes · ${manifest.total_views} views`;

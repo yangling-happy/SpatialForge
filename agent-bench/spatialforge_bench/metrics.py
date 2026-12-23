@@ -7,7 +7,10 @@ from typing import Any
 
 import numpy as np
 
+from .env import MCP_SCHEMA_TOKENS_PER_EPISODE
 from .schemas import (
+    EvalActionMode,
+    HybridMcpMetrics,
     LatencyStats,
     LodTier,
     MetricsSummary,
@@ -33,6 +36,9 @@ def compute_metrics_summary(
     sample_results: list[SampleEvalResult],
     episode_results: list[NavigationEpisodeResult],
     is_simulated: bool = False,
+    *,
+    action_mode: EvalActionMode = EvalActionMode.VISION_ONLY,
+    baseline_vision_spl: float | None = None,
 ) -> MetricsSummary:
     """Compute all 10 canonical benchmark metrics + per-task, LOD robustness, and failure breakdowns."""
     # 1. Accuracy across discrete decision / classification tasks (and overall pass rate)
@@ -103,8 +109,31 @@ def compute_metrics_summary(
     prompt_tokens = sum(r.prompt_tokens for r in sample_results)
     completion_tokens = sum(r.completion_tokens for r in sample_results)
     ep_tokens = sum(st.tokens for ep in episode_results for st in ep.trace)
-    total_tokens = sum(r.total_tokens for r in sample_results) + ep_tokens
+    schema_overhead_total = (
+        len(episode_results) * MCP_SCHEMA_TOKENS_PER_EPISODE
+        if action_mode == EvalActionMode.HYBRID_MCP
+        else 0
+    )
+    tool_resp_tokens_total = sum(st.mcp_context_tokens for ep in episode_results for st in ep.trace)
+    total_tool_calls = sum(ep.tool_calls_count for ep in episode_results)
+    total_nav_steps = sum(max(1, ep.steps) for ep in episode_results)
+    context_token_overhead = schema_overhead_total + tool_resp_tokens_total
+    total_tokens = sum(r.total_tokens for r in sample_results) + ep_tokens + schema_overhead_total
     est_cost = sum(r.estimated_cost_usd for r in sample_results)
+
+    hybrid_metrics = HybridMcpMetrics(
+        action_mode=action_mode,
+        tool_call_rate=round(total_tool_calls / max(1, total_nav_steps), 4) if episode_results else 0.0,
+        avg_tool_calls=round(total_tool_calls / max(1, len(episode_results)), 2) if episode_results else 0.0,
+        hybrid_gain_spl=(
+            round(spl - baseline_vision_spl, 4)
+            if (baseline_vision_spl is not None and action_mode == EvalActionMode.HYBRID_MCP)
+            else None
+        ),
+        schema_tokens_overhead=schema_overhead_total,
+        tool_response_tokens_total=tool_resp_tokens_total,
+        context_token_overhead=context_token_overhead,
+    )
 
     # Per-task breakdown
     by_task: dict[str, list[SampleEvalResult]] = defaultdict(list)
@@ -202,4 +231,5 @@ def compute_metrics_summary(
         per_task_scores=per_task_scores,
         lod_robustness=lod_summary,
         failure_breakdown=dict(failures),
+        hybrid_mcp=hybrid_metrics,
     )

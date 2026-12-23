@@ -65,21 +65,31 @@
               <tr>
                 <th>Model / Baseline</th>
                 <th>Type</th>
+                <th>Mode</th>
                 <th>Acc</th>
                 <th>mIoU</th>
-                <th>Click SR</th>
+                <th>Click</th>
                 <th>Nav SR</th>
                 <th>SPL</th>
-                <th>Avg Steps</th>
-                <th>Rep. Act.</th>
-                <th>TTFT</th>
-                <th>Latency</th>
+                <th>Steps</th>
+                <th>Rep.</th>
+                <th>MCP Calls</th>
+                <th>MCP Tok</th>
+                <th>Lat.</th>
                 <th>Tokens</th>
               </tr>
             </thead>
             <tbody id="compare-tbody"></tbody>
           </table>
         </div>
+      </div>
+
+      <div class="card" id="hybrid-compare-card">
+        <div class="card-header">
+          <h2 class="card-title" id="hybrid-card-title">Pure Vision vs Hybrid Vision+MCP (OSWorld-MCP Paradigm)</h2>
+          <span class="badge badge-sim" id="hybrid-card-badge">SIMULATED COMPARISON</span>
+        </div>
+        <div class="hybrid-grid" id="hybrid-compare-grid"></div>
       </div>
 
       <div class="two-col">
@@ -211,7 +221,7 @@
       </div>
 
       <div class="card">
-        <div class="card-header"><h3 class="card-title">Step Action Timeline (Red = Repeated / Oscillating Loop Action)</h3></div>
+        <div class="card-header"><h3 class="card-title">Step Action Timeline (Red = Repeated Loop, Blue = SpatialForge MCP Tool Call)</h3></div>
         <div class="step-strip" id="replay-step-strip"></div>
         <pre class="code-box" id="replay-step-json" style="margin-top:10px;">{}</pre>
       </div>

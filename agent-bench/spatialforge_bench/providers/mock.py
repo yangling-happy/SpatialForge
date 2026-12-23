@@ -256,3 +256,59 @@ class NoisySpatialSimulatedProvider(ModelProvider):
             estimated_cost_usd=0.0,
             is_simulated=True,
         )
+
+
+class HybridMcpSimulatedProvider(NoisySpatialSimulatedProvider):
+    """Simulated Hybrid (Vision + SpatialForge MCP) offline baseline (OSWorld-MCP paradigm).
+
+    Uses the EXACT same perturbed visual backbone as `NoisySpatialSimulatedProvider` on static
+    single-frame tasks, but during closed-loop multi-step navigation can invoke SpatialForge MCP
+    spatial query tools (`plan_last100m_route` / `inspect_store_spatial`) whenever heading is
+    misaligned or uncertain — trading explicit measured context token overhead for higher SPL
+    and near-zero oscillation loops. Strictly tagged `is_simulated = True`.
+    """
+
+    def _call(self, request: ModelRequest) -> ModelResponse:
+        if request.task_type != TaskType.MULTISTEP_NAVIGATION:
+            return super()._call(request)
+
+        t0 = time.perf_counter()
+        rng = _seeded_rng(self.config.seed + 313, request.sample_id)
+        ctx = request.offline_sim_context or {}
+        opt = str(ctx.get("optimal_action", "move_forward"))
+        lod = str(ctx.get("lod_tier", "high"))
+        action_mode = str(ctx.get("action_mode", "hybrid_mcp"))
+        heading_bucket = int(ctx.get("heading_bucket", 0))
+        step_idx = int(ctx.get("step", 0))
+
+        # Selective MCP tool invocation: invoke spatial route tool on initial orientation,
+        # heading misalignment, or LOW-LOD ambiguity to avoid oscillation loops.
+        should_call_mcp = action_mode == "hybrid_mcp" and (
+            step_idx == 0 or heading_bucket != 0 or (lod == "low" and rng.random() < 0.45)
+        )
+        if should_call_mcp:
+            tool_name = "plan_last100m_route" if heading_bucket != 0 or step_idx == 0 else "inspect_store_spatial"
+            # Small residual execution error (3%) even with tool guidance keeps baseline realistic
+            act = opt if rng.random() > 0.03 else rng.choice(["move_forward", "turn_left", "turn_right"])
+            parsed: dict[str, Any] = {
+                "mcp_tool": tool_name,
+                "mcp_args": {"step": step_idx + 1},
+                "action": act,
+            }
+        else:
+            error_prob = {"high": 0.05, "mid": 0.09, "low": 0.16}.get(lod, 0.08)
+            parsed = {"action": opt if rng.random() > error_prob else rng.choice(["turn_left", "turn_right"])}
+
+        raw = json.dumps(parsed, ensure_ascii=False)
+        elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+        return ModelResponse(
+            raw_text=raw,
+            parsed=parsed,
+            ttft_ms=None,
+            latency_ms=elapsed_ms,
+            prompt_tokens=0,
+            completion_tokens=0,
+            total_tokens=0,
+            estimated_cost_usd=0.0,
+            is_simulated=True,
+        )

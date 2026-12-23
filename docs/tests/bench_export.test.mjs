@@ -24,13 +24,16 @@ test('Agent Bench CSV export formats simulated and live reports accurately', () 
   );
   assert.equal(comp.contains_simulated_runs, true);
   assert.equal(comp.contains_live_runs, false);
-  assert.ok(comp.runs.length >= 3);
+  assert.ok(comp.runs.length >= 4);
+  assert.ok(Array.isArray(comp.hybrid_vs_vision) && comp.hybrid_vs_vision.length >= 1);
 
   const reports = comp.runs.map((r) =>
     JSON.parse(fs.readFileSync(path.join(BENCH_DATA_DIR, 'reports/offline_demo', r.report_file), 'utf-8')),
   );
   const compCsv = exportReportsToCsv(reports);
-  assert.match(compCsv, /^provider_id,display_name,model_name,is_simulated,/);
+  assert.match(compCsv, /^provider_id,display_name,model_name,action_mode,is_simulated,/);
+  assert.match(compCsv, /tool_call_rate,avg_tool_calls,hybrid_gain_spl,context_token_overhead/);
+  assert.match(compCsv, /mock_hybrid_mcp/);
   assert.match(compCsv, /mock_oracle_noisy/);
   assert.match(compCsv, /mock_center_bias/);
 

@@ -11,6 +11,7 @@ from ..schemas import BudgetPolicy, ProviderConfig, ProviderKind
 from .base import BudgetController, ModelProvider
 from .mock import (
     CenterBiasHeuristicProvider,
+    HybridMcpSimulatedProvider,
     LoopProneSimulatedProvider,
     NoisySpatialSimulatedProvider,
 )
@@ -18,6 +19,15 @@ from .openai_compat import OpenAICompatibleVisionProvider
 
 PROVIDER_PRESETS: dict[str, dict[str, Any]] = {
     # --- Offline Zero-Key Simulated Baselines (is_simulated = True) ---
+    "mock_hybrid_mcp": {
+        "display_name": "[SIMULATED] Hybrid Vision + MCP Agent",
+        "provider_kind": ProviderKind.SIMULATED_OFFLINE,
+        "model_name": "sim-hybrid-vision-mcp-v1",
+        "base_url": None,
+        "api_key_env": None,
+        "stream": False,
+        "class": HybridMcpSimulatedProvider,
+    },
     "mock_oracle_noisy": {
         "display_name": "[SIMULATED] Perturbed Spatial Baseline",
         "provider_kind": ProviderKind.SIMULATED_OFFLINE,

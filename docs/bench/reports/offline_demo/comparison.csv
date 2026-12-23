@@ -1,4 +1,5 @@
-provider_id,display_name,model_name,is_simulated,overall_accuracy,grounding_mean_iou,click_success_rate,navigation_success_rate,spl,average_steps_all,repeated_action_rate,ttft_mean_ms,latency_mean_ms,total_tokens,estimated_cost_usd,lod_delta_low_minus_high
-mock_oracle_noisy,[SIMULATED] Perturbed Spatial Baseline,sim-spatial-perturbed-v1,True,0.9074,0.629,0.9375,1.0,0.9818,5.58,0.1045,,0.01,0,0.0,-0.4167
-mock_loop_prone,[SIMULATED] Loop-Prone Agent Baseline,sim-loop-prone-v1,True,0.6944,0.4644,0.7174,0.25,0.2254,9.58,0.4783,,0.01,0,0.0,-0.5
-mock_center_bias,[SIMULATED] Center-Bias Blind Heuristic,sim-center-heuristic-v1,True,0.3333,0.2156,0.1875,0.0,0.0,4.83,0.8103,,0.02,0,0.0,0.0
+provider_id,display_name,model_name,action_mode,is_simulated,overall_accuracy,grounding_mean_iou,click_success_rate,navigation_success_rate,spl,average_steps_all,repeated_action_rate,tool_call_rate,avg_tool_calls,hybrid_gain_spl,context_token_overhead,ttft_mean_ms,latency_mean_ms,total_tokens,estimated_cost_usd,lod_delta_low_minus_high
+mock_hybrid_mcp,[SIMULATED] Hybrid Vision + MCP Agent,sim-hybrid-vision-mcp-v1,hybrid_mcp,True,0.9074,0.629,0.9375,1.0,0.9879,5.17,0.0323,0.2258,1.17,0.0061,5992,,0.01,5992,0.0,-0.4167
+mock_oracle_noisy,[SIMULATED] Perturbed Spatial Baseline,sim-spatial-perturbed-v1,vision_only,True,0.9074,0.629,0.9375,1.0,0.9818,5.58,0.1045,0.0,0.0,,0,,0.01,0,0.0,-0.4167
+mock_loop_prone,[SIMULATED] Loop-Prone Agent Baseline,sim-loop-prone-v1,vision_only,True,0.6944,0.4644,0.7174,0.25,0.2254,9.58,0.4783,0.0,0.0,,0,,0.01,0,0.0,-0.5
+mock_center_bias,[SIMULATED] Center-Bias Blind Heuristic,sim-center-heuristic-v1,vision_only,True,0.3333,0.2156,0.1875,0.0,0.0,4.83,0.8103,0.0,0.0,,0,,0.01,0,0.0,0.0

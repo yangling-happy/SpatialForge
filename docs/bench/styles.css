@@ -163,7 +163,23 @@ body.theme-light .topbar { background: rgba(255, 255, 255, 0.9); }
 .badge-live { background: var(--green); color: #052e16; }
 .badge-pass { background: var(--green-soft); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.35); }
 .badge-fail { background: var(--red-soft); color: var(--red); border: 1px solid rgba(239, 68, 68, 0.35); }
+.badge-mcp { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(59, 130, 246, 0.35); }
 .badge-neutral { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+
+.hybrid-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+.hybrid-metric {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+}
+.hybrid-metric-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+.hybrid-metric-val { font-size: 17px; font-weight: 700; font-family: var(--font-mono); }
+.hybrid-metric-sub { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
 
 /* Main container */
 .main-wrap {
@@ -177,9 +193,12 @@ body.theme-light .topbar { background: rgba(255, 255, 255, 0.9); }
 /* Cards & Grids */
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 16px;
+}
+@media (max-width: 900px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .kpi-card {
   background: var(--surface);
@@ -222,11 +241,11 @@ body.theme-light .topbar { background: rgba(255, 255, 255, 0.9); }
 table.data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 11.5px;
 }
 table.data-table th, table.data-table td {
   text-align: left;
-  padding: 8px 10px;
+  padding: 7px 7px;
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
@@ -409,6 +428,7 @@ pre.code-box {
   font-size: 11.5px;
 }
 .step-chip.active { border-color: var(--accent); background: var(--accent-soft); }
+.step-chip.mcp-used { border-color: var(--accent); color: var(--accent); }
 .step-chip.loop-warn { border-color: var(--red); background: var(--red-soft); color: var(--red); }
 
 /* LOD 3-column comparison */

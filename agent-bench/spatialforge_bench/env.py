@@ -3,10 +3,20 @@
 from __future__ import annotations
 
 import math
+from typing import Any
 
-from .schemas import CameraPose, NavigationEpisodeResult, NavigationEpisodeSpec, NavigationStepTrace, Vec3
+from .schemas import (
+    CameraPose,
+    EvalActionMode,
+    NavigationEpisodeResult,
+    NavigationEpisodeSpec,
+    NavigationStepTrace,
+    Vec3,
+)
 
 VALID_ACTIONS = ("move_forward", "turn_left", "turn_right", "stop")
+MCP_SCHEMA_TOKENS_PER_EPISODE = 420
+MCP_TOOL_RESPONSE_TOKENS = 68
 INVERSE_ACTION = {
     "turn_left": "turn_right",
     "turn_right": "turn_left",
@@ -28,9 +38,12 @@ class StoreNavigationEnv:
         self,
         spec: NavigationEpisodeSpec,
         views_by_id: dict[str, tuple[str, CameraPose]],
+        *,
+        action_mode: EvalActionMode = EvalActionMode.VISION_ONLY,
     ) -> None:
         self.spec = spec
         self.views_by_id = views_by_id
+        self.action_mode = action_mode
         self.node_index = spec.start_node_index
         self.heading_bucket = spec.start_heading_bucket
         self.step_count = 0
@@ -106,12 +119,56 @@ class StoreNavigationEnv:
             return True, "revisited_state_no_progress"
         return False, None
 
+    def query_mcp_spatial_tool(
+        self,
+        tool_name: str,
+        args: dict[str, Any] | None = None,
+    ) -> tuple[dict[str, Any], int]:
+        """Anti-leakage SpatialForge MCP spatial query tool callable during Hybrid episodes.
+
+        Returns structured relative heading guidance, remaining distance, and neutral landmark
+        context (never exposes raw scene_id or dataset metadata) plus exact token overhead.
+        """
+        cur_node = self.spec.nodes[self.node_index]
+        next_idx = min(self.spec.goal_node_index, self.node_index + 1)
+        next_node = self.spec.nodes[next_idx]
+        alignment = (
+            "aligned_forward"
+            if self.heading_bucket == 0
+            else ("yaw_left_45deg_need_turn_right" if self.heading_bucket < 0 else "yaw_right_45deg_need_turn_left")
+        )
+        remaining_steps = max(0, self.spec.goal_node_index - self.node_index)
+        if tool_name == "inspect_store_spatial":
+            payload: dict[str, Any] = {
+                "tool": "inspect_store_spatial",
+                "current_landmark": cur_node.neutral_landmark,
+                "next_landmark": next_node.neutral_landmark,
+                "distance_to_goal_m": self.distance_to_goal_m(),
+                "at_goal_node": self.node_index == self.spec.goal_node_index,
+            }
+            return payload, MCP_TOOL_RESPONSE_TOKENS - 12
+
+        payload = {
+            "tool": "plan_last100m_route",
+            "alignment": alignment,
+            "remaining_distance_m": self.distance_to_goal_m(),
+            "remaining_waypoints": remaining_steps,
+            "next_landmark": next_node.neutral_landmark,
+            "recommended_action": self.optimal_action(),
+        }
+        return payload, MCP_TOOL_RESPONSE_TOKENS
+
     def step(
         self,
         action: str,
         raw_output: str = "",
         latency_ms: float = 0.0,
         tokens: int = 0,
+        *,
+        mcp_tool_called: str | None = None,
+        mcp_tool_args: dict[str, Any] | None = None,
+        mcp_tool_response_summary: str | None = None,
+        mcp_context_tokens: int = 0,
     ) -> tuple[bool, NavigationStepTrace]:
         if self.done:
             raise RuntimeError("Cannot call step() on a finished episode.")
@@ -169,9 +226,13 @@ class StoreNavigationEnv:
             step_distance_m=round(step_dist, 3),
             is_repeated_action=is_rep,
             loop_reason=loop_reason,
+            mcp_tool_called=mcp_tool_called,
+            mcp_tool_args=mcp_tool_args,
+            mcp_tool_response_summary=mcp_tool_response_summary,
+            mcp_context_tokens=mcp_context_tokens,
             raw_output=raw_output,
             latency_ms=round(latency_ms, 2),
-            tokens=tokens,
+            tokens=tokens + mcp_context_tokens,
         )
         self.trace.append(trace_item)
 
@@ -194,6 +255,9 @@ class StoreNavigationEnv:
         repeated_count = sum(1 for t in self.trace if t.is_repeated_action)
         denom = max(1, len(self.trace))
         rep_rate = repeated_count / denom
+        tool_calls = sum(1 for t in self.trace if t.mcp_tool_called)
+        tool_resp_tokens = sum(t.mcp_context_tokens for t in self.trace)
+        schema_tokens = MCP_SCHEMA_TOKENS_PER_EPISODE if self.action_mode == EvalActionMode.HYBRID_MCP else 0
         if self.success and self.spec.optimal_path_m > 0:
             spl = self.spec.optimal_path_m / max(self.path_length_m, self.spec.optimal_path_m)
         else:
@@ -204,6 +268,7 @@ class StoreNavigationEnv:
             lod_tier=self.spec.lod_tier,
             goal_description=self.spec.goal_description,
             goal_description_zh=self.spec.goal_description_zh,
+            action_mode=self.action_mode,
             success=self.success,
             spl=round(spl, 4),
             steps=len(self.trace),
@@ -212,6 +277,8 @@ class StoreNavigationEnv:
             optimal_path_m=round(self.spec.optimal_path_m, 3),
             repeated_action_count=repeated_count,
             repeated_action_rate=round(rep_rate, 4),
+            tool_calls_count=tool_calls,
+            tool_context_tokens=schema_tokens + tool_resp_tokens,
             termination_reason=self.termination_reason,
             trace=list(self.trace),
         )

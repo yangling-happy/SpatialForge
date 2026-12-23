@@ -15,7 +15,7 @@ from .dataset_generator import (
 )
 from .providers import create_provider, list_provider_presets
 from .runner import export_comparison_bundle, export_report_artifacts, run_benchmark
-from .schemas import BudgetPolicy
+from .schemas import BudgetPolicy, EvalActionMode
 
 
 def _cmd_plan_cameras(args: argparse.Namespace) -> None:
@@ -87,11 +87,18 @@ def _cmd_run(args: argparse.Namespace) -> None:
     scene_filter = {s.strip() for s in args.scenes.split(",") if s.strip()} if args.scenes else None
     lod_filter = {tier.strip() for tier in args.lods.split(",") if tier.strip()} if args.lods else None
 
+    mode_str = args.mode
+    if mode_str == "auto":
+        mode_str = "hybrid_mcp" if args.provider == "mock_hybrid_mcp" else "vision_only"
+    action_mode = EvalActionMode(mode_str)
+
     report = run_benchmark(
         Path(args.dataset_dir).resolve(),
         provider,
         budget,
         run_seed=args.seed,
+        action_mode=action_mode,
+        baseline_vision_spl=args.baseline_vision_spl,
         task_filter=task_filter,
         scene_filter=scene_filter,
         lod_filter=lod_filter,
@@ -100,12 +107,22 @@ def _cmd_run(args: argparse.Namespace) -> None:
     )
     artifacts = export_report_artifacts(report, Path(args.out_dir).resolve())
     m = report.metrics
+    hm = m.hybrid_mcp
+    hybrid_line = (
+        f"  HybridMCP: ToolCallRate={hm.tool_call_rate:.3f} | AvgCalls={hm.avg_tool_calls:.2f} | "
+        f"ContextOverhead={hm.context_token_overhead} tok"
+        + (f" | SPLGain={hm.hybrid_gain_spl:+.3f}" if hm.hybrid_gain_spl is not None else "")
+        + "\n"
+        if action_mode == EvalActionMode.HYBRID_MCP
+        else ""
+    )
     print(
         f"[{report.result_badge}] {report.provider.provider_id} ({report.provider.model_name})\n"
         f"  Accuracy={m.overall_accuracy:.3f} | mIoU={m.grounding_mean_iou:.3f} (IoU@0.5={m.grounding_iou_at_50:.3f}) | "
         f"ClickSR={m.click_success_rate:.3f}\n"
         f"  NavSR={m.navigation_success_rate:.3f} | SPL={m.spl:.3f} | AvgSteps={m.average_steps_all:.2f} | "
         f"RepeatedActionRate={m.repeated_action_rate:.3f}\n"
+        f"{hybrid_line}"
         f"  Tokens={m.total_tokens} | Cost=${m.estimated_cost_usd:.4f} | Report={artifacts['report_json']}"
     )
 
@@ -150,6 +167,18 @@ def build_parser() -> argparse.ArgumentParser:
     p_run = sub.add_parser("run", help="Run evaluation for a provider with strict budget guardrails")
     p_run.add_argument("--dataset-dir", default="../docs/bench/datasets/v1.0.0")
     p_run.add_argument("--provider", default="mock_oracle_noisy")
+    p_run.add_argument(
+        "--mode",
+        choices=["auto", "vision_only", "hybrid_mcp"],
+        default="auto",
+        help="Evaluation action space: vision_only or hybrid_mcp (OSWorld-MCP paradigm)",
+    )
+    p_run.add_argument(
+        "--baseline-vision-spl",
+        type=float,
+        default=None,
+        help="Optional paired Vision-Only SPL to compute hybrid_gain_spl directly",
+    )
     p_run.add_argument("--model", default=None)
     p_run.add_argument("--base-url", default=None)
     p_run.add_argument("--out-dir", default="../docs/bench/reports/offline_demo")

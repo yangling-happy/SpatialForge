@@ -1,7 +1,7 @@
 sample_id,task_type,scene_id,lod_tier,passed,score,iou,click_hit,failure_category,ttft_ms,latency_ms,total_tokens
-loc_7733039bcd,object_localization,real_sz_baozi,high,False,0.4276,0.4276,,low_iou_localization,,0.06,0
-loc_aadb8e34c4,object_localization,real_sz_baozi,high,True,0.5184,0.5184,,,,0.02,0
-loc_5c65d9e93d,object_localization,real_sz_baozi,high,True,0.6812,0.6812,,,,0.01,0
+loc_7733039bcd,object_localization,real_sz_baozi,high,False,0.4276,0.4276,,low_iou_localization,,0.08,0
+loc_aadb8e34c4,object_localization,real_sz_baozi,high,True,0.5184,0.5184,,,,0.03,0
+loc_5c65d9e93d,object_localization,real_sz_baozi,high,True,0.6812,0.6812,,,,0.02,0
 rel_lr_6fb7da4093,spatial_relation,real_sz_baozi,high,False,0.0,,,spatial_relation_flip_horizontal,,0.02,0
 rel_lr_b9d1e9a35a,spatial_relation,real_sz_baozi,high,False,0.0,,,spatial_relation_flip_horizontal,,0.01,0
 rel_fb_3057edff2f,spatial_relation,real_sz_baozi,high,True,1.0,,,,,0.01,0
@@ -168,7 +168,7 @@ nav1_73bbb92923,navigation_next_step,corner_craft_bakery,high,True,1.0,,,,,0.01,
 nav1_b3e81003ee,navigation_next_step,corner_craft_bakery,high,True,1.0,,,,,0.01,0
 nav1_9bfdf2ed3e,navigation_next_step,corner_craft_bakery,high,True,1.0,,,,,0.01,0
 nav1_7cd2e4bb6c,navigation_next_step,corner_craft_bakery,high,True,1.0,,,,,0.01,0
-clk_bf6f262691,click_grounding,corner_craft_bakery,high,True,1.0,,True,,,0.02,0
+clk_bf6f262691,click_grounding,corner_craft_bakery,high,True,1.0,,True,,,0.01,0
 clk_4a1354fe93,click_grounding,corner_craft_bakery,high,True,1.0,,True,,,0.01,0
 clk_da163b933a,click_grounding,corner_craft_bakery,high,False,0.0,,False,click_outside_target,,0.01,0
 rep_6cf935c32a,repeated_action_detection,corner_craft_bakery,high,True,1.0,,,,,0.01,0

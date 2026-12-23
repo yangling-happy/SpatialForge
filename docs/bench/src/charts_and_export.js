@@ -29,6 +29,7 @@ export function exportReportsToCsv(reports) {
     'provider_id',
     'display_name',
     'model_name',
+    'action_mode',
     'is_simulated',
     'dataset_version',
     'overall_accuracy',
@@ -39,6 +40,10 @@ export function exportReportsToCsv(reports) {
     'spl',
     'average_steps_all',
     'repeated_action_rate',
+    'tool_call_rate',
+    'avg_tool_calls',
+    'hybrid_gain_spl',
+    'context_token_overhead',
     'ttft_mean_ms',
     'latency_mean_ms',
     'total_tokens',
@@ -48,10 +53,12 @@ export function exportReportsToCsv(reports) {
   const lines = [headers.join(',')];
   for (const r of reports) {
     const m = r.metrics;
+    const hm = m.hybrid_mcp || {};
     const row = [
       r.provider.provider_id,
       `"${String(r.provider.display_name).replaceAll('"', '""')}"`,
       r.provider.model_name,
+      r.action_mode || 'vision_only',
       r.is_simulated,
       r.dataset_version,
       m.overall_accuracy,
@@ -62,6 +69,10 @@ export function exportReportsToCsv(reports) {
       m.spl,
       m.average_steps_all,
       m.repeated_action_rate,
+      hm.tool_call_rate ?? 0,
+      hm.avg_tool_calls ?? 0,
+      hm.hybrid_gain_spl ?? '',
+      hm.context_token_overhead ?? 0,
       m.ttft_stats?.mean_ms ?? '',
       m.latency_stats?.mean_ms ?? '',
       m.total_tokens,

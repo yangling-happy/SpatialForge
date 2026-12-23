@@ -31,6 +31,11 @@ class ProviderKind(str, Enum):
     LIVE_API = "live_api"
 
 
+class EvalActionMode(str, Enum):
+    VISION_ONLY = "vision_only"
+    HYBRID_MCP = "hybrid_mcp"
+
+
 class Vec3(BaseModel):
     x: float
     y: float
@@ -284,6 +289,10 @@ class NavigationStepTrace(BaseModel):
     step_distance_m: float
     is_repeated_action: bool
     loop_reason: str | None = None
+    mcp_tool_called: str | None = None
+    mcp_tool_args: dict[str, Any] | None = None
+    mcp_tool_response_summary: str | None = None
+    mcp_context_tokens: int = 0
     raw_output: str = ""
     latency_ms: float = 0.0
     tokens: int = 0
@@ -295,6 +304,7 @@ class NavigationEpisodeResult(BaseModel):
     lod_tier: LodTier
     goal_description: str
     goal_description_zh: str
+    action_mode: EvalActionMode = EvalActionMode.VISION_ONLY
     success: bool
     spl: float
     steps: int
@@ -303,8 +313,22 @@ class NavigationEpisodeResult(BaseModel):
     optimal_path_m: float
     repeated_action_count: int
     repeated_action_rate: float
+    tool_calls_count: int = 0
+    tool_context_tokens: int = 0
     termination_reason: str
     trace: list[NavigationStepTrace]
+
+
+class HybridMcpMetrics(BaseModel):
+    """OSWorld-MCP style hybrid action-space telemetry comparing Vision+MCP vs Vision-Only."""
+
+    action_mode: EvalActionMode = EvalActionMode.VISION_ONLY
+    tool_call_rate: float = 0.0
+    avg_tool_calls: float = 0.0
+    hybrid_gain_spl: float | None = None
+    schema_tokens_overhead: int = 0
+    tool_response_tokens_total: int = 0
+    context_token_overhead: int = 0
 
 
 class LatencyStats(BaseModel):
@@ -334,6 +358,7 @@ class MetricsSummary(BaseModel):
     per_task_scores: dict[str, dict[str, Any]]
     lod_robustness: dict[str, Any]
     failure_breakdown: dict[str, int]
+    hybrid_mcp: HybridMcpMetrics | None = None
 
 
 class EvalReport(BaseModel):
@@ -342,6 +367,7 @@ class EvalReport(BaseModel):
     dataset_version: str
     dataset_seed: int
     run_seed: int
+    action_mode: EvalActionMode = EvalActionMode.VISION_ONLY
     provider: ProviderConfig
     is_simulated: bool
     result_badge: str

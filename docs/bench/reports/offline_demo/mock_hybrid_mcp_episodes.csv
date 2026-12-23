@@ -1,0 +1,13 @@
+episode_id,scene_id,lod_tier,action_mode,success,spl,steps,optimal_steps,path_length_m,optimal_path_m,repeated_action_count,repeated_action_rate,tool_calls_count,tool_context_tokens,termination_reason
+ep_0c9131bbcc,real_sz_baozi,high,hybrid_mcp,True,1.0,5,5,6.712,6.712,0,0.0,1,488,goal_reached
+ep_dd8a68b907,real_sz_baozi,high,hybrid_mcp,True,1.0,5,5,6.712,6.712,0,0.0,1,488,goal_reached
+ep_b5cb8bd118,real_sh_mall,high,hybrid_mcp,True,1.0,5,5,7.964,7.964,0,0.0,1,488,goal_reached
+ep_8b57b2028b,real_sh_mall,high,hybrid_mcp,True,1.0,5,5,7.964,7.964,0,0.0,1,488,goal_reached
+ep_7ce2bfcf0f,real_bj_hutong,high,hybrid_mcp,True,1.0,5,5,7.148,7.148,0,0.0,1,488,goal_reached
+ep_d2fa416ee7,real_bj_hutong,high,hybrid_mcp,True,1.0,5,5,7.148,7.148,0,0.0,1,488,goal_reached
+ep_cc38bba81f,mall_b1_coffee,high,hybrid_mcp,True,0.9294,7,5,4.258,3.958,1,0.1429,2,556,goal_reached
+ep_ae34252ceb,mall_b1_coffee,high,hybrid_mcp,True,0.9999,5,5,3.958,3.958,0,0.0,1,488,goal_reached
+ep_a2d6322ee5,office_bistro_kitchen,high,hybrid_mcp,True,0.9261,7,5,4.062,3.762,1,0.1429,2,556,goal_reached
+ep_0e023f931e,office_bistro_kitchen,high,hybrid_mcp,True,0.9999,5,5,3.762,3.762,0,0.0,1,488,goal_reached
+ep_ce68795236,corner_craft_bakery,high,hybrid_mcp,True,1.0,4,4,1.912,1.912,0,0.0,1,488,goal_reached
+ep_8279eb423f,corner_craft_bakery,high,hybrid_mcp,True,1.0,4,4,1.912,1.912,0,0.0,1,488,goal_reached

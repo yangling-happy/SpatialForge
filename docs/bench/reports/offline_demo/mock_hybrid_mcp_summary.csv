@@ -1,0 +1,2 @@
+provider_id,model_name,action_mode,is_simulated,dataset_version,overall_accuracy,grounding_mean_iou,grounding_iou_at_50,click_success_rate,navigation_success_rate,spl,average_steps_all,repeated_action_rate,tool_call_rate,avg_tool_calls,hybrid_gain_spl,context_token_overhead,ttft_mean_ms,latency_mean_ms,total_tokens,estimated_cost_usd
+mock_hybrid_mcp,sim-hybrid-vision-mcp-v1,hybrid_mcp,True,1.0.0,0.9074,0.629,0.75,0.9375,1.0,0.9879,5.17,0.0323,0.2258,1.17,0.0061,5992,,0.01,5992,0.0

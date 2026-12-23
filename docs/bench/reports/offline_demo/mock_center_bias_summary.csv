@@ -1,2 +1,2 @@
-provider_id,model_name,is_simulated,dataset_version,overall_accuracy,grounding_mean_iou,grounding_iou_at_50,click_success_rate,navigation_success_rate,spl,average_steps_all,repeated_action_rate,ttft_mean_ms,latency_mean_ms,total_tokens,estimated_cost_usd
-mock_center_bias,sim-center-heuristic-v1,True,1.0.0,0.3333,0.2156,0.1111,0.1875,0.0,0.0,4.83,0.8103,,0.02,0,0.0
+provider_id,model_name,action_mode,is_simulated,dataset_version,overall_accuracy,grounding_mean_iou,grounding_iou_at_50,click_success_rate,navigation_success_rate,spl,average_steps_all,repeated_action_rate,tool_call_rate,avg_tool_calls,hybrid_gain_spl,context_token_overhead,ttft_mean_ms,latency_mean_ms,total_tokens,estimated_cost_usd
+mock_center_bias,sim-center-heuristic-v1,vision_only,True,1.0.0,0.3333,0.2156,0.1111,0.1875,0.0,0.0,4.83,0.8103,0.0,0.0,,0,,0.01,0,0.0
