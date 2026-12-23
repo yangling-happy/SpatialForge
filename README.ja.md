@@ -19,7 +19,7 @@
   <a href="https://yangling-happy.github.io/SpatialForge/media/spatialforge-film-50s.mp4">
     <img src="docs/media/spatialforge-film-50s-poster.png" alt="SpatialForge 50秒プロモーション映像を見る（1080p・音声あり）" width="96%"/>
   </a>
-  <br/><sub>50秒ローンチ映像（1080p 音声あり）　<a href="https://yangling-happy.github.io/SpatialForge/media/spatialforge-film-50s.mp4">ブラウザで視聴</a>　<a href="docs/media/spatialforge-film-50s.mp4">MP4 ファイル</a>　<a href="https://yangling-happy.github.io/SpatialForge/">オンライン 3D デモ</a>　<a href="https://yangling-happy.github.io/SpatialForge/bench/">Agent Bench</a></sub>
+  <br/><sub>50秒ローンチ映像（1080p 音声あり）　<a href="https://yangling-happy.github.io/SpatialForge/media/spatialforge-film-50s.mp4">ブラウザで視聴</a>　<a href="docs/media/spatialforge-film-50s.mp4">MP4 ファイル</a>　<a href="https://yangling-happy.github.io/SpatialForge/">オンライン 3D デモ</a>　<a href="https://yangling-happy.github.io/SpatialForge/mcp-app/store-viewer.html">MCP App 3D カード</a>　<a href="https://yangling-happy.github.io/SpatialForge/bench/">Agent Bench</a></sub>
 </div>
 
 ---
@@ -109,9 +109,15 @@
 
 ---
 
+## Agent-Native CLI・MCP Server・MCP App
+
+AI エージェント向けに低トークンな構造化 CLI（`./scripts/spatialforge --json`）、7 ツール厳選の **MCP Server**（Python `stdio`＋Go Streamable HTTP `/mcp`）、対話内埋め込み 3D ビューア **MCP App**（[ライブプレビュー](https://yangling-happy.github.io/SpatialForge/mcp-app/store-viewer.html)）、クロスホスト Skill（[`skills/spatialforge/SKILL.md`](skills/spatialforge/SKILL.md)）を備えています。設定例は [`docs/MCP_AND_CLI.md`](docs/MCP_AND_CLI.md) を参照してください。
+
+---
+
 ## クイックスタート
 
-構成・API仕様：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · **Agent Bench**：[`agent-bench/`](agent-bench/README.md)（[評価ワークベンチ](https://yangling-happy.github.io/SpatialForge/bench/)）· 設計判断（ADR）：[`docs/adr/`](docs/adr/README.md) · 共通データ契約（SSOT）：[`contracts/`](contracts/README.md) · Colab 手順：[`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) · 前提知識・技術解説：[`docs/knowledge/`](docs/knowledge/README.md) · ハイライト：[`docs/highlights/`](docs/highlights/README.md) · 著作権表示：[`COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md)
+構成・API仕様：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) / **MCP & CLI**：[`docs/MCP_AND_CLI.md`](docs/MCP_AND_CLI.md) / **Agent Skill**：[`skills/spatialforge/SKILL.md`](skills/spatialforge/SKILL.md) / **Agent Bench**：[`agent-bench/`](agent-bench/README.md)（[評価ワークベンチ](https://yangling-happy.github.io/SpatialForge/bench/)） / 設計判断（ADR）：[`docs/adr/`](docs/adr/README.md) / 共通データ契約（SSOT）：[`contracts/`](contracts/README.md) / Colab 手順：[`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) / 前提知識：[`docs/knowledge/`](docs/knowledge/README.md) / ハイライト：[`docs/highlights/`](docs/highlights/README.md) / 著作権表示：[`COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md)
 
 ```bash
 make run                                                                            # Go ゲートウェイ＋オフライン PWA 3D UI 起動（GPU不要）

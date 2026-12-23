@@ -16,9 +16,10 @@ flowchart LR
         LOD --> SSE["FastAPI SSE Worker\ncloudflared Tunnel (colab/03)"]
     end
 
-    subgraph GATEWAY["3. Go Edge Gateway"]
-        SSE -->|POST /internal/workers/register| GO["gateway-go/\nCircuit Breaker · Token Bucket · /metrics"]
+    subgraph GATEWAY["3. Go Edge Gateway & Agent MCP"]
+        SSE -->|POST /internal/workers/register| GO["gateway-go/\nCircuit Breaker · Token Bucket · /mcp · /metrics"]
         GO -->|Zero-GPU Fallback| STATIC["docs/scenes/\nImmutable Store Manifests & 3-Tier .glb"]
+        GO --> MCPAPP["MCP Clients & CLI\n7-Tool MCP Server + ui://store-viewer"]
     end
 
     subgraph CLIENTS["4. Cross-Platform Clients (KMP Core)"]
@@ -34,9 +35,11 @@ flowchart LR
 
 | Directory | Responsibility | Primary Verification |
 | :--- | :--- | :--- |
-| `cloud/` | Python ingest, generic `StoreBlueprint` 3D onboarding (`blueprint_builder.py`), AABB solver, QLoRA/DPO, LOD baker & CLI | `ruff check .` + `pytest -v` |
+| `cloud/` | Python ingest, generic `StoreBlueprint` 3D onboarding (`blueprint_builder.py`), AABB solver, Agent-Native CLI (`cli.py`) & 7-tool stdio MCP Server (`mcp_server.py`) | `ruff check .` + `pytest -v` |
 | `colab/` | 4 self-contained Google Colab Pro+ GPU notebooks (01 SFT/DPO/GGUF, 02 VLM/LOD, 03 Live Worker, 04 Video→3DGS) | Validated JSON nbformat v4 |
-| `gateway-go/` | Standalone Go edge gateway with circuit breaker, token-bucket rate limiter, SSE proxy & offline store fallback | `go vet ./...` + `go test -v -race ./...` |
+| `gateway-go/` | Standalone Go edge gateway with circuit breaker, token-bucket rate limiter, SSE proxy, Streamable HTTP `/mcp` & offline store fallback | `go vet ./...` + `go test -v -race ./...` |
+| `skills/` | Cross-host Agent Skill (`skills/spatialforge/SKILL.md`) for Claude Code, Cursor, Codex & Antigravity | Verified by `scripts/verify_all.sh` |
+| `agent-bench/` | Multimodal spatial understanding & GUI agent evaluation suite (Vision-Only vs Hybrid Vision+MCP OSWorld-MCP mode) | `ruff check .` + `pytest -v` |
 | `shared/` | Kotlin Multiplatform shared core (`DeepLinkRouter`, `OfflineStorePack`, `BvhSpatialIndex`, `AdaptiveLodPolicy`) with `allWarningsAsErrors=true` | `./gradlew :shared:jvmTest :shared:compileKotlinJs :shared:compileKotlinIosSimulatorArm64` |
 | `androidApp/` | Native Android Jetpack Compose + Google Filament 3D viewport | `./gradlew :androidApp:compileDebugKotlin` |
 | `iosApp/` | Native iOS SwiftUI + RealityKit / ARKit 3D viewport | `swiftc -parse iosApp/SpatialForgeApp/*.swift` |
@@ -56,4 +59,5 @@ flowchart LR
 | `GET /api/v1/stores/{sceneId}/audit` | Consumer open-kitchen hygiene audit pins | Projected from local `scene.json` |
 | `POST /api/v1/blueprints/validate` | Validate `StoreBlueprint` JSON, pre-check AABB overlaps & estimate 3-tier LOD budget | Always handled directly by Go gateway (zero GPU required) |
 | `POST /api/v1/generate` | Live SSE streaming reconstruction via Colab GPU | Structured SSE offline notice when GPU worker is asleep |
+| `POST /mcp` (`GET /mcp`) | Streamable HTTP JSON-RPC 2.0 MCP Server (7 tools + 3 resources incl. `ui://spatialforge/store-viewer`) | Served natively from Go gateway with zero GPU required |
 | `GET /metrics` | Prometheus text exposition format | Always served from Go gateway memory counters |

@@ -1,4 +1,4 @@
-.PHONY: help lint test build run verify package ingest onboard bench-test bench-demo commercial film50 clean
+.PHONY: help lint test build run verify package ingest onboard bench-test bench-demo mcp-test cli-test commercial film50 clean
 
 SHELL := /bin/bash
 PYTHON := cloud/.venv/bin/python
@@ -62,6 +62,15 @@ bench-test: ## Run SpatialForge Agent Bench linter, dataset integrity check, and
 
 bench-demo: ## Reproduce zero-key SpatialForge Agent Bench v1.0.0 offline demo reports
 	bash agent-bench/scripts/reproduce_offline_demo.sh
+
+mcp-test: ## Run Python stdio MCP & Go Streamable HTTP /mcp protocol tests (with -race)
+	cd cloud && PYTHONPATH=. .venv/bin/pytest -v tests/test_mcp_and_cli.py
+	cd gateway-go && go test -v -race -run TestMCP ./...
+
+cli-test: ## Run Agent-Native CLI JSON & exit-code smoke tests
+	./scripts/spatialforge stores list --json >/dev/null
+	./scripts/spatialforge route plan real_sh_mall --lod low --json >/dev/null
+	cd cloud && PYTHONPATH=. .venv/bin/pytest -v tests/test_mcp_and_cli.py -k cli
 
 commercial: ## Render 20s 1080p60 Apple-style commercial promo video (docs/media/spatialforge-commercial-20s.mp4)
 	$(PYTHON) scripts/commercial/compose_soundtrack.py --out /tmp/sf_commercial_build/soundtrack.wav

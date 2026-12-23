@@ -19,7 +19,7 @@
   <a href="https://yangling-happy.github.io/SpatialForge/media/spatialforge-film-50s.mp4">
     <img src="docs/media/spatialforge-film-50s-poster.png" alt="观看 SpatialForge 50 秒产品宣传片（1080p 有声）" width="96%"/>
   </a>
-  <br/><sub>50 秒产品宣传片（1080p 有声）　<a href="https://yangling-happy.github.io/SpatialForge/media/spatialforge-film-50s.mp4">浏览器直接观看</a>　<a href="docs/media/spatialforge-film-50s.mp4">仓内 MP4</a>　<a href="https://yangling-happy.github.io/SpatialForge/">在线 3D 体验</a>　<a href="https://yangling-happy.github.io/SpatialForge/bench/">Agent Bench</a></sub>
+  <br/><sub>50 秒产品宣传片（1080p 有声）　<a href="https://yangling-happy.github.io/SpatialForge/media/spatialforge-film-50s.mp4">浏览器直接观看</a>　<a href="docs/media/spatialforge-film-50s.mp4">仓内 MP4</a>　<a href="https://yangling-happy.github.io/SpatialForge/">在线 3D 体验</a>　<a href="https://yangling-happy.github.io/SpatialForge/mcp-app/store-viewer.html">MCP App 3D 卡片</a>　<a href="https://yangling-happy.github.io/SpatialForge/bench/">Agent Bench</a></sub>
 </div>
 
 ---
@@ -109,26 +109,52 @@
 
 ---
 
+## Agent-Native CLI、精简 MCP Server 与 MCP App
+
+SpatialForge 现已面向 AI Agent 开放统一空间基础设施：提供低 Token 成本的结构化 CLI（`--json`）、仅暴露 7 个核心工具的 **MCP Server**（Python `stdio` 与 Go 边缘网关 Streamable HTTP `/mcp`）、对话内嵌的 **MCP App 交互式 3D 门店卡片**（[在线预览](https://yangling-happy.github.io/SpatialForge/mcp-app/store-viewer.html)）、跨宿主 [`SKILL.md`](skills/spatialforge/SKILL.md)，以及 `SpatialForge Agent Bench` 中的**纯视觉 vs 视觉与 MCP 混合动作空间评测**（[在线工作台](https://yangling-happy.github.io/SpatialForge/bench/)）。
+
+```bash
+./scripts/spatialforge stores list --json                         # 查询 3D 门店列表、LOD 体积与深链
+./scripts/spatialforge route plan real_sh_mall --lod low --json   # 规划最后 100 米室内动线与转向提示
+./scripts/spatialforge bench run --provider mock_hybrid_mcp --json # 运行离线模拟混合动作空间基准评测
+```
+
+直接粘贴至 Claude Desktop 或 Cursor MCP 配置（完整接入说明见 [`docs/MCP_AND_CLI.md`](docs/MCP_AND_CLI.md)）：
+
+```json
+{
+  "mcpServers": {
+    "spatialforge": {
+      "command": "/ABSOLUTE/PATH/TO/SpatialForge/scripts/spatialforge",
+      "args": ["mcp", "serve"]
+    }
+  }
+}
+```
+
+---
+
 ## 目录结构
 
 ```text
 SpatialForge/
-├── Makefile          # lint / test / build / run / verify / ingest / onboard / bench-test / bench-demo
-├── agent-bench/      # SpatialForge Agent Bench（独立多模态空间理解与 GUI Agent 评测模块）
-├── cloud/            # 视频抽帧脱敏 CLI、插件化门店原型、AABB 碰撞求解、QLoRA/DPO、LOD 烘焙
+├── Makefile          # lint / test / build / run / verify / onboard / mcp-test / cli-test / bench-demo
+├── agent-bench/      # SpatialForge Agent Bench（纯视觉与视觉+MCP 混合空间评测模块）
+├── cloud/            # 视频抽帧脱敏、插件化门店原型、AABB 求解、Agent CLI 与 7 工具 MCP Server
 ├── colab/            # 4 份 Colab Pro+ Notebook（微调、VLM/LOD、实时节点、3DGS）
 ├── contracts/        # 四端统一 JSON Schema 数据契约（场景清单 / 门店蓝图 / 校验响应）
-├── gateway-go/       # Go 边缘网关（熔断、限流、SSE 代理、离线兜底）
+├── gateway-go/       # 6.6MB Go 边缘网关（熔断、限流、SSE 代理、Streamable HTTP /mcp）
+├── skills/           # 跨宿主标准 Agent Skill（skills/spatialforge/SKILL.md）
 ├── shared/           # Kotlin Multiplatform 共享内核（Android / iOS / JVM / JS）
 ├── androidApp/       # Android Compose + Google Filament
 ├── iosApp/           # iOS SwiftUI + RealityKit / ARKit
 ├── desktop/          # Tauri v2 Rust 桌面端
-├── docs/             # Three.js WebGL2 离线 PWA、Agent Bench 工作台（/bench/）、.glb 场景与文档体系
+├── docs/             # Three.js WebGL2 PWA、MCP App（/mcp-app/）、Agent Bench（/bench/）与 .glb 场景
 ├── benchmarks/       # LOD、AABB 碰撞与真实视频实测 JSON
-└── scripts/          # verify_all.sh、package_deliverables.sh、launch_showcase.sh
+└── scripts/          # spatialforge CLI 入口、verify_all.sh、package_deliverables.sh
 ```
 
-架构与接口：[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · **多模态 Agent 评测模块**：[`agent-bench/`](agent-bench/README.zh-CN.md)（[在线评测工作台](https://yangling-happy.github.io/SpatialForge/bench/)）· 架构决策（ADR）：[`docs/adr/`](docs/adr/README.md) · 数据契约（SSOT）：[`contracts/`](contracts/README.md) · Colab 算力说明：[`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) · 前置知识库：[`docs/knowledge/`](docs/knowledge/README.md) · 项目亮点：[`docs/highlights/`](docs/highlights/README.md) · 版权与素材说明：[`COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md)。
+文档导航：架构与接口 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)，MCP 与 CLI 接入 [`docs/MCP_AND_CLI.md`](docs/MCP_AND_CLI.md)，Agent Skill [`skills/spatialforge/SKILL.md`](skills/spatialforge/SKILL.md)，多模态评测 [`agent-bench/`](agent-bench/README.zh-CN.md)（[在线评测工作台](https://yangling-happy.github.io/SpatialForge/bench/)），架构决策 [`docs/adr/`](docs/adr/README.md)，数据契约 [`contracts/`](contracts/README.md)，Colab 算力说明 [`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md)，前置知识库 [`docs/knowledge/`](docs/knowledge/README.md)，项目亮点 [`docs/highlights/`](docs/highlights/README.md)，版权声明 [`COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md)。
 
 ---
 

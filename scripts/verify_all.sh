@@ -63,6 +63,10 @@ from pathlib import Path
 
 required = [
     "docs/index.html",
+    "docs/mcp-app/store-viewer.html",
+    "docs/MCP_AND_CLI.md",
+    "skills/spatialforge/SKILL.md",
+    "scripts/spatialforge",
     "docs/scenes/catalog.json",
     "docs/media/product-user-flow.gif",
     "docs/media/spatialforge-demo.mp4",

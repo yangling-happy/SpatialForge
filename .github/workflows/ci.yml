@@ -101,8 +101,12 @@ jobs:
               "contracts/scene-manifest.schema.json",
               "contracts/store-blueprint.schema.json",
               "contracts/blueprint-validation.schema.json",
+              "docs/mcp-app/store-viewer.html",
+              "docs/MCP_AND_CLI.md",
+              "skills/spatialforge/SKILL.md",
+              "scripts/spatialforge",
           ):
-              assert Path(schema).exists(), f"Missing contract schema: {schema}"
+              assert Path(schema).exists(), f"Missing contract/agent deliverable: {schema}"
           catalog = json.loads(Path("docs/scenes/catalog.json").read_text())
           assert len(catalog["scenes"]) >= 3
           for s in catalog["scenes"]:

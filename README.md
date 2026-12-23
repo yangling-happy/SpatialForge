@@ -18,7 +18,7 @@
   <a href="https://yangling-happy.github.io/SpatialForge/media/spatialforge-film-50s.mp4">
     <img src="docs/media/spatialforge-film-50s-poster.png" alt="Watch the 50s SpatialForge Launch Film (1080p, Sound On)" width="96%"/>
   </a>
-  <br/><sub>50s Launch Film (1080p, Sound On) &nbsp;&nbsp; <a href="https://yangling-happy.github.io/SpatialForge/media/spatialforge-film-50s.mp4">Watch in Browser</a> &nbsp;&nbsp; <a href="docs/media/spatialforge-film-50s.mp4">Download MP4</a> &nbsp;&nbsp; <a href="https://yangling-happy.github.io/SpatialForge/">Live 3D Store Map</a> &nbsp;&nbsp; <a href="https://yangling-happy.github.io/SpatialForge/bench/">Agent Bench</a></sub>
+  <br/><sub>50s Launch Film (1080p, Sound On) &nbsp;&nbsp; <a href="https://yangling-happy.github.io/SpatialForge/media/spatialforge-film-50s.mp4">Watch in Browser</a> &nbsp;&nbsp; <a href="docs/media/spatialforge-film-50s.mp4">Download MP4</a> &nbsp;&nbsp; <a href="https://yangling-happy.github.io/SpatialForge/">Live 3D Store Map</a> &nbsp;&nbsp; <a href="https://yangling-happy.github.io/SpatialForge/mcp-app/store-viewer.html">MCP App 3D Card</a> &nbsp;&nbsp; <a href="https://yangling-happy.github.io/SpatialForge/bench/">Agent Bench</a></sub>
 </div>
 
 ---
@@ -108,26 +108,52 @@ Tested end-to-end across 5 clips (`video_ingest.py` blur filtering + face blur +
 
 ---
 
+## Agent-Native CLI, Slim MCP Server & MCP App
+
+SpatialForge exposes a shared spatial kernel for AI agents via a zero-overhead CLI (`--json`), a **7-tool MCP Server** (Python `stdio` + Go Streamable HTTP `/mcp`), an embeddable **MCP App 3D store card** ([live preview](https://yangling-happy.github.io/SpatialForge/mcp-app/store-viewer.html)), a cross-host [`SKILL.md`](skills/spatialforge/SKILL.md), and **Hybrid Vision+MCP** evaluation inside [`SpatialForge Agent Bench`](https://yangling-happy.github.io/SpatialForge/bench/).
+
+```bash
+./scripts/spatialforge stores list --json                      # List 3D stores, LOD KB budgets & links
+./scripts/spatialforge route plan real_sh_mall --lod low --json # Last-100m indoor route + turn hints
+./scripts/spatialforge bench run --provider mock_hybrid_mcp --json # Offline Vision+MCP benchmark (simulated)
+```
+
+Paste into Claude Desktop or Cursor MCP config (full guide: [`docs/MCP_AND_CLI.md`](docs/MCP_AND_CLI.md)):
+
+```json
+{
+  "mcpServers": {
+    "spatialforge": {
+      "command": "/ABSOLUTE/PATH/TO/SpatialForge/scripts/spatialforge",
+      "args": ["mcp", "serve"]
+    }
+  }
+}
+```
+
+---
+
 ## Project Structure
 
 ```text
 SpatialForge/
-├── Makefile          # lint / test / build / run / verify / ingest / onboard / bench-test / bench-demo
-├── agent-bench/      # SpatialForge Agent Bench (multimodal spatial & GUI agent evaluation suite)
-├── cloud/            # Video ingest, OCP archetype plugins, AABB solver, QLoRA/DPO & LOD baker
+├── Makefile          # lint / test / build / run / verify / onboard / mcp-test / cli-test / bench-demo
+├── agent-bench/      # SpatialForge Agent Bench (Vision-Only vs Hybrid Vision+MCP evaluation suite)
+├── cloud/            # Video ingest, OCP archetypes, AABB solver, Agent-Native CLI & 7-tool MCP Server
 ├── colab/            # 4 Colab Pro+ notebooks (SFT, VLM/LOD, Worker, 3DGS)
 ├── contracts/        # Cross-stack JSON Schema SSOT (scene manifest, blueprint & validation)
-├── gateway-go/       # Go edge gateway (circuit breaker, rate limit, SSE, fallback)
+├── gateway-go/       # 6.6MB Go edge gateway (circuit breaker, rate limit, SSE, Streamable HTTP /mcp)
+├── skills/           # Cross-host Agent Skill (skills/spatialforge/SKILL.md)
 ├── shared/           # Kotlin Multiplatform core (Android / iOS / JVM / JS)
 ├── androidApp/       # Android Compose + Google Filament
 ├── iosApp/           # iOS SwiftUI + RealityKit / ARKit
 ├── desktop/          # Tauri v2 Rust desktop shell
-├── docs/             # Three.js WebGL2 PWA, Agent Bench UI (/bench/), .glb scenes, ADRs & knowledge docs
+├── docs/             # Three.js WebGL2 PWA, MCP App (/mcp-app/), Agent Bench (/bench/) & .glb scenes
 ├── benchmarks/       # LOD, collision & real-video GPU JSON benchmarks
-└── scripts/          # verify_all.sh, package_deliverables.sh, launch_showcase.sh
+└── scripts/          # spatialforge CLI wrapper, verify_all.sh, package_deliverables.sh
 ```
 
-Architecture & API: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · **Agent Bench**: [`agent-bench/`](agent-bench/README.md) ([Live Workbench](https://yangling-happy.github.io/SpatialForge/bench/)) · ADRs: [`docs/adr/`](docs/adr/README.md) · Contracts (SSOT): [`contracts/`](contracts/README.md) · Colab guide: [`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) · Knowledge base: [`docs/knowledge/`](docs/knowledge/README.md) · Highlights: [`docs/highlights/`](docs/highlights/README.md) · Copyright: [`COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md).
+Architecture & API: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · **MCP & CLI**: [`docs/MCP_AND_CLI.md`](docs/MCP_AND_CLI.md) · **Agent Skill**: [`skills/spatialforge/SKILL.md`](skills/spatialforge/SKILL.md) · **Agent Bench**: [`agent-bench/`](agent-bench/README.md) ([Live Workbench](https://yangling-happy.github.io/SpatialForge/bench/)) · ADRs: [`docs/adr/`](docs/adr/README.md) · Contracts (SSOT): [`contracts/`](contracts/README.md) · Colab guide: [`docs/COLAB_PLAYBOOK.md`](docs/COLAB_PLAYBOOK.md) · Knowledge base: [`docs/knowledge/`](docs/knowledge/README.md) · Highlights: [`docs/highlights/`](docs/highlights/README.md) · Copyright: [`COPYRIGHT_AND_ATTRIBUTION.md`](docs/legal/COPYRIGHT_AND_ATTRIBUTION.md).
 
 ---
 
