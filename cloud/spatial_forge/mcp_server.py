@@ -27,8 +27,10 @@ from spatial_forge.agent_api import (
     run_spatial_bench_action,
     validate_store_blueprint,
 )
+from spatial_forge.contracts_loader import load_mcp_tools_spec
 
-MCP_PROTOCOL_VERSION = "2025-06-18"
+_MCP_SPEC = load_mcp_tools_spec()
+MCP_PROTOCOL_VERSION: str = str(_MCP_SPEC["protocol_version"])
 SERVER_INFO = {
     "name": "spatialforge-mcp",
     "version": "0.3.0",
@@ -40,136 +42,8 @@ SERVER_INSTRUCTIONS = (
     "plan_last100m_route to render an interactive 3D store card via MCP Apps."
 )
 
-_VIEWER_META = {
-    "ui": {
-        "resourceUri": MCP_APP_RESOURCE_URI,
-    },
-    "ui/resourceUri": MCP_APP_RESOURCE_URI,
-}
-
-# Strictly 7 cohesive tools — compact schemas keep context overhead minimal (~1.1k tokens total)
-TOOL_DEFINITIONS: list[dict[str, Any]] = [
-    {
-        "name": "list_stores",
-        "title": "List 3D Stores",
-        "description": "List registered 3D stores with LOD sizes (KB), hygiene scores, pickup codes, and deep links.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "scene_type": {
-                    "type": "string",
-                    "enum": ["real_video_architecture", "synthetic_store"],
-                    "description": "Optional filter by store source type.",
-                },
-            },
-            "additionalProperties": False,
-        },
-    },
-    {
-        "name": "inspect_store_spatial",
-        "title": "Inspect Store 3D Spatial Layout",
-        "description": "Inspect a store's 3D room bounds, landmarks, open-kitchen audit items, and privacy-masked keyframes.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "scene_id": {"type": "string", "description": "Store scene ID (e.g. real_sh_mall, real_bj_hutong, real_sz_baozi)."},
-            },
-            "required": ["scene_id"],
-            "additionalProperties": False,
-        },
-    },
-    {
-        "name": "plan_last100m_route",
-        "title": "Plan Last-100m Route",
-        "description": "Plan step-by-step last-100m indoor/alley route with 3D turn hints, distance, walking seconds, and interactive 3D card.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "scene_id": {"type": "string", "description": "Target store scene ID."},
-                "start_step": {"type": "integer", "minimum": 1, "default": 1, "description": "Starting waypoint index (1-based)."},
-                "lod": {"type": "string", "enum": ["high", "mid", "low"], "default": "low"},
-                "mode": {"type": "string", "enum": ["rider", "consumer"], "default": "rider"},
-            },
-            "required": ["scene_id"],
-            "additionalProperties": False,
-        },
-        "_meta": _VIEWER_META,
-    },
-    {
-        "name": "validate_store_blueprint",
-        "title": "Validate Store Blueprint",
-        "description": "Validate a new store StoreBlueprint JSON against contracts, run AABB collision pre-check, and estimate 3-tier LOD sizes.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "blueprint": {"type": "object", "description": "StoreBlueprint payload matching contracts/store-blueprint.schema.json."},
-            },
-            "required": ["blueprint"],
-            "additionalProperties": False,
-        },
-    },
-    {
-        "name": "onboard_store",
-        "title": "Onboard Store to 3D",
-        "description": "Dry-run validate (default) or bake a new 3-tier LOD 3D store from a StoreBlueprint or smartphone walkthrough video.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "blueprint": {"type": "object", "description": "Optional StoreBlueprint JSON object."},
-                "video_path": {"type": "string", "description": "Optional local walkthrough video path."},
-                "name": {"type": "string", "description": "Store display name."},
-                "archetype": {
-                    "type": "string",
-                    "enum": ["urban_village_street", "underground_mall_b1", "hutong_courtyard", "mall_open_kitchen"],
-                    "default": "urban_village_street",
-                },
-                "signage": {"type": "string", "description": "Front fascia signage text."},
-                "floor": {"type": "string", "description": "Floor tag (e.g. B1-12)."},
-                "pickup": {"type": "string", "default": "A01", "description": "Rider pickup code."},
-                "dry_run": {"type": "boolean", "default": True, "description": "Validate without writing files (default: true)."},
-                "out_docs_dir": {"type": "string", "description": "Optional isolated output directory when dry_run=false."},
-            },
-            "additionalProperties": False,
-        },
-    },
-    {
-        "name": "get_store_viewer",
-        "title": "Open Interactive 3D Store Viewer",
-        "description": "Return camera pose, deep link, and interactive MCP App 3D store viewer for any store, mode, and LOD tier.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "scene_id": {"type": "string", "default": "real_sh_mall", "description": "Store scene ID (defaults to real_sh_mall)."},
-                "mode": {"type": "string", "enum": ["rider", "consumer"], "default": "rider"},
-                "lod": {"type": "string", "enum": ["high", "mid", "low"], "default": "low"},
-                "lang": {"type": "string", "enum": ["zh-CN", "en", "ja"], "default": "zh-CN"},
-                "focus_target": {"type": "string", "description": "Optional landmark, waypoint, or kitchen area keyword to focus camera on."},
-            },
-            "additionalProperties": False,
-        },
-        "_meta": _VIEWER_META,
-    },
-    {
-        "name": "run_spatial_bench",
-        "title": "Run SpatialForge Agent Bench",
-        "description": "Execute reproducible zero-key offline SpatialForge Agent Bench (Vision-Only or Hybrid Vision+MCP) and return metrics.",
-        "inputSchema": {
-            "type": "object",
-            "properties": {
-                "provider": {
-                    "type": "string",
-                    "enum": ["mock_hybrid_mcp", "mock_oracle_noisy", "mock_loop_prone", "mock_center_bias"],
-                    "default": "mock_hybrid_mcp",
-                },
-                "mode": {"type": "string", "enum": ["vision_only", "hybrid_mcp"], "description": "Action space mode."},
-                "max_samples": {"type": "integer", "minimum": 1, "maximum": 180, "default": 24},
-                "max_episodes": {"type": "integer", "minimum": 1, "maximum": 12, "default": 6},
-                "seed": {"type": "integer", "default": 20261219},
-            },
-            "additionalProperties": False,
-        },
-    },
-]
+# Loaded directly from canonical SSOT `contracts/mcp-tools.json` (strictly 7 cohesive tools)
+TOOL_DEFINITIONS: list[dict[str, Any]] = list(_MCP_SPEC["tools"])
 
 
 class SpatialForgeMCPServer:
