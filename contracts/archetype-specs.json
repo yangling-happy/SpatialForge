@@ -1,0 +1,96 @@
+{
+  "$schema": "https://spatialforge.dev/contracts/archetype-specs.json",
+  "version": "1.0.0",
+  "weak_signal_max_low_kb": 650.0,
+  "hero_prop_budget": {
+    "high_kb_per_prop": 185.0,
+    "mid_kb_ratio": 0.42,
+    "low_kb_ratio": 0.18,
+    "high_triangles_per_prop": 6500,
+    "low_triangles_per_prop": 1100
+  },
+  "low_triangle_ratio": 0.18,
+  "base_object_count": 8,
+  "archetypes": {
+    "urban_village_street": {
+      "high_tris": 96000,
+      "high_kb": 1980.0,
+      "mid_kb": 890.0,
+      "low_kb": 380.0
+    },
+    "underground_mall_b1": {
+      "high_tris": 68000,
+      "high_kb": 1020.0,
+      "mid_kb": 480.0,
+      "low_kb": 225.0
+    },
+    "hutong_courtyard": {
+      "high_tris": 138000,
+      "high_kb": 2240.0,
+      "mid_kb": 1120.0,
+      "low_kb": 590.0
+    },
+    "mall_open_kitchen": {
+      "high_tris": 112000,
+      "high_kb": 1860.0,
+      "mid_kb": 780.0,
+      "low_kb": 345.0
+    }
+  },
+  "core_fixture_aabbs": [
+    {
+      "id": "main_storefront",
+      "min_x": -2.32,
+      "max_x": 2.32,
+      "min_y": 0.2,
+      "max_y": 3.35,
+      "min_z": -2.22,
+      "max_z": 0.12
+    },
+    {
+      "id": "open_kitchen_counter",
+      "min_x": -2.04,
+      "max_x": -0.26,
+      "min_y": 0.2,
+      "max_y": 1.92,
+      "min_z": 0.36,
+      "max_z": 1.08
+    },
+    {
+      "id": "pickup_station",
+      "min_x": 0.64,
+      "max_x": 1.8,
+      "min_y": 0.2,
+      "max_y": 1.62,
+      "min_z": 0.41,
+      "max_z": 1.03
+    },
+    {
+      "id": "entry_landmark",
+      "min_x": -2.71,
+      "max_x": -1.99,
+      "min_y": 0.2,
+      "max_y": 2.02,
+      "min_z": 1.39,
+      "max_z": 1.85
+    },
+    {
+      "id": "culinary_equipment",
+      "min_x": -2.92,
+      "max_x": -2.12,
+      "min_y": 0.2,
+      "max_y": 1.52,
+      "min_z": 0.37,
+      "max_z": 0.99
+    },
+    {
+      "id": "courtyard_seating",
+      "min_x": 1.41,
+      "max_x": 2.83,
+      "min_y": 0.2,
+      "max_y": 1.28,
+      "min_z": 1.21,
+      "max_z": 1.89
+    }
+  ]
+}

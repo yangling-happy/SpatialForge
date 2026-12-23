@@ -101,6 +101,8 @@ jobs:
               "contracts/scene-manifest.schema.json",
               "contracts/store-blueprint.schema.json",
               "contracts/blueprint-validation.schema.json",
+              "contracts/archetype-specs.json",
+              "contracts/mcp-tools.json",
               "docs/mcp-app/store-viewer.html",
               "docs/MCP_AND_CLI.md",
               "skills/spatialforge/SKILL.md",

@@ -141,3 +141,33 @@ def test_python_pydantic_blueprints_and_onboard_output_match_ssot_schemas(tmp_pa
     manifest = json.loads(Path(res.manifest_path).read_text(encoding="utf-8"))
     errs = validate_against_schema(manifest, scene_schema)
     assert not errs, "onboard_store manifest failed SSOT schema:\n" + "\n".join(errs)
+
+
+def test_python_mcp_tools_and_archetype_specs_match_ssot_contracts() -> None:
+    """Enforce zero drift across contracts/archetype-specs.json, contracts/mcp-tools.json, and Python modules."""
+    from spatial_forge.agent_api import validate_store_blueprint
+    from spatial_forge.mcp_server import MCP_PROTOCOL_VERSION, TOOL_DEFINITIONS
+
+    arch_specs = json.loads((CONTRACTS_DIR / "archetype-specs.json").read_text(encoding="utf-8"))
+    mcp_specs = json.loads((CONTRACTS_DIR / "mcp-tools.json").read_text(encoding="utf-8"))
+    val_schema = json.loads((CONTRACTS_DIR / "blueprint-validation.schema.json").read_text(encoding="utf-8"))
+
+    # 1. Python StoreArchetype enum <-> contracts/archetype-specs.json 100% parity
+    assert {a.value for a in StoreArchetype} == set(arch_specs["archetypes"].keys())
+    assert len(arch_specs["core_fixture_aabbs"]) >= 6
+
+    # 2. Python validate_store_blueprint output matches SSOT validation schema & budget table
+    for arch_key, budget in arch_specs["archetypes"].items():
+        bp = default_blueprint(f"SSOT {arch_key}", StoreArchetype(arch_key), pickup_window_code="S01")
+        out = validate_store_blueprint(bp.model_dump(mode="json"))
+        errs = validate_against_schema(out, val_schema)
+        assert not errs, f"Python validate_store_blueprint({arch_key}) schema mismatch:\n" + "\n".join(errs)
+        assert out["estimated_lod"]["high_kb"] == budget["high_kb"]
+        assert out["estimated_lod"]["mid_kb"] == budget["mid_kb"]
+        assert out["estimated_lod"]["low_kb"] == budget["low_kb"]
+        assert out["estimated_lod"]["high_triangles"] == budget["high_tris"]
+
+    # 3. Python MCP Server tool list <-> contracts/mcp-tools.json exact equality
+    assert mcp_specs["protocol_version"] == MCP_PROTOCOL_VERSION
+    assert mcp_specs["tools"] == TOOL_DEFINITIONS
+    assert len(TOOL_DEFINITIONS) == 7

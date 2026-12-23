@@ -73,6 +73,8 @@ required = [
     "contracts/scene-manifest.schema.json",
     "contracts/store-blueprint.schema.json",
     "contracts/blueprint-validation.schema.json",
+    "contracts/archetype-specs.json",
+    "contracts/mcp-tools.json",
     "benchmarks/lod_benchmark.json",
     "benchmarks/collision_benchmark.json",
     "benchmarks/real_video_cases.json",

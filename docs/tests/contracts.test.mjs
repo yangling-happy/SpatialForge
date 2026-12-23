@@ -48,3 +48,22 @@ test('Web validateBlueprintLocally matches contracts/blueprint-validation.schema
   assert.equal(bad.valid, false);
   assert.ok(Array.isArray(bad.errors) && bad.errors.length > 0);
 });
+
+test('Web BlueprintStudio LOD estimates match contracts/archetype-specs.json SSOT exactly', () => {
+  const specs = loadJson(path.join(CONTRACTS_DIR, 'archetype-specs.json'));
+  assert.deepEqual(Object.keys(BLUEPRINT_PRESETS).sort(), Object.keys(specs.archetypes).sort());
+
+  for (const [arch, budget] of Object.entries(specs.archetypes)) {
+    const res = validateBlueprintLocally(BLUEPRINT_PRESETS[arch], 'demo.mp4');
+    assert.equal(res.valid, true);
+    assert.equal(res.estimated_lod.high_triangles, budget.high_tris, `${arch} high_triangles drifted from SSOT`);
+    assert.equal(res.estimated_lod.high_kb, budget.high_kb, `${arch} high_kb drifted from SSOT`);
+    assert.equal(res.estimated_lod.mid_kb, budget.mid_kb, `${arch} mid_kb drifted from SSOT`);
+    assert.equal(res.estimated_lod.low_kb, budget.low_kb, `${arch} low_kb drifted from SSOT`);
+    assert.equal(
+      res.estimated_lod.weak_signal_safe,
+      budget.low_kb <= specs.weak_signal_max_low_kb,
+      `${arch} weak_signal_safe threshold drifted`,
+    );
+  }
+});
