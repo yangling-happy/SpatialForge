@@ -121,3 +121,23 @@ func TestContractBlueprintValidationResponseMatchesSSOTSchema(t *testing.T) {
 		}
 	}
 }
+
+func TestContractEmbeddedSpecsExactParityWithRepoContracts(t *testing.T) {
+	pairs := []string{
+		"archetype-specs.json",
+		"mcp-tools.json",
+	}
+	for _, name := range pairs {
+		repoBytes, err := os.ReadFile(filepath.Join("..", "..", "..", "contracts", name))
+		if err != nil {
+			t.Fatalf("failed reading repo SSOT contract %s: %v", name, err)
+		}
+		embedBytes, err := os.ReadFile(filepath.Join("specs", name))
+		if err != nil {
+			t.Fatalf("failed reading Go embedded spec %s: %v", name, err)
+		}
+		if string(repoBytes) != string(embedBytes) {
+			t.Fatalf("DRIFT DETECTED: gateway-go/internal/server/specs/%s differs from contracts/%s — copy contracts/%s into gateway-go/internal/server/specs/", name, name, name)
+		}
+	}
+}

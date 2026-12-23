@@ -165,68 +165,44 @@ func (g *Gateway) handleListScenes(w http.ResponseWriter, r *http.Request) {
 	g.serveLocalJSON(w, filepath.Join(g.cfg.DocsDir, "scenes", "catalog.json"))
 }
 
-func (g *Gateway) handleGetScene(w http.ResponseWriter, r *http.Request) {
+func (g *Gateway) handleSceneProxyOrLocal(w http.ResponseWriter, r *http.Request, workerPathFmt string, localFn func(sceneID string)) {
 	sceneID := filepath.Clean(r.PathValue("sceneId"))
 	if strings.Contains(sceneID, "..") || strings.Contains(sceneID, "/") {
 		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "invalid scene_id"})
 		return
 	}
 	if worker := g.registry.SelectHealthy(); worker != nil {
-		if g.proxyJSON(w, r, worker, "/api/v1/scenes/"+sceneID) {
+		if g.proxyJSON(w, r, worker, strings.ReplaceAll(workerPathFmt, "{sceneId}", sceneID)) {
 			g.metrics.WorkerProxies.Add(1)
 			return
 		}
 	}
 	g.metrics.FallbackServes.Add(1)
-	g.serveLocalJSON(w, filepath.Join(g.cfg.DocsDir, "scenes", sceneID, "scene.json"))
+	localFn(sceneID)
+}
+
+func (g *Gateway) handleGetScene(w http.ResponseWriter, r *http.Request) {
+	g.handleSceneProxyOrLocal(w, r, "/api/v1/scenes/{sceneId}", func(sceneID string) {
+		g.serveLocalJSON(w, filepath.Join(g.cfg.DocsDir, "scenes", sceneID, "scene.json"))
+	})
 }
 
 func (g *Gateway) handleGetStoreNavigation(w http.ResponseWriter, r *http.Request) {
-	sceneID := filepath.Clean(r.PathValue("sceneId"))
-	if strings.Contains(sceneID, "..") || strings.Contains(sceneID, "/") {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "invalid scene_id"})
-		return
-	}
-	if worker := g.registry.SelectHealthy(); worker != nil {
-		if g.proxyJSON(w, r, worker, "/api/v1/stores/"+sceneID+"/navigation") {
-			g.metrics.WorkerProxies.Add(1)
-			return
-		}
-	}
-	g.metrics.FallbackServes.Add(1)
-	g.serveLocalStoreProjection(w, sceneID, "navigation")
+	g.handleSceneProxyOrLocal(w, r, "/api/v1/stores/{sceneId}/navigation", func(sceneID string) {
+		g.serveLocalStoreProjection(w, sceneID, "navigation")
+	})
 }
 
 func (g *Gateway) handleGetStoreAudit(w http.ResponseWriter, r *http.Request) {
-	sceneID := filepath.Clean(r.PathValue("sceneId"))
-	if strings.Contains(sceneID, "..") || strings.Contains(sceneID, "/") {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "invalid scene_id"})
-		return
-	}
-	if worker := g.registry.SelectHealthy(); worker != nil {
-		if g.proxyJSON(w, r, worker, "/api/v1/stores/"+sceneID+"/audit") {
-			g.metrics.WorkerProxies.Add(1)
-			return
-		}
-	}
-	g.metrics.FallbackServes.Add(1)
-	g.serveLocalStoreProjection(w, sceneID, "audit")
+	g.handleSceneProxyOrLocal(w, r, "/api/v1/stores/{sceneId}/audit", func(sceneID string) {
+		g.serveLocalStoreProjection(w, sceneID, "audit")
+	})
 }
 
 func (g *Gateway) handleGetStorePortals(w http.ResponseWriter, r *http.Request) {
-	sceneID := filepath.Clean(r.PathValue("sceneId"))
-	if strings.Contains(sceneID, "..") || strings.Contains(sceneID, "/") {
-		writeJSON(w, http.StatusBadRequest, map[string]any{"error": "invalid scene_id"})
-		return
-	}
-	if worker := g.registry.SelectHealthy(); worker != nil {
-		if g.proxyJSON(w, r, worker, "/api/v1/stores/"+sceneID+"/portals") {
-			g.metrics.WorkerProxies.Add(1)
-			return
-		}
-	}
-	g.metrics.FallbackServes.Add(1)
-	g.serveLocalStoreProjection(w, sceneID, "portals")
+	g.handleSceneProxyOrLocal(w, r, "/api/v1/stores/{sceneId}/portals", func(sceneID string) {
+		g.serveLocalStoreProjection(w, sceneID, "portals")
+	})
 }
 
 func (g *Gateway) serveLocalStoreProjection(w http.ResponseWriter, sceneID, kind string) {

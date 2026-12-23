@@ -69,30 +69,20 @@ func (a aabbBox) overlaps(b aabbBox) bool {
 		a.minZ < b.maxZ-eps && a.maxZ > b.minZ+eps
 }
 
-type archetypeEstimate struct {
-	highTris int
-	highKB   float64
-	midKB    float64
-	lowKB    float64
-}
-
-var archetypeBudgets = map[string]archetypeEstimate{
-	"urban_village_street": {highTris: 96000, highKB: 1980, midKB: 890, lowKB: 380},
-	"underground_mall_b1":  {highTris: 68000, highKB: 1020, midKB: 480, lowKB: 225},
-	"hutong_courtyard":     {highTris: 138000, highKB: 2240, midKB: 1120, lowKB: 590},
-	"mall_open_kitchen":    {highTris: 112000, highKB: 1860, midKB: 780, lowKB: 345},
-}
-
 func archetypeCoreBoxes() []aabbBox {
-	// Ground-level fixture AABBs matching blueprint_builder.py placement
-	return []aabbBox{
-		{id: "main_storefront", minX: -2.32, maxX: 2.32, minY: 0.20, maxY: 3.35, minZ: -2.22, maxZ: 0.12},
-		{id: "open_kitchen_counter", minX: -2.04, maxX: -0.26, minY: 0.20, maxY: 1.92, minZ: 0.36, maxZ: 1.08},
-		{id: "pickup_station", minX: 0.64, maxX: 1.80, minY: 0.20, maxY: 1.62, minZ: 0.41, maxZ: 1.03},
-		{id: "entry_landmark", minX: -2.71, maxX: -1.99, minY: 0.20, maxY: 2.02, minZ: 1.39, maxZ: 1.85},
-		{id: "culinary_equipment", minX: -2.92, maxX: -2.12, minY: 0.20, maxY: 1.52, minZ: 0.37, maxZ: 0.99},
-		{id: "courtyard_seating", minX: 1.41, maxX: 2.83, minY: 0.20, maxY: 1.28, minZ: 1.21, maxZ: 1.89},
+	out := make([]aabbBox, 0, len(sharedArchetypeSpecs.CoreFixtureAABBs))
+	for _, b := range sharedArchetypeSpecs.CoreFixtureAABBs {
+		out = append(out, aabbBox{
+			id:   b.ID,
+			minX: b.MinX,
+			maxX: b.MaxX,
+			minY: b.MinY,
+			maxY: b.MaxY,
+			minZ: b.MinZ,
+			maxZ: b.MaxZ,
+		})
 	}
+	return out
 }
 
 func (g *Gateway) handleValidateBlueprint(w http.ResponseWriter, r *http.Request) {
@@ -110,9 +100,9 @@ func (g *Gateway) handleValidateBlueprint(w http.ResponseWriter, r *http.Request
 
 func evaluateBlueprintRequest(req blueprintValidateRequest) (int, map[string]any) {
 	var errs []string
-	budget, ok := archetypeBudgets[req.Archetype]
+	budget, ok := sharedArchetypeSpecs.Archetypes[req.Archetype]
 	if !ok {
-		errs = append(errs, "archetype must be one of urban_village_street, underground_mall_b1, hutong_courtyard, mall_open_kitchen")
+		errs = append(errs, "archetype must be one of "+strings.Join(sortedArchetypeKeys, ", "))
 	}
 	if strings.TrimSpace(req.StoreName) == "" && strings.TrimSpace(req.StoreNameZh) == "" {
 		errs = append(errs, "store_name is required")
@@ -189,10 +179,11 @@ func evaluateBlueprintRequest(req blueprintValidateRequest) (int, map[string]any
 		}
 	}
 
-	heroExtraKB := float64(len(req.HeroProps)) * 185.0
-	highKB := math.Round((budget.highKB+heroExtraKB)*10) / 10
-	midKB := math.Round((budget.midKB+heroExtraKB*0.42)*10) / 10
-	lowKB := math.Round((budget.lowKB+heroExtraKB*0.18)*10) / 10
+	heroCfg := sharedArchetypeSpecs.HeroPropBudget
+	heroExtraKB := float64(len(req.HeroProps)) * heroCfg.HighKBPerProp
+	highKB := math.Round((budget.HighKB+heroExtraKB)*10) / 10
+	midKB := math.Round((budget.MidKB+heroExtraKB*heroCfg.MidKBRatio)*10) / 10
+	lowKB := math.Round((budget.LowKB+heroExtraKB*heroCfg.LowKBRatio)*10) / 10
 	midSav := math.Round((1.0-midKB/highKB)*1000) / 10
 	lowSav := math.Round((1.0-lowKB/highKB)*1000) / 10
 
@@ -212,19 +203,19 @@ func evaluateBlueprintRequest(req blueprintValidateRequest) (int, map[string]any
 	return http.StatusOK, map[string]any{
 		"valid":                  true,
 		"archetype":              req.Archetype,
-		"object_count":           8 + len(req.HeroProps),
+		"object_count":           sharedArchetypeSpecs.BaseObjectCount + len(req.HeroProps),
 		"collisions_detected":    len(collisionPairs),
 		"collision_pairs":        collisionPairs,
 		"auto_solver_guaranteed": true,
 		"estimated_lod": map[string]any{
-			"high_triangles":   budget.highTris + len(req.HeroProps)*6500,
-			"low_triangles":    int(float64(budget.highTris)*0.18) + len(req.HeroProps)*1100,
+			"high_triangles":   budget.HighTris + len(req.HeroProps)*heroCfg.HighTrianglesPerProp,
+			"low_triangles":    int(float64(budget.HighTris)*sharedArchetypeSpecs.LowTriangleRatio) + len(req.HeroProps)*heroCfg.LowTrianglesPerProp,
 			"high_kb":          highKB,
 			"mid_kb":           midKB,
 			"low_kb":           lowKB,
 			"mid_savings_pct":  midSav,
 			"low_savings_pct":  lowSav,
-			"weak_signal_safe": lowKB <= 650,
+			"weak_signal_safe": lowKB <= sharedArchetypeSpecs.WeakSignalMaxKB,
 		},
 		"recommended_command": onboardCmd,
 	}
