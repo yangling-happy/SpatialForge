@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SpatialForge 3D Store Viewer (MCP App)</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M16 6l9 5v10l-9 5-9-5V11z' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: rgba(16, 19, 27, 0.80);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #f5f5f7;
+      --muted: #9aa3b2;
+      --accent: #3b82f6;
+      --chip-bg: rgba(255, 255, 255, 0.06);
+      --chip-active-bg: #f5f5f7;
+      --chip-active-text: #0b0d12;
+    }
+    html.light {
+      --bg: #f4f5f7;
+      --surface: rgba(255, 255, 255, 0.86);
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #111317;
+      --muted: #5c6370;
+      --accent: #2563eb;
+      --chip-bg: rgba(15, 23, 42, 0.06);
+      --chip-active-bg: #111317;
+      --chip-active-text: #ffffff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 460px;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Helvetica Neue", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+    #stage {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .glass {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .top-bar {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      z-index: 10;
+    }
+    .store-id-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .store-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .store-meta {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pill-group {
+      display: inline-flex;
+      padding: 2px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      border: 1px solid var(--border);
+    }
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .pill-btn.active {
+      background: var(--chip-active-bg);
+      color: var(--chip-active-text);
+    }
+    .icon-link {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--chip-bg);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .icon-link:hover { border-color: var(--accent); }
+
+    .bottom-dock {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 16px;
+      z-index: 10;
+    }
+    .dock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .dock-row::-webkit-scrollbar { display: none; }
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--chip-bg);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .chip.active {
+      background: var(--chip-active-bg);
+      color: var(--chip-active-text);
+      border-color: transparent;
+    }
+    .status-line {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .instruction-text {
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .telemetry {
+      font-family: ui-monospace, "SF Mono", Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    #loading-badge {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    #loading-badge.show { opacity: 1; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <div id="stage"></div>
+    <div id="loading-badge" class="glass">正在加载三维门店</div>
+
+    <header class="top-bar glass">
+      <div class="store-id-block">
+        <div class="store-title" id="store-title">SpatialForge 三维门店</div>
+        <div class="store-meta">
+          <span id="store-floor">加载中</span>
+          <span id="store-pickup"></span>
+          <span id="store-grade"></span>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div class="pill-group" role="group" aria-label="Mode">
+          <button class="pill-btn active" id="btn-mode-rider" type="button">骑手路线</button>
+          <button class="pill-btn" id="btn-mode-consumer" type="button">明厨巡检</button>
+        </div>
+        <div class="pill-group" role="group" aria-label="LOD">
+          <button class="pill-btn active" id="btn-lod-low" type="button">省流</button>
+          <button class="pill-btn" id="btn-lod-high" type="button">高清</button>
+        </div>
+        <button class="icon-link" id="btn-theme" type="button">浅色</button>
+        <a class="icon-link" id="btn-open-full" href="../index.html" target="_blank" rel="noreferrer">完整版</a>
+      </div>
+    </header>
+
+    <footer class="bottom-dock glass">
+      <div class="dock-row">
+        <div class="chips" id="store-chips"></div>
+        <span class="telemetry" id="telemetry-text">LOW</span>
+      </div>
+      <div class="dock-row">
+        <div class="chips" id="focus-chips"></div>
+      </div>
+      <div class="status-line">
+        <span class="instruction-text" id="instruction-text">拖动可 360 度旋转，点击节点聚焦对应地标或明厨</span>
+        <span class="telemetry" id="host-badge">Standalone</span>
+      </div>
+    </footer>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+
+    const REMOTE_PAGES_BASE = 'https://yangling-happy.github.io/SpatialForge/';
+    const FEATURED_STORES = [
+      { id: 'real_sh_mall', label: '上海华盛街' },
+      { id: 'real_bj_hutong', label: '北京姚江胡同' },
+      { id: 'real_sz_baozi', label: '深圳手工包' },
+      { id: 'mall_b1_coffee', label: 'B1 精品咖啡' },
+    ];
+
+    function resolveAssetBase() {
+      const { protocol, pathname, origin } = window.location;
+      if (protocol === 'http:' || protocol === 'https:') {
+        // /mcp-app/store-viewer.html -> parent /
+        const dir = pathname.replace(/\/mcp-app\/[^/]*$/, '/');
+        return `${origin}${dir.endsWith('/') ? dir : dir + '/'}`;
+      }
+      // Sandboxed MCP Apps iframe (about:srcdoc / ui://) loads pre-baked 220 KB GLBs from GitHub Pages
+      return REMOTE_PAGES_BASE;
+    }
+
+    const ASSET_BASE = resolveAssetBase();
+    const urlParams = new URLSearchParams(window.location.search);
+
+    const state = {
+      sceneId: urlParams.get('scene') || 'real_sh_mall',
+      mode: urlParams.get('mode') === 'consumer' ? 'consumer' : 'rider',
+      lod: ['high', 'mid', 'low'].includes(urlParams.get('lod')) ? urlParams.get('lod') : 'low',
+      isLight: urlParams.get('theme') === 'light',
+      manifest: null,
+      loadSeq: 0,
+      mcpConnected: false,
+    };
+
+    // --- Three.js Lightweight Studio Stage ---
+    const stageEl = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(stageEl.clientWidth || 800, stageEl.clientHeight || 520);
+    renderer.toneMapping = THREE.AgXToneMapping ?? THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    stageEl.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, (stageEl.clientWidth || 800) / Math.max(1, stageEl.clientHeight || 520), 0.05, 80);
+    camera.position.set(1.2, 4.0, 11.2);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.minDistance = 0.8;
+    controls.maxDistance = 26;
+    controls.target.set(0, 1.4, -0.3);
+
+    const hemiLight = new THREE.HemisphereLight(0xf6f8ff, 0x222633, 1.35);
+    scene.add(hemiLight);
+    const keyLight = new THREE.DirectionalLight(0xfff8ee, 1.85);
+    keyLight.position.set(6.5, 11.0, 7.5);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x9bc0ff, 0.72);
+    rimLight.position.set(-7.0, 5.5, -6.5);
+    scene.add(rimLight);
+
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x101319, roughness: 0.92, metalness: 0.04 });
+    const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), floorMat);
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.position.y = -0.02;
+    floorMesh.receiveShadow = true;
+    scene.add(floorMesh);
+
+    const gridHelper = new THREE.GridHelper(24, 36, 0x333b4a, 0x1c212c);
+    gridHelper.position.y = -0.01;
+    scene.add(gridHelper);
+
+    const storeGroup = new THREE.Group();
+    scene.add(storeGroup);
+    const routeGroup = new THREE.Group();
+    scene.add(routeGroup);
+
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/');
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader);
+
+    let camAnim = null;
+    function flyCamera(pos, tgt, durationMs = 680) {
+      camAnim = {
+        t0: performance.now(),
+        dur: durationMs,
+        p0: camera.position.clone(),
+        p1: new THREE.Vector3(pos.x, pos.y, pos.z),
+        g0: controls.target.clone(),
+        g1: new THREE.Vector3(tgt.x, tgt.y, tgt.z),
+      };
+    }
+
+    function applyTheme(isLight) {
+      state.isLight = Boolean(isLight);
+      document.documentElement.classList.toggle('light', state.isLight);
+      const bgHex = state.isLight ? 0xf2f4f7 : 0x0b0d12;
+      scene.background = new THREE.Color(bgHex);
+      scene.fog = new THREE.FogExp2(bgHex, state.isLight ? 0.014 : 0.018);
+      floorMat.color.setHex(state.isLight ? 0xe7ebf0 : 0x101319);
+      hemiLight.intensity = state.isLight ? 1.65 : 1.35;
+      document.getElementById('btn-theme').textContent = state.isLight ? '深色' : '浅色';
+    }
+
+    function clearGroup(grp) {
+      while (grp.children.length > 0) {
+        const ch = grp.children.pop();
+        grp.remove(ch);
+      }
+    }
+
+    function drawRouteOverlay(manifest) {
+      clearGroup(routeGroup);
+      if (state.mode !== 'rider') return;
+      const wps = (manifest.navigation_route?.waypoints || [])
+        .slice()
+        .sort((a, b) => (a.step_index || 0) - (b.step_index || 0));
+      if (wps.length < 2) return;
+
+      const pts = wps.map((w) => new THREE.Vector3(w.position.x, (w.position.y || 0.16) + 0.14, w.position.z));
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const tubeGeo = new THREE.TubeGeometry(curve, 48, 0.055, 8, false);
+      const tubeMat = new THREE.MeshStandardMaterial({
+        color: 0x3b82f6,
+        emissive: 0x2563eb,
+        emissiveIntensity: 0.55,
+        roughness: 0.35,
+      });
+      routeGroup.add(new THREE.Mesh(tubeGeo, tubeMat));
+
+      pts.forEach((p, idx) => {
+        const isLast = idx === pts.length - 1;
+        const sphere = new THREE.Mesh(
+          new THREE.SphereGeometry(isLast ? 0.17 : 0.11, 16, 16),
+          new THREE.MeshStandardMaterial({
+            color: isLast ? 0x10b981 : 0x60a5fa,
+            emissive: isLast ? 0x059669 : 0x2563eb,
+            emissiveIntensity: 0.65,
+          }),
+        );
+        sphere.position.copy(p);
+        routeGroup.add(sphere);
+      });
+    }
+
+    function renderStoreChips() {
+      const wrap = document.getElementById('store-chips');
+      wrap.innerHTML = '';
+      FEATURED_STORES.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `chip ${state.sceneId === item.id ? 'active' : ''}`;
+        btn.textContent = item.label;
+        btn.onclick = () => loadStore(item.id);
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderFocusChips(manifest) {
+      const wrap = document.getElementById('focus-chips');
+      wrap.innerHTML = '';
+      const list = state.mode === 'rider'
+        ? (manifest.navigation_route?.waypoints || []).map((w) => ({
+            label: `${w.step_index} ${w.label}`,
+            instruction: w.instruction,
+            pos: { x: w.position.x + 1.8, y: (w.position.y || 0.2) + 2.2, z: w.position.z + 3.4 },
+            look: w.look_at || w.position,
+          }))
+        : (manifest.kitchen_audit || []).map((a) => ({
+            label: `${a.area_name} ${a.score}`,
+            instruction: a.summary,
+            pos: a.camera_position || { x: 1.5, y: 2.2, z: 3.8 },
+            look: a.position || { x: 0, y: 1.4, z: 0 },
+          }));
+
+      list.forEach((entry, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip';
+        btn.textContent = entry.label;
+        btn.onclick = () => {
+          wrap.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('instruction-text').textContent = entry.instruction || entry.label;
+          flyCamera(entry.pos, entry.look, 640);
+        };
+        if (idx === 0) btn.dataset.first = '1';
+        wrap.appendChild(btn);
+      });
+    }
+
+    function frameDefaultHero(manifest) {
+      const box = new THREE.Box3().setFromObject(storeGroup);
+      if (box.isEmpty()) return;
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const maxDim = Math.max(size.x, size.y, size.z, 4.5);
+      const dist = maxDim * 1.18;
+      flyCamera(
+        { x: center.x + dist * 0.24, y: center.y + dist * 0.36, z: center.z + dist * 0.96 },
+        { x: center.x, y: center.y * 0.85, z: center.z },
+        560,
+      );
+    }
+
+    async function loadStore(sceneId, overrideCamera = null) {
+      const seq = ++state.loadSeq;
+      state.sceneId = sceneId;
+      renderStoreChips();
+
+      const badge = document.getElementById('loading-badge');
+      badge.classList.add('show');
+      const t0 = performance.now();
+
+      try {
+        const resp = await fetch(`${ASSET_BASE}scenes/${sceneId}/scene.json`);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const manifest = await resp.json();
+        if (seq !== state.loadSeq) return;
+        state.manifest = manifest;
+
+        const meta = manifest.store_meta || {};
+        document.getElementById('store-title').textContent = (meta.store_name_zh || meta.store_name || manifest.title || sceneId).replace(/\s*·\s*/g, ' ');
+        document.getElementById('store-floor').textContent = meta.floor_tag || '';
+        document.getElementById('store-pickup').textContent = meta.pickup_window_code ? `取餐 ${meta.pickup_window_code}` : '';
+        document.getElementById('store-grade').textContent = meta.hygiene_score ? `明厨 ${meta.hygiene_grade || 'A'} ${meta.hygiene_score}分` : '';
+
+        const fullParams = new URLSearchParams({ scene: sceneId, mode: state.mode, lod: state.lod, lang: 'zh-CN' });
+        document.getElementById('btn-open-full').href = `${ASSET_BASE}?${fullParams.toString()}`;
+
+        clearGroup(storeGroup);
+        let totalBytes = 0;
+        let totalTris = 0;
+
+        await Promise.all(
+          (manifest.objects || []).map(async (obj) => {
+            const tier = obj.lods?.[state.lod] || obj.lods?.low || obj.lods?.high;
+            if (!tier?.url) return;
+            totalBytes += Number(tier.size_bytes || 0);
+            totalTris += Number(tier.triangles || 0);
+            const gltf = await gltfLoader.loadAsync(`${ASSET_BASE}${tier.url}`);
+            if (seq !== state.loadSeq) return;
+            const node = gltf.scene;
+            const tr = obj.transform || {};
+            if (tr.position) node.position.set(tr.position.x || 0, tr.position.y || 0, tr.position.z || 0);
+            if (tr.rotation_deg) {
+              node.rotation.set(
+                THREE.MathUtils.degToRad(tr.rotation_deg.x || 0),
+                THREE.MathUtils.degToRad(tr.rotation_deg.y || 0),
+                THREE.MathUtils.degToRad(tr.rotation_deg.z || 0),
+              );
+            }
+            if (tr.scale) node.scale.set(tr.scale.x ?? 1, tr.scale.y ?? 1, tr.scale.z ?? 1);
+            node.traverse((child) => {
+              if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+              }
+            });
+            storeGroup.add(node);
+          }),
+        );
+
+        if (seq !== state.loadSeq) return;
+        drawRouteOverlay(manifest);
+        renderFocusChips(manifest);
+
+        const elapsed = Math.round(performance.now() - t0);
+        document.getElementById('telemetry-text').textContent =
+          `${state.lod.toUpperCase()} ${(totalBytes / 1024).toFixed(1)} KB  ${totalTris.toLocaleString()} tris  ${elapsed}ms`;
+
+        if (overrideCamera?.position && overrideCamera?.look_at) {
+          flyCamera(overrideCamera.position, overrideCamera.look_at, 650);
+          if (overrideCamera.focused_label) {
+            document.getElementById('instruction-text').textContent = `已聚焦 ${overrideCamera.focused_label}`;
+          }
+        } else {
+          frameDefaultHero(manifest);
+        }
+      } catch (err) {
+        document.getElementById('instruction-text').textContent = `加载失败: ${err.message}`;
+      } finally {
+        if (seq === state.loadSeq) badge.classList.remove('show');
+      }
+    }
+
+    function syncControlsUI() {
+      document.getElementById('btn-mode-rider').classList.toggle('active', state.mode === 'rider');
+      document.getElementById('btn-mode-consumer').classList.toggle('active', state.mode === 'consumer');
+      document.getElementById('btn-lod-low').classList.toggle('active', state.lod === 'low');
+      document.getElementById('btn-lod-high').classList.toggle('active', state.lod === 'high');
+    }
+
+    document.getElementById('btn-mode-rider').onclick = () => {
+      state.mode = 'rider';
+      syncControlsUI();
+      if (state.manifest) {
+        drawRouteOverlay(state.manifest);
+        renderFocusChips(state.manifest);
+      }
+    };
+    document.getElementById('btn-mode-consumer').onclick = () => {
+      state.mode = 'consumer';
+      syncControlsUI();
+      if (state.manifest) {
+        drawRouteOverlay(state.manifest);
+        renderFocusChips(state.manifest);
+      }
+    };
+    document.getElementById('btn-lod-low').onclick = () => {
+      if (state.lod === 'low') return;
+      state.lod = 'low';
+      syncControlsUI();
+      loadStore(state.sceneId);
+    };
+    document.getElementById('btn-lod-high').onclick = () => {
+      if (state.lod === 'high') return;
+      state.lod = 'high';
+      syncControlsUI();
+      loadStore(state.sceneId);
+    };
+    document.getElementById('btn-theme').onclick = () => applyTheme(!state.isLight);
+
+    // --- SEP-1865 MCP Apps JSON-RPC over postMessage Bridge ---
+    function applyToolPayload(payload) {
+      if (!payload || typeof payload !== 'object') return;
+      const sc = payload.structuredContent || payload;
+      if (sc.mode === 'rider' || sc.mode === 'consumer') state.mode = sc.mode;
+      if (['high', 'mid', 'low'].includes(sc.lod)) state.lod = sc.lod;
+      syncControlsUI();
+      if (sc.scene_id) {
+        loadStore(sc.scene_id, sc.camera || null);
+      }
+    }
+
+    function initMcpAppsBridge() {
+      window.addEventListener('message', (event) => {
+        const msg = event.data;
+        if (!msg || typeof msg !== 'object' || msg.jsonrpc !== '2.0') return;
+        const method = msg.method || '';
+
+        // Respond to host ping or initialize ack
+        if (msg.id !== undefined && method === 'ping') {
+          window.parent?.postMessage({ jsonrpc: '2.0', id: msg.id, result: {} }, '*');
+          return;
+        }
+        if (msg.id === 1 && msg.result) {
+          state.mcpConnected = true;
+          document.getElementById('host-badge').textContent = 'MCP App Host Connected';
+          const theme = msg.result.hostContext?.theme;
+          if (theme === 'light' || theme === 'dark') applyTheme(theme === 'light');
+          window.parent?.postMessage({ jsonrpc: '2.0', method: 'ui/notifications/initialized' }, '*');
+          window.parent?.postMessage({
+            jsonrpc: '2.0',
+            method: 'ui/notifications/size-changed',
+            params: { width: window.innerWidth, height: 540 },
+          }, '*');
+          return;
+        }
+        if (method === 'ui/notifications/host-context-changed') {
+          const theme = msg.params?.theme;
+          if (theme === 'light' || theme === 'dark') applyTheme(theme === 'light');
+          return;
+        }
+        if (method === 'ui/notifications/tool-input') {
+          document.getElementById('host-badge').textContent = 'MCP Tool Input';
+          applyToolPayload(msg.params?.arguments || {});
+          return;
+        }
+        if (method === 'ui/notifications/tool-result') {
+          document.getElementById('host-badge').textContent = 'MCP Tool Result';
+          const res = msg.params || {};
+          if (res.structuredContent) {
+            applyToolPayload(res);
+          } else if (Array.isArray(res.content) && res.content[0]?.text) {
+            try {
+              applyToolPayload(JSON.parse(res.content[0].text));
+            } catch {}
+          }
+        }
+      });
+
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(
+          {
+            jsonrpc: '2.0',
+            id: 1,
+            method: 'ui/initialize',
+            params: {
+              protocolVersion: '2026-01-26',
+              appInfo: { name: 'SpatialForge 3D Store Viewer', version: '0.3.0' },
+              appCapabilities: {},
+            },
+          },
+          '*',
+        );
+      }
+    }
+
+    function resize() {
+      const w = Math.max(1, stageEl.clientWidth || window.innerWidth);
+      const h = Math.max(1, stageEl.clientHeight || window.innerHeight);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+    window.addEventListener('resize', resize);
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      if (camAnim) {
+        const t = Math.min(1, (now - camAnim.t0) / camAnim.dur);
+        const e = 1 - Math.pow(1 - t, 3);
+        camera.position.lerpVectors(camAnim.p0, camAnim.p1, e);
+        controls.target.lerpVectors(camAnim.g0, camAnim.g1, e);
+        if (t >= 1) camAnim = null;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    // Expose hook for automated visual verification
+    window.__MCP_STORE_VIEWER__ = {
+      getState: () => ({ ...state, objectCount: storeGroup.children.length }),
+      loadStore,
+      applyToolPayload,
+    };
+
+    applyTheme(state.isLight);
+    syncControlsUI();
+    initMcpAppsBridge();
+    loadStore(state.sceneId);
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
