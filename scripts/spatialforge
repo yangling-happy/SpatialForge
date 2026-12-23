@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Zero-friction Agent-Native CLI & MCP launcher for SpatialForge
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+PY_BIN="$REPO_ROOT/cloud/.venv/bin/python"
+if [[ ! -x "$PY_BIN" ]]; then
+  PY_BIN="python3"
+fi
+
+export PYTHONPATH="$REPO_ROOT/cloud:$REPO_ROOT/agent-bench${PYTHONPATH:+:$PYTHONPATH}"
+export SPATIALFORGE_REPO_ROOT="$REPO_ROOT"
+export SPATIALFORGE_DOCS_DIR="${SPATIALFORGE_DOCS_DIR:-$REPO_ROOT/docs}"
+
+exec "$PY_BIN" -m spatial_forge.cli "$@"

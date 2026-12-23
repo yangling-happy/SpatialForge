@@ -51,6 +51,8 @@ func New(cfg Config, reg *registry.WorkerRegistry) *Gateway {
 	mux.HandleFunc("GET /api/v1/stores/{sceneId}/portals", g.handleGetStorePortals)
 	mux.HandleFunc("POST /api/v1/blueprints/validate", g.handleValidateBlueprint)
 	mux.HandleFunc("POST /api/v1/generate", g.handleGenerate)
+	mux.HandleFunc("POST /mcp", g.handleMCPPost)
+	mux.HandleFunc("GET /mcp", g.handleMCPGet)
 
 	if cfg.DocsDir != "" {
 		fs := http.FileServer(http.Dir(cfg.DocsDir))

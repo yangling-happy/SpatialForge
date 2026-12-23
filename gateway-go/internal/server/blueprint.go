@@ -104,7 +104,11 @@ func (g *Gateway) handleValidateBlueprint(w http.ResponseWriter, r *http.Request
 		})
 		return
 	}
+	status, payload := evaluateBlueprintRequest(req)
+	writeJSON(w, status, payload)
+}
 
+func evaluateBlueprintRequest(req blueprintValidateRequest) (int, map[string]any) {
 	var errs []string
 	budget, ok := archetypeBudgets[req.Archetype]
 	if !ok {
@@ -177,13 +181,12 @@ func (g *Gateway) handleValidateBlueprint(w http.ResponseWriter, r *http.Request
 	}
 
 	if len(errs) > 0 {
-		writeJSON(w, http.StatusBadRequest, map[string]any{
+		return http.StatusBadRequest, map[string]any{
 			"valid":               false,
 			"errors":              errs,
 			"collisions_detected": len(collisionPairs),
 			"collision_pairs":     collisionPairs,
-		})
-		return
+		}
 	}
 
 	heroExtraKB := float64(len(req.HeroProps)) * 185.0
@@ -206,7 +209,7 @@ func (g *Gateway) handleValidateBlueprint(w http.ResponseWriter, r *http.Request
 		strings.TrimSpace(req.PickupWindowCode),
 	)
 
-	writeJSON(w, http.StatusOK, map[string]any{
+	return http.StatusOK, map[string]any{
 		"valid":                  true,
 		"archetype":              req.Archetype,
 		"object_count":           8 + len(req.HeroProps),
@@ -224,5 +227,5 @@ func (g *Gateway) handleValidateBlueprint(w http.ResponseWriter, r *http.Request
 			"weak_signal_safe": lowKB <= 650,
 		},
 		"recommended_command": onboardCmd,
-	})
+	}
 }

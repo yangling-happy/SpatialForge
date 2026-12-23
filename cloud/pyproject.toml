@@ -6,6 +6,7 @@ requires-python = ">=3.10"
 
 [project.scripts]
 spatialforge = "spatial_forge.cli:main"
+spatialforge-mcp = "spatial_forge.mcp_server:main"
 
 [tool.ruff]
 line-length = 100
